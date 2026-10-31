@@ -1,0 +1,16 @@
+{% extends "accounts/base.html" %}
+{% block title %}404 — Page introuvable{% endblock %}
+ 
+{% block content %}
+<div class="centered">
+  {% include "accounts/_logo.html" %}
+  <div class="error-box">
+    <div class="error-code">404</div>
+    <h1>Page introuvable</h1>
+    <p>La page que vous recherchez n’existe pas ou a été déplacée.</p>
+    <div class="error-actions">
+      <a href="{% url 'home' %}" class="btn btn-primary">Retour à l’accueil</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

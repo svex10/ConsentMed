@@ -1,0 +1,196 @@
+{% extends "accounts/base.html" %}
+{% block title %}Inscription — ConsentMed{% endblock %}
+ 
+{% block content %}
+ 
+{% if role %}
+{# ========== 03B — Formulaire d'inscription (patient / professionnel / établissement) ========== #}
+<div class="split narrow">
+  <aside class="side">
+    {% include "accounts/_logo.html" with logo_class="light" %}
+    {% if role == "patient" %}
+      <h2 style="font-size:30px">Votre santé,<br>vos règles.</h2>
+      <p>Vous décidez qui accède à vos données médicales, et pour combien de temps.</p>
+    {% elif role == "professionnel" %}
+      <h2 style="font-size:30px">Un espace sécurisé<br>pour les soignants.</h2>
+      <p>Votre identité professionnelle permet de construire la confiance.</p>
+    {% else %}
+      <h2 style="font-size:30px">Une structure,<br>des échanges maîtrisés.</h2>
+      <p>Coordonnez vos professionnels et sécurisez les échanges de votre établissement.</p>
+    {% endif %}
+    <div class="illus">{% include "accounts/_illustration.html" %}</div>
+  </aside>
+ 
+  <main class="main">
+    <div class="stepper">
+      <span class="done">1 Type de compte</span>
+      <span class="line"></span>
+      <span class="current">2 Vos informations</span>
+    </div>
+ 
+    <form class="form-card wide" method="post" action="{% url 'signup' %}?role={{ role }}">
+      {% csrf_token %}
+ 
+      {% if role == "patient" %}
+      {# ---------- PATIENT ---------- #}
+      <h1>Créer un compte patient</h1>
+      <p class="subtitle">Renseignez vos informations pour gérer vos consentements.</p>
+ 
+      <div class="grid-2">
+        <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" required></div>
+        <div class="field"><label for="prenom">Prénom</label><input id="prenom" name="prenom" required></div>
+        <div class="field"><label for="naissance">Date de naissance</label><input type="date" id="naissance" name="date_naissance" required></div>
+        <div class="field">
+          <label for="sexe">Sexe</label>
+          <select id="sexe" name="sexe" required>
+            <option value="">Choisir…</option><option>Femme</option><option>Homme</option>
+          </select>
+        </div>
+        <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required autocomplete="email"></div>
+        <div class="field"><label for="tel">Téléphone</label><input type="tel" id="tel" name="telephone" placeholder="+212 6 00 00 00 00"></div>
+        <div class="field"><label for="cin">Numéro de pièce d’identité (CIN)</label><input id="cin" name="cin" placeholder="AB123456" required></div>
+        <div class="field">
+          <label for="ville">Ville</label>
+          <input id="ville" name="ville" list="dl-ville" placeholder="Choisir ou saisir…" autocomplete="off">
+        </div>
+        <div class="field full">
+          <label for="mutuelle">Couverture médicale (optionnel)</label>
+          <input id="mutuelle" name="mutuelle" list="dl-mutuelle" placeholder="Choisir ou saisir…" autocomplete="off">
+        </div>
+      </div>
+ 
+      {% elif role == "professionnel" %}
+      {# ---------- PROFESSIONNEL DE SANTÉ ---------- #}
+      <h1>Créer un compte professionnel</h1>
+      <p class="subtitle">Renseignez vos informations pour rejoindre ConsentMed.</p>
+ 
+      <div class="grid-2">
+        <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" required></div>
+        <div class="field"><label for="prenom">Prénom</label><input id="prenom" name="prenom" required></div>
+        <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required autocomplete="email"></div>
+        <div class="field"><label for="tel">Téléphone</label><input type="tel" id="tel" name="telephone" placeholder="+212 6 00 00 00 00"></div>
+        <div class="field">
+          <label for="profession">Profession</label>
+          <input id="profession" name="profession" list="dl-profession" placeholder="Choisir ou saisir…" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="specialite">Spécialité</label>
+          <input id="specialite" name="specialite" list="dl-specialite" placeholder="Choisir ou saisir…" autocomplete="off" required>
+        </div>
+        <div class="field full">
+          <label for="ordre">Numéro d’ordre professionnel</label>
+          <input id="ordre" name="numero_ordre" placeholder="MED-MA-00000" required>
+          <span class="hint">Il sera vérifié avant l’activation de votre compte.</span>
+        </div>
+        <div class="field full">
+          <label for="etab">Établissement de rattachement (optionnel)</label>
+          <input id="etab" name="etablissement" list="dl-etablissement" placeholder="Choisir ou saisir…" autocomplete="off">
+        </div>
+      </div>
+ 
+      {% else %}
+      {# ---------- ÉTABLISSEMENT DE SANTÉ ---------- #}
+      <h1>Créer un compte établissement</h1>
+      <p class="subtitle">Renseignez les informations de votre structure et de son responsable.</p>
+ 
+      <div class="grid-2">
+        <div class="field full"><label for="raison">Nom de l’établissement</label><input id="raison" name="nom_etablissement" required></div>
+        <div class="field">
+          <label for="type_etab">Type d’établissement</label>
+          <input id="type_etab" name="type_etablissement" list="dl-type-etab" placeholder="Choisir ou saisir…" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="agrement">N° d’autorisation / ICE</label>
+          <input id="agrement" name="numero_autorisation" required>
+          <span class="hint">Numéro officiel, vérifié avant l’activation du compte.</span>
+        </div>
+        <div class="field">
+          <label for="ville">Ville</label>
+          <input id="ville" name="ville" list="dl-ville" placeholder="Choisir ou saisir…" autocomplete="off" required>
+        </div>
+        <div class="field"><label for="adresse">Adresse</label><input id="adresse" name="adresse" required></div>
+        <div class="field"><label for="email">Email de l’établissement</label><input type="email" id="email" name="email" required autocomplete="email"></div>
+        <div class="field"><label for="tel">Téléphone</label><input type="tel" id="tel" name="telephone" placeholder="+212 5 22 00 00 00" required></div>
+      </div>
+ 
+      <div class="form-section">Responsable du compte</div>
+      <div class="grid-2">
+        <div class="field"><label for="resp_nom">Nom</label><input id="resp_nom" name="responsable_nom" required></div>
+        <div class="field"><label for="resp_prenom">Prénom</label><input id="resp_prenom" name="responsable_prenom" required></div>
+        <div class="field full">
+          <label for="resp_fonction">Fonction</label>
+          <input id="resp_fonction" name="responsable_fonction" list="dl-fonction" placeholder="Choisir ou saisir…" autocomplete="off" required>
+        </div>
+      </div>
+      {% endif %}
+ 
+      {% include "accounts/_signup_password.html" %}
+    </form>
+ 
+    {% include "accounts/_signup_datalists.html" %}
+  </main>
+</div>
+ 
+{% else %}
+{# ========== 03A — Choix du rôle ========== #}
+<div class="centered">
+  {% include "accounts/_logo.html" %}
+  <h1>Créer un compte</h1>
+  <p class="subtitle">Choisissez le profil qui correspond à votre utilisation.</p>
+ 
+  <div class="roles">
+    <div class="card role-card">
+      <h3>Patient</h3>
+      <p>Gérez vos consentements et gardez<br>le contrôle de vos données.</p>
+      <a href="{% url 'signup' %}?role=patient" class="btn btn-outline btn-block">Choisir</a>
+    </div>
+    <div class="card role-card">
+      <h3>Professionnel de santé</h3>
+      <p>Accédez aux données autorisées<br>pour accompagner vos patients.</p>
+      <a href="{% url 'signup' %}?role=professionnel" class="btn btn-outline btn-block">Choisir</a>
+    </div>
+    <div class="card role-card">
+      <h3>Établissement de santé</h3>
+      <p>Coordonnez vos professionnels<br>et les échanges de votre structure.</p>
+      <a href="{% url 'signup' %}?role=etablissement" class="btn btn-outline btn-block">Choisir</a>
+    </div>
+  </div>
+ 
+  <p class="center" style="margin-top:36px">Déjà un compte ? <a href="{% url 'login' %}">Se connecter</a></p>
+</div>
+{% endif %}
+{% endblock %}
+ 
+{% block extra_js %}
+<script>
+  // Afficher / masquer les mots de passe
+  document.querySelectorAll('[data-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var i = document.getElementById(btn.dataset.toggle);
+      if (i) i.type = i.type === 'password' ? 'text' : 'password';
+    });
+  });
+  // Indicateur de force du mot de passe
+  var p1 = document.getElementById('pwd1');
+  if (p1) {
+    p1.addEventListener('input', function () {
+      var v = p1.value, score = 0;
+      if (v.length >= 8) score++;
+      if (/[A-Z]/.test(v)) score++;
+      if (/\d/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+      document.querySelectorAll('#strength span').forEach(function (b, i) {
+        b.style.background = i < score ? 'var(--green)' : 'var(--border)';
+      });
+      document.getElementById('strengthLabel').textContent = ['', 'Faible', 'Moyen', 'Bon', 'Fort'][score];
+    });
+  }
+  // Les deux mots de passe doivent être identiques
+  var p2 = document.getElementById('pwd2');
+  if (p1 && p2) {
+    p2.form.addEventListener('submit', function (e) {
+      if (p1.value !== p2.value) { e.preventDefault(); alert('Les deux mots de passe ne sont pas identiques.'); }
+    });
+  }
+</script>
+{% endblock %}
