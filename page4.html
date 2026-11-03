@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConsentMed – Résultat du contrôle d’accès</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- CSS intégré : ce fichier fonctionne seul -->
+  <style>
+/* ========================================================
+   ConsentMed – Résultat du contrôle d'accès (accès autorisé) (FICHIER AUTONOME, mise en page figée)
+   ======================================================== */
+
+/* ##### 1. SOCLE COMMUN ##### */
+/* ==========================================================
+   ConsentMed – Tableau de bord professionnel
+   ========================================================== */
+
+/* ---------- Variables ---------- */
+:root {
+  --sidebar-bg: #113a6e;
+  --sidebar-active: #1d59a8;
+  --sidebar-text: #dbe5f2;
+  --sidebar-muted: #a3bcde;
+
+  --primary: #1d59a8;
+  --page-bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --border: #e7ecf3;
+
+  --text: #162a44;
+  --text-muted: #6b7c93;
+  --text-soft: #8593a8;
+
+  --green-bg: #e9f6ef;
+  --green: #327d4f;
+  --red-bg: #fde8ea;
+  --red: #c0392b;
+  --amber-bg: #fdf0d9;
+  --amber: #9a5b00;
+  --blue-bg: #e9f2fd;
+  --blue: #1d59a8;
+
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(18, 56, 107, .08);
+  --sidebar-width: 198px;
+  --topbar-height: 63px;
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Reset léger ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+svg { display: block; flex-shrink: 0; }
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Structure générale ---------- */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================
+   BARRE LATÉRALE
+   ========================================================== */
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 14px 6px 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 36px;
+}
+
+.brand__logo { width: 26px; height: 26px; }
+
+.brand__name {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: .2px;
+}
+
+.sidebar__section {
+  margin: 28px 0 14px;
+  padding: 0 14px;
+  font-size: 9px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--sidebar-muted);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 41px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--sidebar-text);
+  transition: background .15s;
+}
+
+.menu__item svg { width: 17px; height: 17px; }
+
+.menu__item:hover { background: rgba(255, 255, 255, .08); }
+
+.menu__item.is-active {
+  background: var(--sidebar-active);
+}
+
+.sidebar__footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .15);
+  margin-left: 0;
+}
+
+/* ==========================================================
+   BARRE SUPÉRIEURE
+   ========================================================== */
+.topbar {
+  height: var(--topbar-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.breadcrumb__sep { color: var(--text-soft); }
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.notif {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+}
+
+.notif svg { width: 20px; height: 20px; }
+
+.notif__dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--blue-bg);
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.user__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 100px;
+}
+
+.user__info strong { font-size: 12.5px; font-weight: 500; }
+.user__info span   { font-size: 11px; color: var(--text-muted); }
+
+/* ==========================================================
+   CONTENU
+   ========================================================== */
+.content {
+  flex: 1;
+  padding: 30px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ---------- En-tête de page ---------- */
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page-head h1 {
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.page-head p {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 24px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background .15s, color .15s;
+}
+
+.btn--primary {
+  width: 228px;
+  height: 37px;
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn--primary:hover { background: #154685; }
+
+.btn--outline {
+  align-self: flex-start;
+  width: 194px;
+  height: 37px;
+  border: 1px solid var(--primary);
+  background: #fff;
+  color: var(--primary);
+  font-weight: 400;
+}
+
+.btn--outline:hover { background: var(--blue-bg); }
+
+/* ==========================================================
+   CARTES DE STATISTIQUES (Grid)
+   ========================================================== */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: start;
+  min-height: 107px;
+  padding: 10px 14px 12px 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Les enfants de .stat__body deviennent des éléments de la grille .stat */
+.stat__body { display: contents; }
+
+.stat__icon {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.stat__icon svg { width: 20px; height: 20px; }
+
+.stat__icon--green  { background: var(--green-bg); color: #2e9a5b; }
+.stat__icon--orange { background: #fff1d6;         color: #f0a21a; }
+.stat__icon--amber  { background: #ffe9c9;         color: #f0902a; }
+.stat__icon--blue   { background: var(--blue-bg);  color: var(--primary); }
+
+.stat__label {
+  grid-column: 2;
+  grid-row: 1;
+  padding-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.stat__row {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-left: 4px;
+  margin-top: -4px;
+}
+
+.stat__value {
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.stat__tag {
+  padding-bottom: 6px;
+  font-size: 10.5px;
+}
+
+.stat__tag--green { color: var(--green); }
+.stat__tag--amber { color: var(--amber); }
+.stat__tag--blue  { color: var(--blue); }
+
+/* ==========================================================
+   DEUX COLONNES (Grid)
+   ========================================================== */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 335px;
+  gap: 21px;
+  align-items: start;
+}
+
+.columns h2 {
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Dernières consultations ---------- */
+.consultations {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.consultations h2 { margin-top: 6px; }
+
+.table-card { overflow: hidden; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  text-align: left;
+}
+
+.table th {
+  height: 40px;
+  padding: 0 12px;
+  background: #f3f5f9;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.table td {
+  height: 67px;
+  padding: 0 12px;
+  vertical-align: middle;
+  line-height: 1.3;
+  border-bottom: 1px solid var(--border);
+}
+
+.table tbody tr:last-child td { border-bottom: 0; }
+
+/* Largeurs de colonnes proches de la maquette */
+.table th:nth-child(1), .table td:nth-child(1) { width: 30%; }
+.table th:nth-child(2), .table td:nth-child(2) { width: 20%; }
+.table th:nth-child(3), .table td:nth-child(3) { width: 30%; }
+.table th:nth-child(4), .table td:nth-child(4) { width: 20%; }
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.badge--ok { background: var(--green-bg); color: var(--green); }
+.badge--ko { background: var(--red-bg);   color: var(--red); }
+
+/* ---------- Autorisations bientôt expirées ---------- */
+.expiring {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 21px 20px;
+  min-height: 411px;
+}
+
+.expiring h2 {
+  font-size: 17px;
+  margin-bottom: 20px;
+}
+
+.expiring__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.expiring__list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 0 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.expiring__list li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.expiring__list strong {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.expiring__list li span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.pill {
+  margin-top: 14px;
+  margin-right: 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber) !important;
+  font-size: 10.5px;
+}
+
+.expiring__link {
+  margin-top: auto;
+  font-size: 11.5px;
+  color: var(--primary);
+}
+
+.expiring__link:hover { text-decoration: underline; }
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+
+
+
+
+/* ##### 2. STYLES DE LA PAGE ##### */
+/* ==========================================================
+   ConsentMed – Résultat du contrôle d'accès (accès autorisé)
+   Se charge APRÈS style.css : réutilise ses variables, la barre
+   latérale, la barre supérieure, .card et .btn.
+   ========================================================== */
+
+:root {
+  --success: #2fa35f;          /* liseré supérieur et icône */
+  --success-strong: #1f7a45;   /* titre « Accès autorisé » */
+  --success-soft: #e6f4ec;     /* fond de l'icône et de la pastille */
+  --tag-bg: #e8f1fc;
+}
+
+/* ==========================================================
+   CARTE RÉSULTAT (Flexbox, colonne centrée)
+   ========================================================== */
+.result {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 848px;
+  margin: 0 auto;
+  padding: 42px 44px 38px;
+  overflow: hidden;
+}
+
+/* Liseré vert en haut de la carte */
+.result::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: var(--success);
+}
+
+/* ---------- En-tête centré ---------- */
+.result__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.result__head p { margin: 0; }
+
+.result__icon {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.result__icon svg {
+  width: 40px;
+  height: 40px;
+}
+
+.result__title {
+  margin: 16px 0 0;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--success-strong);
+}
+
+.result__patient {
+  margin-top: 18px !important;
+  font-size: 17px;
+}
+
+.result__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 0;
+  margin-top: 22px !important;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* Séparateur « · » entre les deux informations */
+.result__meta span + span::before {
+  content: "·";
+  margin: 0 10px;
+}
+
+.validity {
+  margin-top: 17px !important;
+  padding: 6px 42px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--green);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+/* ==========================================================
+   CATÉGORIES AUTORISÉES
+   ========================================================== */
+.categories {
+  margin-top: 40px;
+}
+
+.categories h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.tags li {
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: var(--tag-bg);
+  color: var(--primary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+/* ==========================================================
+   BOUTON PRINCIPAL
+   ========================================================== */
+.btn--consult {
+  align-self: center;
+  width: 365px;
+  max-width: 100%;
+  height: 41px;
+  margin-top: 70px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+
+
+/* ##### 3. FIDÉLITÉ À LA MAQUETTE (mesures sur l'image) ##### */
+:root {
+  --success: #2d9e5b;
+  --success-strong: #267544;
+  --success-soft: #e9f6ef;
+  --tag-bg: #e9f2fd;
+}
+
+.sidebar { width: 199px; padding: 14px 12px 16px 7px; }
+.sidebar__section { margin: 22px 0 22.5px; }
+.menu { gap: 10.4px; margin-top: 3px; }
+.menu__item { gap: 11px; padding-bottom: 6px; }
+.sidebar__footer { position: relative; padding-top: 12px; border-top: 0; }
+.sidebar__footer .menu__item { padding-bottom: 0; }
+.sidebar__footer::before { content: ""; position: absolute; top: 0; left: 10px; right: 11px; height: 1px; background: #2b4f7d; }
+
+.topbar { height: 70px; padding-right: 109px; }
+.topbar__right { gap: 14px; }
+.content { padding: 25px 32px 20px 32px; }
+
+html, body { min-width: 1295px; }
+.app { width: 1295px; min-height: 774px; margin: 0 auto; }
+.sidebar { min-height: 774px; }
+
+.validity { color: var(--success-strong); }
+
+/* Menu : bande bleue décalée de 3 px par rapport au texte */
+.menu { margin-top: 6px; }
+
+/* Carte centrée sur x = 746 */
+.content { padding-right: 34px; }
+
+/* Carte résultat */
+.result { padding-top: 39px; }
+.result__title { margin-top: 19px; }
+.result__meta { margin-top: 19.5px !important; }
+.validity { width: 271px; padding: 5px 0; }
+.categories { margin-top: 32.5px; }
+.tags { margin-top: 14.5px; }
+.tags li { padding: 2.5px 7px; line-height: 1.2; }
+.btn--consult { margin-top: 73.7px; }
+
+/* Réglages fins */
+.result__head { padding-left: 3px; }
+.validity { margin-top: 18px !important; }
+.categories { margin-top: 33.5px; }
+.tags { margin-top: 16.5px; }
+.btn--consult { margin-top: 71.7px; }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ========== BARRE LATÉRALE ========== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg width="26" height="26" class="brand__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/>
+          <path d="m8.8 12 2.4 2.4 4.2-4.6"/>
+        </svg>
+        <span class="brand__name">ConsentMed</span>
+      </div>
+
+      <p class="sidebar__section">Espace professionnel de santé</p>
+
+      <nav class="menu" aria-label="Navigation principale">
+        <a class="menu__item" href="index.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+          Tableau de bord
+        </a>
+        <a class="menu__item" href="profil.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+          Mon profil
+        </a>
+        <a class="menu__item is-active" href="demande-acces.html" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          Demander un accès
+        </a>
+        <a class="menu__item" href="autorisations.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
+          Mes autorisations
+        </a>
+        <a class="menu__item" href="dossier.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
+          Dossiers consultés
+        </a>
+        <a class="menu__item" href="historique.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Mon historique
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <a class="menu__item" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- ========== ZONE PRINCIPALE ========== -->
+    <div class="main">
+
+      <header class="topbar">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <span>ConsentMed</span>
+          <span class="breadcrumb__sep">/</span>
+          <span>Professionnel de santé</span>
+        </nav>
+
+        <div class="topbar__right">
+          <button class="notif" type="button" aria-label="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>
+            <span class="notif__dot"></span>
+          </button>
+          <div class="user">
+            <div class="user__avatar">SA</div>
+            <div class="user__info">
+              <strong>Dr Samir Alami</strong>
+              <span>Cardiologue</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <section class="page-head">
+          <div>
+            <h1>Résultat du contrôle d’accès</h1>
+            <p>Chaque tentative est vérifiée selon le consentement, les catégories et la finalité.</p>
+          </div>
+        </section>
+
+        <!-- ===== Carte résultat ===== -->
+        <section class="card result" role="status" aria-labelledby="titre-resultat">
+
+          <header class="result__head">
+            <div class="result__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+            </div>
+
+            <h2 id="titre-resultat" class="result__title">Accès autorisé</h2>
+            <p class="result__patient">Salma El Idrissi · PAT-0001</p>
+            <p class="result__meta">
+              <span>Consentement #C-0042</span>
+              <span>Finalité : Soins</span>
+            </p>
+            <p class="validity">Valide jusqu’au 30/11/2026 · 56 jours</p>
+          </header>
+
+          <div class="categories">
+            <h3>Catégories autorisées</h3>
+            <ul class="tags">
+              <li>Analyses biologiques</li>
+              <li>Ordonnances</li>
+              <li>Rapports diagnostiques</li>
+            </ul>
+          </div>
+
+          <a class="btn btn--primary btn--consult" href="#">Consulter le dossier</a>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>

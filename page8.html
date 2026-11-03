@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConsentMed – Historique de mes consultations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- CSS intégré : ce fichier fonctionne seul -->
+  <style>
+/* ========================================================
+   ConsentMed – Historique de mes consultations (FICHIER AUTONOME, mise en page figée)
+   ======================================================== */
+
+/* ##### 1. style.css ##### */
+/* ==========================================================
+   ConsentMed – Tableau de bord professionnel
+   ========================================================== */
+
+/* ---------- Variables ---------- */
+:root {
+  --sidebar-bg: #113a6e;
+  --sidebar-active: #1d59a8;
+  --sidebar-text: #dbe5f2;
+  --sidebar-muted: #a3bcde;
+
+  --primary: #1d59a8;
+  --page-bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --border: #e7ecf3;
+
+  --text: #162a44;
+  --text-muted: #6b7c93;
+  --text-soft: #8593a8;
+
+  --green-bg: #e9f6ef;
+  --green: #327d4f;
+  --red-bg: #fde8ea;
+  --red: #c0392b;
+  --amber-bg: #fdf0d9;
+  --amber: #9a5b00;
+  --blue-bg: #e9f2fd;
+  --blue: #1d59a8;
+
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(18, 56, 107, .08);
+  --sidebar-width: 198px;
+  --topbar-height: 63px;
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Reset léger ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+svg { display: block; flex-shrink: 0; }
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Structure générale ---------- */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================
+   BARRE LATÉRALE
+   ========================================================== */
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 14px 6px 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 36px;
+}
+
+.brand__logo { width: 26px; height: 26px; }
+
+.brand__name {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: .2px;
+}
+
+.sidebar__section {
+  margin: 28px 0 14px;
+  padding: 0 14px;
+  font-size: 9px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--sidebar-muted);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 41px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--sidebar-text);
+  transition: background .15s;
+}
+
+.menu__item svg { width: 17px; height: 17px; }
+
+.menu__item:hover { background: rgba(255, 255, 255, .08); }
+
+.menu__item.is-active {
+  background: var(--sidebar-active);
+}
+
+.sidebar__footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .15);
+  margin-left: 0;
+}
+
+/* ==========================================================
+   BARRE SUPÉRIEURE
+   ========================================================== */
+.topbar {
+  height: var(--topbar-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.breadcrumb__sep { color: var(--text-soft); }
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.notif {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+}
+
+.notif svg { width: 20px; height: 20px; }
+
+.notif__dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--blue-bg);
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.user__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 100px;
+}
+
+.user__info strong { font-size: 12.5px; font-weight: 500; }
+.user__info span   { font-size: 11px; color: var(--text-muted); }
+
+/* ==========================================================
+   CONTENU
+   ========================================================== */
+.content {
+  flex: 1;
+  padding: 30px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ---------- En-tête de page ---------- */
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page-head h1 {
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.page-head p {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 24px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background .15s, color .15s;
+}
+
+.btn--primary {
+  width: 228px;
+  height: 37px;
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn--primary:hover { background: #154685; }
+
+.btn--outline {
+  align-self: flex-start;
+  width: 194px;
+  height: 37px;
+  border: 1px solid var(--primary);
+  background: #fff;
+  color: var(--primary);
+  font-weight: 400;
+}
+
+.btn--outline:hover { background: var(--blue-bg); }
+
+/* ==========================================================
+   CARTES DE STATISTIQUES (Grid)
+   ========================================================== */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: start;
+  min-height: 107px;
+  padding: 10px 14px 12px 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Les enfants de .stat__body deviennent des éléments de la grille .stat */
+.stat__body { display: contents; }
+
+.stat__icon {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.stat__icon svg { width: 20px; height: 20px; }
+
+.stat__icon--green  { background: var(--green-bg); color: #2e9a5b; }
+.stat__icon--orange { background: #fff1d6;         color: #f0a21a; }
+.stat__icon--amber  { background: #ffe9c9;         color: #f0902a; }
+.stat__icon--blue   { background: var(--blue-bg);  color: var(--primary); }
+
+.stat__label {
+  grid-column: 2;
+  grid-row: 1;
+  padding-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.stat__row {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-left: 4px;
+  margin-top: -4px;
+}
+
+.stat__value {
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.stat__tag {
+  padding-bottom: 6px;
+  font-size: 10.5px;
+}
+
+.stat__tag--green { color: var(--green); }
+.stat__tag--amber { color: var(--amber); }
+.stat__tag--blue  { color: var(--blue); }
+
+/* ==========================================================
+   DEUX COLONNES (Grid)
+   ========================================================== */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 335px;
+  gap: 21px;
+  align-items: start;
+}
+
+.columns h2 {
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Dernières consultations ---------- */
+.consultations {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.consultations h2 { margin-top: 6px; }
+
+.table-card { overflow: hidden; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  text-align: left;
+}
+
+.table th {
+  height: 40px;
+  padding: 0 12px;
+  background: #f3f5f9;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.table td {
+  height: 67px;
+  padding: 0 12px;
+  vertical-align: middle;
+  line-height: 1.3;
+  border-bottom: 1px solid var(--border);
+}
+
+.table tbody tr:last-child td { border-bottom: 0; }
+
+/* Largeurs de colonnes proches de la maquette */
+.table th:nth-child(1), .table td:nth-child(1) { width: 30%; }
+.table th:nth-child(2), .table td:nth-child(2) { width: 20%; }
+.table th:nth-child(3), .table td:nth-child(3) { width: 30%; }
+.table th:nth-child(4), .table td:nth-child(4) { width: 20%; }
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.badge--ok { background: var(--green-bg); color: var(--green); }
+.badge--ko { background: var(--red-bg);   color: var(--red); }
+
+/* ---------- Autorisations bientôt expirées ---------- */
+.expiring {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 21px 20px;
+  min-height: 411px;
+}
+
+.expiring h2 {
+  font-size: 17px;
+  margin-bottom: 20px;
+}
+
+.expiring__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.expiring__list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 0 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.expiring__list li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.expiring__list strong {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.expiring__list li span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.pill {
+  margin-top: 14px;
+  margin-right: 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber) !important;
+  font-size: 10.5px;
+}
+
+.expiring__link {
+  margin-top: auto;
+  font-size: 11.5px;
+  color: var(--primary);
+}
+
+.expiring__link:hover { text-decoration: underline; }
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+
+
+
+
+/* ##### 2. historique.css ##### */
+/* ==========================================================
+   ConsentMed – Historique de mes consultations
+   Se charge APRÈS style.css : réutilise ses variables, la barre
+   latérale, la barre supérieure, .card, .badge et .btn.
+   ========================================================== */
+
+/* ---------- Empilement vertical des blocs ---------- */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ==========================================================
+   FILTRES (Flexbox, alignés sur le bas des champs)
+   ========================================================== */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.field--period { width: 306px; }
+.field--result { width: 324px; }
+
+.field input,
+.field select {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26, 86, 166, .15);
+}
+
+/* Champ avec icône à droite (calendrier) et select avec chevron */
+.input-icon,
+.select { position: relative; }
+
+.input-icon input { padding-right: 42px; }
+
+.select select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.input-icon svg,
+.select svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.input-icon svg { right: 13px; width: 17px; height: 17px; }
+.select svg     { right: 13px; width: 14px; height: 14px; }
+
+.btn--filter {
+  align-self: flex-end;
+  width: 146px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.btn--filter:hover { background: var(--blue-bg); }
+
+/* ==========================================================
+   TABLEAU (table-layout fixe, largeurs en %)
+   ========================================================== */
+.table-card { overflow-x: auto; }
+
+.history-table {
+  width: 100%;
+  min-width: 860px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  text-align: left;
+}
+
+.history-table th {
+  height: 40px;
+  padding: 0 11px;
+  background: #f3f5f9;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.history-table td {
+  height: 67px;
+  padding: 0 11px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-table tbody tr:last-child td { border-bottom: 0; }
+
+/* Largeurs de colonnes proches de la maquette */
+.history-table th:nth-child(1) { width: 17.2%; }
+.history-table th:nth-child(2) { width: 22.7%; }
+.history-table th:nth-child(3) { width: 26.2%; }
+.history-table th:nth-child(4) { width: 15%; }
+.history-table th:nth-child(5) { width: 18.9%; }
+
+/* Date + heure sur deux lignes */
+.datetime,
+.patient {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.3;
+}
+
+/* ---------- Ligne refusée ---------- */
+.history-table tr.is-refused td {
+  background: var(--red-bg);
+  border-bottom-color: #f6d4d6;
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.outcome__reason {
+  padding-left: 0;
+  font-size: 9.5px;
+  color: var(--red);
+}
+
+/* ==========================================================
+   PAGINATION (Flexbox)
+   ========================================================== */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pager p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.pager__list {
+  display: flex;
+  gap: 6px;
+}
+
+.pager__btn {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid #d8dee8;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.pager__btn:hover:not(:disabled):not(.is-current) { background: var(--blue-bg); }
+
+.pager__btn.is-current {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.pager__btn:disabled {
+  background: #f3f5f9;
+  color: #a0abbb;
+  cursor: not-allowed;
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+
+
+/* ##### FIDÉLITÉ À LA MAQUETTE (mesures sur l'image) ##### */
+:root {
+  --red-bg: #fdedef;
+  --red: #d64444;
+}
+
+.sidebar { width: 202px; padding: 20px 12px 16px 10px; }
+.sidebar__section { margin: 24px 0 7.5px; }
+.menu { gap: 10.4px; margin-top: 12px; }
+.menu__item { gap: 11px; padding-top: 10px; padding-bottom: 0; }
+.sidebar__footer { position: relative; padding-top: 12px; border-top: 0; }
+.sidebar__footer .menu__item { padding-top: 0; padding-bottom: 0; }
+.sidebar__footer::before { content: ""; position: absolute; top: 0; left: 10px; right: 12px; height: 1px; background: #2b4f7d; }
+
+.topbar { height: 76px; padding-right: 96px; }
+.topbar__right { gap: 14px; }
+.content { padding: 27px 19px 0 31px; }
+.page-head p { margin-top: 3px; }
+
+html, body { min-width: 1285px; }
+.app { width: 1285px; min-height: 781px; margin: 0 auto; }
+.sidebar { min-height: 781px; }
+
+/* Tableau : colonnes en px, lignes de 66,67 px, sans ombre */
+.table-card { box-shadow: none; }
+.history-table th:nth-child(1) { width: 165px; padding-left: 12px; }
+.history-table th:nth-child(2) { width: 235px; }
+.history-table th:nth-child(3) { width: 268px; }
+.history-table th:nth-child(4) { width: 156px; }
+.history-table th:nth-child(5) { width: 207px; }
+.history-table td { height: 66.67px; }
+.history-table td:nth-child(1) { padding-left: 10px; }
+
+.pager { padding-right: 5px; }
+
+/* Alignement vertical : filtres, carte et pagination */
+.stack { margin-top: -10px; }
+.filters { gap: 19px; margin-bottom: 14px; }
+.table-card { box-shadow: 0 2px 0 #e8edf4, 0 3px 0 #eef1f6; }
+.pager { margin-top: -4px; padding-right: 5px; }
+
+/* Cellules : texte un peu au-dessus du centre, badge aligné en haut */
+.history-table td:nth-child(1),
+.history-table td:nth-child(2),
+.history-table td:nth-child(3),
+.history-table td:nth-child(4) { padding-bottom: 6px; }
+.history-table td:nth-child(5) { vertical-align: top; padding-top: 10px; }
+.history-table .badge { padding: 5.5px 10px; line-height: 1.2; }
+
+.input-icon svg { width: 20px; height: 20px; right: 11px; }
+.pager p { position: relative; top: 2.5px; }
+.outcome { gap: 1px; }
+.input-icon svg { right: 10px; }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ========== BARRE LATÉRALE ========== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg width="26" height="26" class="brand__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/>
+          <path d="m8.8 12 2.4 2.4 4.2-4.6"/>
+        </svg>
+        <span class="brand__name">ConsentMed</span>
+      </div>
+
+      <p class="sidebar__section">Espace professionnel de santé</p>
+
+      <nav class="menu" aria-label="Navigation principale">
+        <a class="menu__item" href="index.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+          Tableau de bord
+        </a>
+        <a class="menu__item" href="profil.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+          Mon profil
+        </a>
+        <a class="menu__item" href="demande-acces.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          Demander un accès
+        </a>
+        <a class="menu__item" href="autorisations.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
+          Mes autorisations
+        </a>
+        <a class="menu__item" href="dossier.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
+          Dossiers consultés
+        </a>
+        <a class="menu__item is-active" href="historique.html" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Mon historique
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <a class="menu__item" href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- ========== ZONE PRINCIPALE ========== -->
+    <div class="main">
+
+      <header class="topbar">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <span>ConsentMed</span>
+          <span class="breadcrumb__sep">/</span>
+          <span>Professionnel de santé</span>
+        </nav>
+
+        <div class="topbar__right">
+          <button class="notif" type="button" aria-label="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>
+            <span class="notif__dot"></span>
+          </button>
+          <div class="user">
+            <div class="user__avatar">SA</div>
+            <div class="user__info">
+              <strong>Dr Samir Alami</strong>
+              <span>Cardiologue</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <section class="page-head">
+          <div>
+            <h1>Historique de mes consultations</h1>
+            <p>Retrouvez uniquement les accès effectués depuis votre compte professionnel.</p>
+          </div>
+        </section>
+
+        <div class="stack">
+
+          <!-- ===== Filtres ===== -->
+          <form class="filters" action="#" method="get">
+            <div class="field field--period">
+              <label for="periode">Période</label>
+              <div class="input-icon">
+                <input id="periode" name="periode" type="text" value="01/10/2026 → 05/10/2026">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+              </div>
+            </div>
+
+            <div class="field field--result">
+              <label for="resultat">Résultat</label>
+              <div class="select">
+                <select id="resultat" name="resultat">
+                  <option selected>Tous les résultats</option>
+                  <option>Autorisé</option>
+                  <option>Refusé</option>
+                </select>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+
+            <button class="btn btn--filter" type="submit">Filtrer</button>
+          </form>
+
+          <!-- ===== Tableau de l'historique ===== -->
+          <div class="card table-card">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date et heure</th>
+                  <th scope="col">Patient</th>
+                  <th scope="col">Donnée consultée</th>
+                  <th scope="col">Consentement</th>
+                  <th scope="col">Résultat</th>
+                </tr>
+              </thead>
+              <tbody>
+
+                <tr>
+                  <td><time class="datetime" datetime="2026-10-05T11:06"><span>05/10/2026</span><span>11:06</span></time></td>
+                  <td><div class="patient"><span>Salma El Idrissi</span><span>PAT-0001</span></div></td>
+                  <td>Rapport diagnostic</td>
+                  <td>#C-0042</td>
+                  <td><span class="badge badge--ok">Autorisé</span></td>
+                </tr>
+
+                <tr>
+                  <td><time class="datetime" datetime="2026-10-05T10:18"><span>05/10/2026</span><span>10:18</span></time></td>
+                  <td><div class="patient"><span>Salma El Idrissi</span><span>PAT-0001</span></div></td>
+                  <td>Ordonnance</td>
+                  <td>#C-0042</td>
+                  <td><span class="badge badge--ok">Autorisé</span></td>
+                </tr>
+
+                <tr>
+                  <td><time class="datetime" datetime="2026-10-05T09:42"><span>05/10/2026</span><span>09:42</span></time></td>
+                  <td><div class="patient"><span>Salma El Idrissi</span><span>PAT-0001</span></div></td>
+                  <td>Analyse biologique</td>
+                  <td>#C-0042</td>
+                  <td><span class="badge badge--ok">Autorisé</span></td>
+                </tr>
+
+                <tr class="is-refused">
+                  <td><time class="datetime" datetime="2026-10-05T08:50"><span>05/10/2026</span><span>08:50</span></time></td>
+                  <td><div class="patient"><span>Nadia Aït Lahcen</span><span>PAT-0003</span></div></td>
+                  <td>Imagerie</td>
+                  <td>#C-0036</td>
+                  <td>
+                    <div class="outcome">
+                      <span class="badge badge--ko">Refusé</span>
+                      <span class="outcome__reason">Consentement expiré</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr>
+                  <td><time class="datetime" datetime="2026-10-05T08:24"><span>05/10/2026</span><span>08:24</span></time></td>
+                  <td><div class="patient"><span>Omar El Idrissi</span><span>PAT-0002</span></div></td>
+                  <td>Ordonnance</td>
+                  <td>#C-0047</td>
+                  <td><span class="badge badge--ok">Autorisé</span></td>
+                </tr>
+
+                <tr>
+                  <td><time class="datetime" datetime="2026-10-05T08:10"><span>05/10/2026</span><span>08:10</span></time></td>
+                  <td><div class="patient"><span>Mehdi Alaoui</span><span>PAT-0004</span></div></td>
+                  <td>Rapport diagnostic</td>
+                  <td>#C-0044</td>
+                  <td><span class="badge badge--ok">Autorisé</span></td>
+                </tr>
+
+              </tbody>
+            </table>
+          </div>
+
+          <!-- ===== Pagination ===== -->
+          <div class="pager">
+            <p>1–6 sur 48 consultations</p>
+            <nav aria-label="Pagination">
+              <ul class="pager__list">
+                <li><button class="pager__btn" type="button" disabled aria-label="Page précédente">‹</button></li>
+                <li><button class="pager__btn is-current" type="button" aria-current="page">1</button></li>
+                <li><button class="pager__btn" type="button">2</button></li>
+                <li><button class="pager__btn" type="button">3</button></li>
+                <li><button class="pager__btn" type="button" aria-label="Page suivante">›</button></li>
+              </ul>
+            </nav>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
