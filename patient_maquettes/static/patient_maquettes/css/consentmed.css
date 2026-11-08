@@ -1,0 +1,46 @@
+/* ConsentMed - reproduction des écrans du PDF, format de référence 1440 x 900.
+   Les coordonnées absolues conservent exactement la maquette desktop.
+   Les textes restent du HTML ; les panneaux sont en CSS ; seuls les pictogrammes sont en SVG.
+   Ne pas remplacer les fichiers de police : ils proviennent du document fourni. */
+@font-face{font-family:ConsentInter;src:url('../fonts/Inter-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:ConsentMono;src:url('../fonts/DejaVuSansMono.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
+:root{--bleu:#1e5aa8;--marine:#123a6f;--texte:#172b45;--fond:#f5f7fa}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:var(--fond)}
+body{font-family:ConsentInter,Arial,sans-serif;font-weight:400;font-synthesis:none;font-kerning:none;font-variant-ligatures:none}
+.page-viewport{position:relative;width:100%;overflow:hidden}
+.page-canvas{position:relative;width:1440px;height:900px;transform-origin:top left;background:var(--fond);isolation:isolate}
+.decoration{position:absolute;inset:0;pointer-events:none}
+.surface,.pictogram{position:absolute;pointer-events:none}
+.surface{box-sizing:border-box}
+.pictogram{overflow:visible}
+.text{position:absolute;display:block;width:max-content;max-width:none;white-space:pre;font-weight:400;line-height:1;margin:0;padding:0;border:0;text-decoration:none;font-family:ConsentInter,Arial,sans-serif;font-kerning:none;font-variant-ligatures:none;letter-spacing:0}
+header,nav,main,footer{display:contents}
+nav{position:relative;z-index:2}
+.navigation-link{position:absolute;display:block;z-index:3;background:transparent;border:0;padding:0;cursor:pointer;color:inherit;text-decoration:none}
+.navigation-link .nav-label{position:fixed;pointer-events:none}
+.navigation-link[aria-disabled=true]{cursor:default}
+.navigation-link:focus-visible,.control-area:focus-visible{outline:2px solid #7bb3ff;outline-offset:3px;border-radius:7px}
+.navigation-link:hover{box-shadow:inset 0 0 0 1px #ffffff2b;border-radius:7px}
+.control-area{position:absolute;z-index:4;display:block;background:transparent;border:0;padding:0;text-decoration:none;cursor:pointer;border-radius:6px}
+.control-area[aria-disabled=true]{cursor:default}
+.field{background:transparent;appearance:none;-webkit-appearance:none;outline:none;border:0;border-radius:0;padding:0;margin:0;z-index:3;font-weight:400}
+.field:focus{outline:1px solid var(--bleu);outline-offset:5px;border-radius:2px}
+.field::placeholder{color:inherit;opacity:1}
+select.field{cursor:pointer}
+.layout-table,.layout-table thead,.layout-table tbody,.layout-table tr,.layout-table th,.layout-table td,.layout-code,.layout-code code{display:contents;margin:0;padding:0;border:0}
+.resource-box{position:absolute;display:block;width:19px;height:19px;z-index:3;cursor:pointer}
+.resource-box input{appearance:none;-webkit-appearance:none;display:block;width:19px;height:19px;border:1px solid #dfe6ef;border-radius:4px;background:white;margin:0;cursor:pointer}
+.resource-box input:checked{background:#1e5aa8;border-color:#1e5aa8}
+.resource-box svg{position:absolute;top:.5px;left:.5px;width:18px;height:18px;pointer-events:none;display:none}
+.resource-box svg path{stroke:white;stroke-width:.84;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.resource-box input:checked+svg{display:block}
+.switch-control{position:absolute;z-index:3;width:42px;height:24px;cursor:pointer}
+.switch-control input{position:absolute;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.switch-control span{display:block;width:42px;height:24px;border-radius:12px;background:#2e9e5b;pointer-events:none}
+.switch-control span:after{content:'';position:absolute;top:3px;left:21px;width:18px;height:18px;border-radius:50%;background:#fff}
+.switch-control input:not(:checked)+span{background:#a8b6c7}
+.switch-control input:not(:checked)+span:after{left:3px}
+.switch-control input:focus-visible+span,.resource-box input:focus-visible{outline:2px solid #7bb3ff;outline-offset:3px}
+.status-announcement{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+@media print{@page{size:1440px 900px;margin:0}html,body{width:1440px;height:900px}.page-canvas{transform:none!important}.page-viewport{height:900px!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
