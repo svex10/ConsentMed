@@ -44,3 +44,24 @@ select.field{cursor:pointer}
 .switch-control input:focus-visible+span,.resource-box input:focus-visible{outline:2px solid #7bb3ff;outline-offset:3px}
 .status-announcement{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
 @media print{@page{size:1440px 900px;margin:0}html,body{width:1440px;height:900px}.page-canvas{transform:none!important}.page-viewport{height:900px!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+#sexe,
+#groupe_sanguin {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  background: white !important;
+  width: 305px !important;
+  height: 32px !important;
+  padding-right: 4px !important;
+  line-height: normal !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  z-index: 30 !important;
+}
+
+#sexe {
+  top: 449px !important;
+}
+
+#groupe_sanguin {
+  top: 627px !important;
+}

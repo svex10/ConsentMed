@@ -65,5 +65,10 @@
       case 'reset-profile': document.getElementById('profil-formulaire')?.reset(); break;
     }
   });
-  document.querySelectorAll('form').forEach(form => form.addEventListener('submit', event => event.preventDefault()));
+  // Only demonstration forms are blocked. Real POST forms are submitted to Django.
+  document.querySelectorAll('form').forEach(form => {
+    if (form.method.toLowerCase() !== 'post') {
+      form.addEventListener('submit', event => event.preventDefault());
+    }
+  });
 })();
