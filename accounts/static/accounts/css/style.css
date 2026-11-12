@@ -1,0 +1,154 @@
+/* ConsentMed - styles partagés (partie A : écrans publics) */
+:root {
+  --navy: #143a6e;
+  --blue: #1d5aa8;
+  --blue-soft: #e8f0fc;
+  --bg: #f5f7fb;
+  --white: #ffffff;
+  --text: #1c2a44;
+  --muted: #6b7a95;
+  --border: #dfe5ee;
+  --green: #2e9e5b;
+  --red: #d64545;
+  --red-soft: #fdeeee;
+  --radius: 8px;
+}
+ 
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Inter", "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+ 
+/* Logo */
+.logo { display: inline-flex; align-items: center; gap: 10px; font-size: 26px; color: var(--navy); }
+.logo svg { width: 28px; height: 28px; }
+.logo.light { color: #fff; }
+ 
+/* Boutons */
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 22px; border-radius: var(--radius); font-size: 15px; border: 1px solid var(--blue); cursor: pointer; font-family: inherit; transition: .15s; text-decoration: none !important; }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #174a8c; }
+.btn-outline { background: #fff; color: var(--blue); }
+.btn-outline:hover { background: var(--blue-soft); }
+.btn-block { width: 100%; }
+ 
+/* ---------- Page d'accueil ---------- */
+.navbar { display: flex; align-items: center; justify-content: space-between; padding: 28px 50px; }
+.navbar nav { display: flex; gap: 60px; margin-left: 120px; }
+.navbar nav a { color: var(--muted); font-size: 15px; }
+.navbar .actions { display: flex; gap: 12px; }
+.navbar .btn { padding: 10px 28px; }
+ 
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; padding: 30px 70px 10px; gap: 30px; }
+.tag { display: inline-block; background: var(--blue-soft); color: var(--blue); font-size: 13px; padding: 6px 12px; border-radius: 20px; margin-bottom: 26px; }
+.hero h1 { font-size: 54px; font-weight: 400; line-height: 1.15; color: var(--navy); }
+.hero p { color: var(--muted); margin: 28px 0; font-size: 17px; line-height: 1.6; max-width: 520px; }
+.hero .cta { display: flex; gap: 14px; }
+.hero .illus svg { width: 100%; max-width: 440px; display: block; margin: 0 auto; }
+ 
+.section { padding: 10px 70px; }
+.section h2 { font-size: 24px; font-weight: 400; margin: 24px 0 18px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 2px 6px rgba(20,58,110,.05); }
+.step { display: flex; align-items: center; gap: 16px; padding: 22px; }
+.step .num { width: 38px; height: 38px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-size: 18px; flex: none; }
+.step h3 { font-size: 16px; font-weight: 500; }
+.step p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 20px; }
+.feature { display: flex; align-items: center; gap: 14px; padding: 18px 22px; font-size: 15px; }
+.feature svg { width: 20px; height: 20px; stroke: var(--blue); fill: none; stroke-width: 1.8; }
+ 
+.footer { display: flex; justify-content: space-between; padding: 28px 70px; font-size: 13px; color: var(--muted); }
+.footer a { color: var(--muted); margin-right: 18px; }
+ 
+/* ---------- Pages d'authentification (split) ---------- */
+.split { display: grid; grid-template-columns: 42% 58%; min-height: 100vh; }
+.split.narrow { grid-template-columns: 27% 73%; }
+.split .side { background: var(--navy); color: #fff; padding: 50px 60px; display: flex; flex-direction: column; }
+.split .side h2 { font-size: 40px; font-weight: 400; line-height: 1.25; margin-top: 90px; }
+.split .side p { font-size: 15px; line-height: 1.6; color: #cfdcf0; margin-top: 22px; max-width: 360px; }
+.split .side .illus { margin-top: auto; padding-bottom: 60px; }
+.split .side .illus svg { width: 220px; display: block; margin: 0 auto; }
+.split .main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px; }
+ 
+.form-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 36px 38px; width: 100%; max-width: 540px; box-shadow: 0 4px 14px rgba(20,58,110,.06); }
+.form-card.wide { max-width: 880px; }
+.form-card h1 { font-size: 30px; font-weight: 400; color: var(--text); }
+.form-card .subtitle { color: var(--muted); font-size: 14px; margin: 8px 0 26px; }
+ 
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.field input, .field select { width: 100%; padding: 13px 14px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 15px; font-family: inherit; background: #fff; color: var(--text); }
+.field input:focus, .field select:focus { outline: 2px solid var(--blue-soft); border-color: var(--blue); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+.pwd { position: relative; }
+.pwd button { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer; color: var(--muted); font-size: 16px; }
+ 
+.row-between { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 22px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.check input { width: 16px; height: 16px; accent-color: var(--blue); }
+.divider { text-align: center; color: var(--muted); font-size: 13px; margin: 18px 0; display: flex; align-items: center; gap: 12px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.center { text-align: center; font-size: 14px; margin-top: 22px; }
+ 
+.alert { width: 100%; max-width: 540px; margin-top: 22px; padding: 16px 20px; border-radius: 10px; background: var(--red-soft); color: var(--red); font-size: 14px; display: flex; gap: 12px; align-items: center; }
+ 
+/* Force du mot de passe */
+.strength { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 12px; color: var(--green); }
+.strength span { height: 3px; width: 48px; background: var(--green); border-radius: 2px; }
+ 
+/* Stepper inscription */
+.stepper { display: flex; align-items: center; gap: 24px; width: 100%; max-width: 880px; margin-bottom: 22px; font-size: 13px; }
+.stepper .done { color: var(--green); }
+.stepper .current { color: var(--blue); }
+.stepper .line { flex: 0 0 120px; height: 1px; background: var(--green); }
+ 
+/* ---------- Pages centrées (choix de rôle, erreurs) ---------- */
+.centered { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; }
+.centered .logo { position: absolute; top: 36px; left: 50px; }
+.centered h1 { font-size: 40px; font-weight: 400; color: var(--navy); margin-bottom: 10px; }
+.centered .subtitle { color: var(--muted); margin-bottom: 40px; }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; max-width: 980px; width: 100%; }
+.role-card { padding: 34px 28px; text-align: center; }
+.role-card h3 { font-size: 20px; font-weight: 500; margin-bottom: 12px; }
+.role-card p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 26px; }
+ 
+.error-box { max-width: 520px; }
+.error-code { font-size: 110px; color: var(--blue); line-height: 1; margin-bottom: 14px; }
+.error-box h1 { font-size: 34px; }
+.error-box p { color: var(--muted); margin: 10px 0 30px; }
+.error-actions { display: flex; gap: 14px; justify-content: center; }
+ 
+/* Réinitialisation du mot de passe : deux cartes */
+.reset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; width: 100%; max-width: 960px; }
+.rules { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+.rules li { list-style: none; }
+.rules li::before { content: "○ "; color: var(--muted); }
+.rules li.ok::before { content: "✓ "; color: var(--green); }
+ 
+/* Étapes (inscription / mot de passe oublié) */
+.stepper .todo { color: var(--muted); }
+.stepper .line.todo { background: var(--border); }
+.reset-stepper { justify-content: center; margin: 70px 0 26px; }
+.reset-stepper .line { flex: 0 0 70px; }
+ 
+/* Icône ronde en haut des cartes */
+.icon-circle { width: 64px; height: 64px; border-radius: 50%; background: var(--blue-soft); display: grid; place-items: center; margin: 0 auto 18px; }
+.icon-circle svg { width: 28px; height: 28px; stroke: var(--blue); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.form-card.centered-card { text-align: center; }
+.form-card.centered-card .field { text-align: left; }
+.form-card.centered-card h1 { font-size: 26px; margin-bottom: 0; }
+ 
+/* Champ code à 6 chiffres */
+.code-input { text-align: center; font-size: 28px !important; letter-spacing: 14px; padding: 14px !important; }
+ 
+/* Formulaires d'inscription : titres de section, champs pleine largeur */
+.grid-2 .full { grid-column: 1 / -1; }
+.form-section { font-size: 13px; color: var(--blue); text-transform: uppercase; letter-spacing: .06em; margin: 8px 0 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.hint { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
+ 
+@media (max-width: 900px) {
+  .hero, .split, .split.narrow, .reset-grid, .roles, .steps, .features, .grid-2 { grid-template-columns: 1fr; }
+  .navbar { padding: 20px; } .navbar nav { display: none; }
+  .split .side { display: none; }
+}

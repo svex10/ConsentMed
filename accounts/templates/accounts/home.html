@@ -1,0 +1,60 @@
+{% extends "accounts/base.html" %}
+{% block title %}ConsentMed — Accueil{% endblock %}
+ 
+{% block content %}
+<header class="navbar">
+  {% include "accounts/_logo.html" %}
+  <nav>
+    <a href="{% url 'home' %}">Accueil</a>
+    <a href="#fonctionnement">Fonctionnement</a>
+    <a href="#securite">Sécurité</a>
+  </nav>
+  <div class="actions">
+    <a href="{% url 'login' %}" class="btn btn-outline">Se connecter</a>
+    <a href="{% url 'signup' %}" class="btn btn-primary">S’inscrire</a>
+  </div>
+</header>
+ 
+<section class="hero">
+  <div>
+    <span class="tag">Vos données. Votre choix.</span>
+    <h1>Vos données médicales,<br>vous décidez<br>qui y accède.</h1>
+    <p>Créez vos consentements, choisissez les données à partager et retrouvez la trace de chaque accès à votre dossier.</p>
+    <div class="cta">
+      <a href="#fonctionnement" class="btn btn-primary">Découvrir la plateforme</a>
+    </div>
+  </div>
+  <div class="illus">{% include "accounts/_illustration.html" %}</div>
+</section>
+ 
+<section class="section" id="fonctionnement">
+  <h2>Comment ça marche</h2>
+  <div class="steps">
+    <div class="card step"><span class="num">1</span><div><h3>Créez votre consentement</h3><p>Une autorisation claire et personnalisée.</p></div></div>
+    <div class="card step"><span class="num">2</span><div><h3>Choisissez qui voit quoi</h3><p>Un professionnel, des données, une durée.</p></div></div>
+    <div class="card step"><span class="num">3</span><div><h3>Suivez chaque accès</h3><p>Un historique détaillé, toujours disponible.</p></div></div>
+  </div>
+ 
+  <div class="features" id="securite">
+    <div class="card feature">
+      <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Sécurité
+    </div>
+    <div class="card feature">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Traçabilité
+    </div>
+    <div class="card feature">
+      <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.500 3.200 7.500 8 9 4.800-1.500 8-4.500 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg>Blockchain
+    </div>
+    <div class="card feature">
+      <svg viewBox="0 0 24 24"><path d="M4 8h14m-3-3 3 3-3 3M20 16H6m3-3-3 3 3 3"/></svg>Interopérabilité FHIR
+    </div>
+  </div>
+</section>
+ 
+<footer class="footer">
+  <div>
+    <a href="#">À propos</a><a href="#fonctionnement">Fonctionnement</a><a href="#securite">Sécurité</a><a href="#">Confidentialité</a><a href="#">Conditions</a>
+  </div>
+  <div>Protection des données · RGPD</div>
+</footer>
+{% endblock %}

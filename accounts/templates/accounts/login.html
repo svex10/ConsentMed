@@ -1,0 +1,62 @@
+{% extends "accounts/base.html" %}
+{% block title %}Connexion — ConsentMed{% endblock %}
+ 
+{% block content %}
+<div class="split">
+  <aside class="side">
+    {% include "accounts/_logo.html" with logo_class="light" %}
+    <h2>Vos données médicales,<br>sous votre contrôle.</h2>
+    <p>Gérez vos consentements et suivez les accès à vos informations de santé.</p>
+    <div class="illus">{% include "accounts/_illustration.html" %}</div>
+  </aside>
+ 
+  <main class="main">
+    <form class="form-card" method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      <h1>Connexion</h1>
+      <p class="subtitle">Heureux de vous retrouver sur ConsentMed.</p>
+ 
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="nom@example.com" required autocomplete="email">
+      </div>
+ 
+      <div class="field">
+        <label for="password">Mot de passe</label>
+        <div class="pwd">
+          <input type="password" id="password" name="password" required autocomplete="current-password">
+          <button type="button" id="togglePwd" aria-label="Afficher le mot de passe">👁</button>
+        </div>
+      </div>
+ 
+      <div class="row-between">
+        <label class="check"><input type="checkbox" name="remember" checked> Se souvenir de moi</label>
+        <a href="{% url 'password_reset' %}">Mot de passe oublié ?</a>
+      </div>
+ 
+      <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+      <div class="divider">ou</div>
+      <a href="#" class="btn btn-outline btn-block">Continuer avec OpenID Connect</a>
+ 
+      <p class="center">Pas de compte ? <a href="{% url 'signup' %}">S’inscrire</a></p>
+    </form>
+ 
+    {% if error %}
+    <div class="alert" role="alert">
+      <span>⚠</span>
+      <span>{{ error }}</span>
+    </div>
+    {% endif %}
+    {# Exemple de message de blocage : "Trop de tentatives échouées. Réessayez dans 14:32." #}
+  </main>
+</div>
+{% endblock %}
+ 
+{% block extra_js %}
+<script>
+  document.getElementById('togglePwd').addEventListener('click', function () {
+    const p = document.getElementById('password');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  });
+</script>
+{% endblock %}

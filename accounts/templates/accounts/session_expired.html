@@ -1,0 +1,16 @@
+{% extends "accounts/base.html" %}
+{% block title %}Session expirée — ConsentMed{% endblock %}
+ 
+{% block content %}
+<div class="centered">
+  {% include "accounts/_logo.html" %}
+  <div class="error-box">
+    <h1>Session expirée</h1>
+    <p>Votre session a expiré. Veuillez vous reconnecter pour continuer.</p>
+    <div class="error-actions">
+      <a href="{% url 'login' %}" class="btn btn-primary">Se reconnecter</a>
+      <a href="{% url 'home' %}" class="btn btn-outline">Retour à l’accueil</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

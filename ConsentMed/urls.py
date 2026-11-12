@@ -16,7 +16,15 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from accounts import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', views.home, name='home'),
+    path('login/', views.login_view, name='login'),
+    path('signup/', views.signup_view, name='signup'),
+    path('password-reset/', views.password_reset, name='password_reset'),
+    path('403/', views.error_403, name='error_403'),
+    path('404/', views.error_404, name='error_404'),
+    path('session-expired/', views.session_expired, name='session_expired'),
 ]
