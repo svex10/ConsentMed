@@ -3,17 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ConsentMed – Accès refusé</title>
+  <title>ConsentMed – Mon profil professionnel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <!-- CSS intégré : ce fichier fonctionne seul -->
+  <!-- CSS intégré : ce fichier fonctionne seul, sans autre fichier -->
   <style>
-/* ========================================================
-   ConsentMed – Résultat du contrôle d'accès (accès refusé) (FICHIER AUTONOME, mise en page figée)
-   ======================================================== */
+/* ==========================================================
+   ConsentMed – Mon profil professionnel  (FICHIER AUTONOME)
+   Contient le socle commun (variables, barre latérale, barre
+   supérieure, cartes, boutons, badges) + les styles du profil.
+   => profil.html n'a besoin QUE de ce fichier.
+   ========================================================== */
 
-/* ##### 1. style.css ##### */
+/* ########## 1. SOCLE COMMUN ########## */
 /* ==========================================================
    ConsentMed – Tableau de bord professionnel
    ========================================================== */
@@ -534,279 +537,334 @@ svg { display: block; flex-shrink: 0; }
 
 
 
-/* ##### 2. resultat-acces.css ##### */
+/* ########## 2. STYLES DE LA PAGE PROFIL ########## */
 /* ==========================================================
-   ConsentMed – Résultat du contrôle d'accès (accès autorisé)
+   ConsentMed – Mon profil professionnel
    Se charge APRÈS style.css : réutilise ses variables, la barre
-   latérale, la barre supérieure, .card et .btn.
+   latérale, la barre supérieure, .card, .badge et .btn.
    ========================================================== */
 
 :root {
-  --success: #2fa35f;          /* liseré supérieur et icône */
-  --success-strong: #1f7a45;   /* titre « Accès autorisé » */
-  --success-soft: #e6f4ec;     /* fond de l'icône et de la pastille */
-  --tag-bg: #e8f1fc;
+  --danger: #d64444;
+  --switch-on: #2d9e5b;
 }
 
-/* ==========================================================
-   CARTE RÉSULTAT (Flexbox, colonne centrée)
-   ========================================================== */
-.result {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 848px;
-  margin: 0 auto;
-  padding: 42px 44px 38px;
-  overflow: hidden;
-}
-
-/* Liseré vert en haut de la carte */
-.result::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 6px;
-  background: var(--success);
-}
-
-/* ---------- En-tête centré ---------- */
-.result__head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.result__head p { margin: 0; }
-
-.result__icon {
+/* ---------- Grille principale : identité | sécurité ---------- */
+.profile-layout {
   display: grid;
-  place-items: center;
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  background: var(--success-soft);
-  color: var(--success);
+  grid-template-columns: minmax(0, 1fr) 348px;
+  gap: 18px 22px;
+  align-items: stretch;
 }
 
-.result__icon svg {
-  width: 40px;
-  height: 40px;
-}
-
-.result__title {
-  margin: 16px 0 0;
-  font-size: 32px;
+.profile-layout h2,
+.profile-layout h3 {
+  margin: 0;
   font-weight: 400;
-  line-height: 1.25;
-  color: var(--success-strong);
 }
 
-.result__patient {
-  margin-top: 18px !important;
-  font-size: 17px;
-}
-
-.result__meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 0;
-  margin-top: 22px !important;
-  font-size: 13.5px;
+.muted {
+  margin: 0;
+  font-size: 10.5px;
   color: var(--text-muted);
 }
 
-/* Séparateur « · » entre les deux informations */
-.result__meta span + span::before {
-  content: "·";
-  margin: 0 10px;
+/* ---------- Variantes de boutons ---------- */
+.btn--sm {
+  align-self: auto;
+  width: auto;
+  height: 33px;
+  padding: 0 30px;
+  font-size: 11px;
 }
 
-.validity {
-  margin-top: 17px !important;
-  padding: 6px 42px;
-  border-radius: 999px;
-  background: var(--success-soft);
-  color: var(--green);
-  font-size: 10.5px;
-  line-height: 1.3;
+.btn--block {
+  align-self: stretch;
+  width: 100%;
+  height: 34px;
+  font-size: 11px;
+}
+
+.btn--danger {
+  width: 93px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--danger);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.btn--danger:hover { background: var(--red-bg); }
+
+.btn--save {
+  width: 154px;
+  height: 37px;
+}
+
+.save-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
 }
 
 /* ==========================================================
-   CATÉGORIES AUTORISÉES
+   CARTE IDENTITÉ
    ========================================================== */
-.categories {
+.identity {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 26px 25px;
+}
+
+.identity__head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.avatar-lg {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: var(--blue-bg);
+  color: var(--primary);
+  font-size: 22px;
+}
+
+.identity__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.identity__text h2 { font-size: 22px; line-height: 1.2; }
+
+.identity__text p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.badge--lg {
+  margin-top: 5px;
+  padding: 5px 11px;
+  font-size: 10.5px;
+}
+
+/* ---------- Formulaire (Grid 2 colonnes) ---------- */
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 21px;
   margin-top: 40px;
 }
 
-.categories h3 {
-  margin: 0;
-  font-size: 12.5px;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 16px;
-}
-
-.tags li {
-  padding: 3px 7px;
-  border-radius: 4px;
-  background: var(--tag-bg);
-  color: var(--primary);
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-/* ==========================================================
-   BOUTON PRINCIPAL
-   ========================================================== */
-.btn--consult {
-  align-self: center;
-  width: 365px;
-  max-width: 100%;
-  height: 41px;
-  margin-top: 70px;
-  font-size: 13px;
-  font-weight: 400;
-}
-
-/* ==========================================================
-   RESPONSIVE
-   ========================================================== */
-
-
-
-/* ##### 3. resultat-refus.css ##### */
-/* ==========================================================
-   ConsentMed – Résultat du contrôle d'accès : ACCÈS REFUSÉ
-   Se charge APRÈS style.css et resultat-acces.css.
-   - surcharge les couleurs de la carte (modificateur .result--denied)
-   - ajoute la zone « motifs du refus » + finalités
-   ========================================================== */
-
-:root {
-  --danger-bar: #d94448;
-  --danger-text: #d94448;
-  --danger-soft: #fde8e9;
-}
-
-/* ---------- Variante de couleur : vert → rouge ---------- */
-.result--denied::before { background: var(--danger-bar); }
-
-.result--denied .result__icon {
-  background: var(--danger-soft);
-  color: var(--danger-text);
-}
-
-.result--denied .result__title { color: var(--danger-text); }
-
-/* Texte réservé aux lecteurs d'écran */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ==========================================================
-   ZONE VERDICT (Grid 2 colonnes : motifs | finalités)
-   ========================================================== */
-.verdict {
-  display: grid;
-  grid-template-columns: minmax(0, 364fr) minmax(0, 354fr);
-  column-gap: 43px;
-  align-items: start;
-  margin-top: 36px;
-}
-
-/* ---------- Colonne gauche : motifs du refus ---------- */
-.reasons h3 {
-  margin: 0 0 16px;
-  font-size: 12.5px;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-.reasons__list {
+.field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
-.reason {
+.field label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid #e7ecf3;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(26, 86, 166, .15);
+}
+
+/* Select avec chevron personnalisé */
+.select { position: relative; }
+
+.select select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.select svg {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* ---------- Pied de carte ---------- */
+.identity__foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 40px;
+}
+
+.identity__foot p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.identity__foot .btn { margin-top: 10px; }
+
+/* ==========================================================
+   CARTE SÉCURITÉ
+   ========================================================== */
+.security {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 21px 26px;
+}
+
+.security > h2 {
+  margin-bottom: 22px;
+  font-size: 18px;
+}
+
+.security__block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.security__block--last {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.security__title {
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: 29px;
-  padding: 0 13px;
-  border-radius: 4px;
-  background: #f3f5f9;
-  color: var(--text-muted);
-  font-size: 11px;
+  gap: 11px;
+  font-size: 13.5px;
 }
 
-.reason svg {
-  width: 13px;
-  height: 13px;
-  color: #98a4b6;
+.security__title svg {
+  width: 17px;
+  height: 17px;
+  color: var(--primary);
 }
 
-/* Motif retenu */
-.reason--failed {
-  background: var(--danger-soft);
-  color: var(--danger-text);
-}
-
-.reason--failed svg { color: var(--danger-text); }
-
-/* ---------- Colonne droite : finalités + action ---------- */
-.purposes {
+.security__row {
   display: flex;
-  flex-direction: column;
-  margin-top: 47px;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.purposes__list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin: 0;
+.security__label { font-size: 12.5px; }
+
+.security__block h3 {
+  font-size: 12.5px;
+  margin-bottom: 4px;
 }
 
-.purposes__list dt {
-  font-size: 10.5px;
-  color: var(--text-muted);
+/* ---------- Interrupteur ---------- */
+.switch {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
 }
 
-.purposes__list dd { margin: 4px 0 0; }
-
-.purposes__value {
-  font-size: 20px;
-  line-height: 1.3;
-}
-
-.purposes__value--denied  { color: var(--danger-text); }
-.purposes__value--allowed { color: var(--success-strong); }
-
-.btn--request {
+.switch input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 40px;
-  margin-top: 56px;
-  font-size: 12px;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch__track {
+  display: block;
+  width: 39px;
+  height: 22px;
+  border-radius: 999px;
+  background: #c4ccd8;
+  transition: background .2s;
+}
+
+.switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  transition: transform .2s;
+}
+
+.switch input:checked + .switch__track { background: var(--switch-on); }
+.switch input:checked + .switch__track .switch__thumb { transform: translateX(17px); }
+
+.switch input:focus-visible + .switch__track {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Sessions actives ---------- */
+.sessions {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.sessions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sessions li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sessions strong {
+  font-size: 11.5px;
   font-weight: 400;
+}
+
+.sessions span {
+  font-size: 10px;
+  color: var(--text-muted);
 }
 
 /* ==========================================================
@@ -817,49 +875,102 @@ svg { display: block; flex-shrink: 0; }
 
 
 
-/* ##### FIDÉLITÉ À LA MAQUETTE (mesures sur l'image) ##### */
-:root {
-  --success: #2d9e5b;
-  --success-strong: #267544;
-  --success-soft: #e9f6ef;
-  --tag-bg: #e9f2fd;
-  --danger-bar: #d64444;
-  --danger-text: #d64444;
-  --danger-soft: #fdedef;
+/* ##########################################################
+   3. AJUSTEMENTS DE FIDÉLITÉ À LA MAQUETTE (mesurés sur l'image)
+   ########################################################## */
+
+/* ----- Barre latérale : 202 px, items 41 px espacés de ~51,4 px ----- */
+.sidebar {
+  width: 202px;
+  padding: 19px 12px 16px 10px;
+}
+.sidebar__section { margin: 24px 0 22.5px; }
+.menu { gap: 10.4px; }
+.menu__item { gap: 11px; }
+
+.sidebar__footer {
+  position: relative;
+  padding-top: 12px;
+  border-top: 0;
+}
+.sidebar__footer::before {          /* trait de séparation inséré (10 px / 12 px) */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 12px;
+  height: 1px;
+  background: #2b4f7d;
 }
 
-.sidebar { width: 202px; padding: 20px 12px 16px 10px; }
-.sidebar__section { margin: 24px 0 14.5px; }
-.menu { gap: 10.4px; margin-top: 12px; }
-.menu__item { gap: 11px; padding-bottom: 6px; }
-.sidebar__footer { position: relative; padding-top: 12px; border-top: 0; }
-.sidebar__footer .menu__item { padding-bottom: 0; }
-.sidebar__footer::before { content: ""; position: absolute; top: 0; left: 10px; right: 12px; height: 1px; background: #2b4f7d; }
-
-.topbar { height: 76px; padding-right: 107px; }
+/* ----- Barre supérieure : 75 px, bloc utilisateur décalé vers la gauche ----- */
+.topbar {
+  height: 75px;
+  padding-right: 98px;
+}
 .topbar__right { gap: 14px; }
-.content { padding: 27px 32px 20px 32px; }
-.page-head p { margin-top: 3px; }
 
-html, body { min-width: 1296px; }
-.app { width: 1296px; min-height: 780px; margin: 0 auto; }
-.sidebar { min-height: 780px; }
+/* ----- Contenu : marges gauche 32 px / droite 22 px ----- */
+.content { padding: 25px 22px 36px 32px; }
 
-.result { padding-top: 40px; }
-.result__title { margin-top: 18.5px; }
-.reason { background: #f4f6f9; color: #6d7e95; }
+.profile-layout { gap: 23px 23px; }
 
-/* Zone verdict */
-.verdict { grid-template-columns: 365px 355px; column-gap: 42px; margin-top: 25.75px; margin-left: -1px; }
-.reasons h3 { margin-bottom: 15.7px; }
+/* ----- Carte identité ----- */
+.identity { padding: 28px 25px 23px; }
 
-.purposes { margin-top: 44.5px; }
-.purposes__list { gap: 15px; }
-.purposes__list dd { margin-top: 9px; }
-.btn--request { margin-top: 57px; }
-.result { padding-bottom: 36px; }
-.reason--failed { background: var(--danger-soft); color: var(--danger-text); }
-.reason--failed svg { color: var(--danger-text); }
+.identity__head { align-items: flex-start; }
+
+.identity__text { gap: 9px; }
+.identity__text h2 { line-height: 1.2; }
+.badge--lg { margin-top: 8px; }
+
+.form { margin-top: 40px; gap: 19px 21px; }
+.field { gap: 9px; }
+
+.identity__foot { padding-top: 42px; }
+.identity__foot .btn { margin-top: 17px; width: 193px; padding: 0; }
+
+/* ----- Carte sécurité ----- */
+.security { padding: 15px 21px 26px; }
+.security > h2 { margin-bottom: 19px; }
+
+.security__block { gap: 18px; padding-bottom: 22px; margin-bottom: 16px; }
+.security__block:nth-of-type(2) { gap: 14px; padding-bottom: 27px; margin-bottom: 18px; }
+.security__block--last { margin-bottom: 0; padding-bottom: 0; }
+
+.security__block .btn--block { margin-top: 1px; }
+
+.sessions { gap: 26px; }
+.sessions li > div { gap: 4px; }
+
+/* ----- Réglages fins (hauteurs de lignes alignées sur la maquette) ----- */
+.profile-layout { grid-template-columns: minmax(0, 1fr) 347px; }
+
+.identity__text p { line-height: 1.2; }
+.badge--lg { line-height: 1.2; }
+.field label { line-height: 1.2; }
+
+.security__block--last { gap: 14px; }
+
+/* ----- Alignements au pixel près ----- */
+.save-bar { margin-right: -1px; }
+.sessions { margin-right: -2px; }
+.security__row .switch { margin-right: 3px; }
+
+
+/* ##########################################################
+   4. MISE EN PAGE FIGÉE : identique à l'image (1287 × 779 px)
+      Aucune adaptation : la page reste exactement comme la maquette.
+   ########################################################## */
+html, body { min-width: 1287px; }
+
+.app {
+  width: 1287px;
+  min-height: 779px;
+  margin: 0 auto;
+}
+
+.sidebar { min-height: 779px; }
 
   </style>
 </head>
@@ -879,34 +990,34 @@ html, body { min-width: 1296px; }
       <p class="sidebar__section">Espace professionnel de santé</p>
 
       <nav class="menu" aria-label="Navigation principale">
-        <a class="menu__item" href="index.html">
+        <a class="menu__item" href="{% url 'page1' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
           Tableau de bord
         </a>
-        <a class="menu__item" href="profil.html">
+        <a class="menu__item is-active" href="{% url 'page2' %}" aria-current="page">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
           Mon profil
         </a>
-        <a class="menu__item is-active" href="demande-acces.html" aria-current="page">
+        <a class="menu__item" href="{% url 'page3' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
           Demander un accès
         </a>
-        <a class="menu__item" href="autorisations.html">
+        <a class="menu__item" href="{% url 'page6' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
           Mes autorisations
         </a>
-        <a class="menu__item" href="dossier.html">
+        <a class="menu__item" href="{% url 'page7' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
           Dossiers consultés
         </a>
-        <a class="menu__item" href="historique.html">
+        <a class="menu__item" href="{% url 'page8' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           Mon historique
         </a>
       </nav>
 
       <div class="sidebar__footer">
-        <a class="menu__item" href="#">
+        <a class="menu__item" href="{% url 'login' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
           Déconnexion
         </a>
@@ -942,71 +1053,123 @@ html, body { min-width: 1296px; }
 
         <section class="page-head">
           <div>
-            <h1>Résultat du contrôle d’accès</h1>
-            <p>Chaque tentative est vérifiée selon le consentement, les catégories et la finalité.</p>
+            <h1>Mon profil professionnel</h1>
+            <p>Vos informations d’identité et vos paramètres de sécurité.</p>
           </div>
         </section>
 
-        <!-- ===== Carte résultat (variante refusée) ===== -->
-        <section class="card result result--denied" role="alert" aria-labelledby="titre-resultat">
+        <div class="profile-layout">
 
-          <header class="result__head">
-            <div class="result__icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
+          <!-- ===== Carte identité ===== -->
+          <section class="card identity">
+
+            <div class="identity__head">
+              <div class="avatar-lg" aria-hidden="true">SA</div>
+              <div class="identity__text">
+                <h2>Dr Samir Alami</h2>
+                <p>Cardiologue · Clinique Al Amal</p>
+                <span class="badge badge--ok badge--lg">Compte vérifié</span>
+              </div>
             </div>
 
-            <h2 id="titre-resultat" class="result__title">Accès refusé</h2>
-            <p class="result__patient">Salma El Idrissi · PAT-0001</p>
-          </header>
+            <form class="form" id="profile-form" action="#" method="post">
+              <div class="field">
+                <label for="nom">Nom et prénom</label>
+                <input id="nom" name="nom" type="text" value="Samir Alami" autocomplete="name">
+              </div>
 
-          <div class="verdict">
+              <div class="field">
+                <label for="specialite">Spécialité</label>
+                <div class="select">
+                  <select id="specialite" name="specialite">
+                    <option selected>Cardiologie</option>
+                    <option>Dermatologie</option>
+                    <option>Médecine générale</option>
+                    <option>Neurologie</option>
+                    <option>Radiologie</option>
+                  </select>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
+              </div>
 
-            <!-- Colonne gauche : motifs possibles, le motif retenu est mis en évidence -->
-            <section class="reasons" aria-labelledby="titre-motifs">
-              <h3 id="titre-motifs">Motif du refus</h3>
-              <ul class="reasons__list">
-                <li class="reason">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                  Consentement absent
+              <div class="field">
+                <label for="numero">Numéro professionnel</label>
+                <input id="numero" name="numero" type="text" value="MED-MA-45821">
+              </div>
+
+              <div class="field">
+                <label for="etablissement">Établissement</label>
+                <input id="etablissement" name="etablissement" type="text" value="Clinique Al Amal">
+              </div>
+
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" value="samir.alami@example.com" autocomplete="email">
+              </div>
+
+              <div class="field">
+                <label for="telephone">Téléphone</label>
+                <input id="telephone" name="telephone" type="tel" value="+212 6 61 24 78 39" autocomplete="tel">
+              </div>
+            </form>
+
+            <div class="identity__foot">
+              <p>Dernière vérification : 12 septembre 2026</p>
+              <button class="btn btn--outline btn--sm" type="button">Modifier mes informations</button>
+            </div>
+          </section>
+
+          <!-- ===== Carte sécurité ===== -->
+          <aside class="card security">
+            <h2>Sécurité</h2>
+
+            <div class="security__block">
+              <div class="security__title">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
+                <span>Mot de passe</span>
+              </div>
+              <p class="muted">Dernière modification : il y a 42 jours</p>
+              <button class="btn btn--outline btn--block" type="button">Changer le mot de passe</button>
+            </div>
+
+            <div class="security__block">
+              <div class="security__row">
+                <span class="security__label">Double authentification</span>
+                <label class="switch">
+                  <input type="checkbox" role="switch" checked aria-label="Double authentification">
+                  <span class="switch__track"><span class="switch__thumb"></span></span>
+                </label>
+              </div>
+              <p class="muted">Un code supplémentaire protège votre compte.</p>
+            </div>
+
+            <div class="security__block security__block--last">
+              <h3>Sessions actives</h3>
+              <ul class="sessions">
+                <li>
+                  <div>
+                    <strong>Chrome · Casablanca</strong>
+                    <span>Aujourd’hui, 09:10</span>
+                  </div>
+                  <button class="btn btn--danger" type="button">Déconnecter</button>
                 </li>
-                <li class="reason">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                  Consentement expiré
-                </li>
-                <li class="reason">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                  Consentement révoqué
-                </li>
-                <li class="reason">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                  Type non autorisé
-                </li>
-                <li class="reason reason--failed">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                  <span class="sr-only">Motif retenu : </span>Finalité différente
+                <li>
+                  <div>
+                    <strong>iPhone · Casablanca</strong>
+                    <span>Hier, 18:42</span>
+                  </div>
+                  <button class="btn btn--danger" type="button">Déconnecter</button>
                 </li>
               </ul>
-            </section>
-
-            <!-- Colonne droite : finalités + action -->
-            <div class="purposes">
-              <dl class="purposes__list">
-                <div>
-                  <dt>Finalité demandée</dt>
-                  <dd class="purposes__value purposes__value--denied">Recherche</dd>
-                </div>
-                <div>
-                  <dt>Finalité autorisée</dt>
-                  <dd class="purposes__value purposes__value--allowed">Soins</dd>
-                </div>
-              </dl>
-
-              <a class="btn btn--primary btn--request" href="demande-acces.html">Envoyer une demande au patient</a>
             </div>
+          </aside>
 
+          <!-- ===== Action principale ===== -->
+          <div class="save-bar">
+            <button class="btn btn--primary btn--save" type="submit" form="profile-form">Enregistrer</button>
           </div>
-        </section>
 
+        </div>
       </main>
     </div>
   </div>

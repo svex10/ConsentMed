@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ConsentMed – Historique de mes consultations</title>
+  <title>ConsentMed – Tableau de bord professionnel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <!-- CSS intégré : ce fichier fonctionne seul -->
   <style>
 /* ========================================================
-   ConsentMed – Historique de mes consultations (FICHIER AUTONOME, mise en page figée)
+   ConsentMed – Tableau de bord professionnel (FICHIER AUTONOME, mise en page figée)
    ======================================================== */
 
 /* ##### 1. style.css ##### */
@@ -534,230 +534,11 @@ svg { display: block; flex-shrink: 0; }
 
 
 
-/* ##### 2. historique.css ##### */
-/* ==========================================================
-   ConsentMed – Historique de mes consultations
-   Se charge APRÈS style.css : réutilise ses variables, la barre
-   latérale, la barre supérieure, .card, .badge et .btn.
-   ========================================================== */
-
-/* ---------- Empilement vertical des blocs ---------- */
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* ==========================================================
-   FILTRES (Flexbox, alignés sur le bas des champs)
-   ========================================================== */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 20px;
-  margin-bottom: 12px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.field label {
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-.field--period { width: 306px; }
-.field--result { width: 324px; }
-
-.field input,
-.field select {
-  width: 100%;
-  height: 42px;
-  padding: 0 13px;
-  border: 1px solid #d8dee8;
-  border-radius: 8px;
-  background: #fff;
-  font: inherit;
-  font-size: 13px;
-  color: var(--text);
-}
-
-.field input:focus,
-.field select:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(26, 86, 166, .15);
-}
-
-/* Champ avec icône à droite (calendrier) et select avec chevron */
-.input-icon,
-.select { position: relative; }
-
-.input-icon input { padding-right: 42px; }
-
-.select select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 36px;
-  cursor: pointer;
-}
-
-.input-icon svg,
-.select svg {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
-.input-icon svg { right: 13px; width: 17px; height: 17px; }
-.select svg     { right: 13px; width: 14px; height: 14px; }
-
-.btn--filter {
-  align-self: flex-end;
-  width: 146px;
-  height: 42px;
-  padding: 0;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--primary);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.btn--filter:hover { background: var(--blue-bg); }
-
-/* ==========================================================
-   TABLEAU (table-layout fixe, largeurs en %)
-   ========================================================== */
-.table-card { overflow-x: auto; }
-
-.history-table {
-  width: 100%;
-  min-width: 860px;
-  table-layout: fixed;
-  border-collapse: collapse;
-  font-size: 11.5px;
-  text-align: left;
-}
-
-.history-table th {
-  height: 40px;
-  padding: 0 11px;
-  background: #f3f5f9;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-.history-table td {
-  height: 67px;
-  padding: 0 11px;
-  vertical-align: middle;
-  border-bottom: 1px solid var(--border);
-}
-
-.history-table tbody tr:last-child td { border-bottom: 0; }
-
-/* Largeurs de colonnes proches de la maquette */
-.history-table th:nth-child(1) { width: 17.2%; }
-.history-table th:nth-child(2) { width: 22.7%; }
-.history-table th:nth-child(3) { width: 26.2%; }
-.history-table th:nth-child(4) { width: 15%; }
-.history-table th:nth-child(5) { width: 18.9%; }
-
-/* Date + heure sur deux lignes */
-.datetime,
-.patient {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  line-height: 1.3;
-}
-
-/* ---------- Ligne refusée ---------- */
-.history-table tr.is-refused td {
-  background: var(--red-bg);
-  border-bottom-color: #f6d4d6;
-}
-
-.outcome {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-}
-
-.outcome__reason {
-  padding-left: 0;
-  font-size: 9.5px;
-  color: var(--red);
-}
-
-/* ==========================================================
-   PAGINATION (Flexbox)
-   ========================================================== */
-.pager {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.pager p {
-  margin: 0;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.pager__list {
-  display: flex;
-  gap: 6px;
-}
-
-.pager__btn {
-  display: grid;
-  place-items: center;
-  min-width: 26px;
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid #d8dee8;
-  border-radius: 6px;
-  background: #fff;
-  color: var(--text);
-  font-size: 11px;
-}
-
-.pager__btn:hover:not(:disabled):not(.is-current) { background: var(--blue-bg); }
-
-.pager__btn.is-current {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: #fff;
-}
-
-.pager__btn:disabled {
-  background: #f3f5f9;
-  color: #a0abbb;
-  cursor: not-allowed;
-}
-
-/* ==========================================================
-   RESPONSIVE
-   ========================================================== */
-
-
-
 /* ##### FIDÉLITÉ À LA MAQUETTE (mesures sur l'image) ##### */
 :root {
   --red-bg: #fdedef;
   --red: #d64444;
+  --shadow: 0 1px 1.5px rgba(22, 42, 68, .05);
 }
 
 .sidebar { width: 202px; padding: 20px 12px 16px 10px; }
@@ -768,45 +549,71 @@ svg { display: block; flex-shrink: 0; }
 .sidebar__footer .menu__item { padding-top: 0; padding-bottom: 0; }
 .sidebar__footer::before { content: ""; position: absolute; top: 0; left: 10px; right: 12px; height: 1px; background: #2b4f7d; }
 
-.topbar { height: 76px; padding-right: 96px; }
+.topbar { height: 76px; padding-right: 109px; }
 .topbar__right { gap: 14px; }
-.content { padding: 27px 19px 0 31px; }
+.content { padding: 27px 32px 0 31px; }
 .page-head p { margin-top: 3px; }
+.page-head .btn { margin-top: 3px; height: 36px; }
 
-html, body { min-width: 1285px; }
-.app { width: 1285px; min-height: 781px; margin: 0 auto; }
-.sidebar { min-height: 781px; }
+html, body { min-width: 1298px; }
+.app { width: 1298px; min-height: 780px; margin: 0 auto; }
+.sidebar { min-height: 780px; }
 
-/* Tableau : colonnes en px, lignes de 66,67 px, sans ombre */
-.table-card { box-shadow: none; }
-.history-table th:nth-child(1) { width: 165px; padding-left: 12px; }
-.history-table th:nth-child(2) { width: 235px; }
-.history-table th:nth-child(3) { width: 268px; }
-.history-table th:nth-child(4) { width: 156px; }
-.history-table th:nth-child(5) { width: 207px; }
-.history-table td { height: 66.67px; }
-.history-table td:nth-child(1) { padding-left: 10px; }
+.stats { gap: 15px; }
+.columns { grid-template-columns: minmax(0, 1fr) 336px; gap: 21px; }
 
-.pager { padding-right: 5px; }
+/* Cartes de statistiques */
+.stats { margin-top: 4px; }
+.stat { padding: 11px 16px 12px 10px; column-gap: 7px; }
+.stat__value { font-size: 36px; }
+.stat__row { padding-left: 7px; }
 
-/* Alignement vertical : filtres, carte et pagination */
-.stack { margin-top: -10px; }
-.filters { gap: 19px; margin-bottom: 14px; }
-.table-card { box-shadow: 0 2px 0 #e8edf4, 0 3px 0 #eef1f6; }
-.pager { margin-top: -4px; padding-right: 5px; }
+/* Lot 2 : stats, tableau, carte « autorisations bientôt expirées » */
+.stats { margin-top: 3px; }
+.stat { min-height: 109px; }
+.stat__tag { padding-bottom: 2px; }
 
-/* Cellules : texte un peu au-dessus du centre, badge aligné en haut */
-.history-table td:nth-child(1),
-.history-table td:nth-child(2),
-.history-table td:nth-child(3),
-.history-table td:nth-child(4) { padding-bottom: 6px; }
-.history-table td:nth-child(5) { vertical-align: top; padding-top: 10px; }
-.history-table .badge { padding: 5.5px 10px; line-height: 1.2; }
+.columns { margin-top: -2.5px; }
+.consultations { gap: 15.5px; }
+.table td { height: 66.67px; padding-bottom: 5px; }
+.table td:nth-child(4) { padding-bottom: 4px; }
+.table td:nth-child(1) { padding-left: 11px; }
 
-.input-icon svg { width: 20px; height: 20px; right: 11px; }
-.pager p { position: relative; top: 2.5px; }
-.outcome { gap: 1px; }
-.input-icon svg { right: 10px; }
+.expiring { margin-top: 8.5px; min-height: 414px; }
+.expiring h2 { font-size: 18px; margin-bottom: 12px; }
+.expiring__list li > div { gap: 8px; }
+.expiring__list li { padding-bottom: 30.5px; margin-bottom: 24.5px; }
+.pill { margin-right: 62px; margin-top: 14px; }
+
+/* Lot 3 : réglages fins */
+.columns { margin-top: -4.5px; }
+.expiring { margin-top: 9.5px; min-height: 413px; }
+.consultations .btn--outline { height: 36px; margin-top: 9px; }
+.pill { padding: 4.5px 10px; line-height: 1.4; margin-top: 17px; margin-right: 61px; }
+.stat__row { margin-top: -6.5px; }
+.table td { border-bottom-color: #eff2f7; }
+.expiring__list li { border-bottom-color: #eff2f7; }
+.consultations .btn--outline { margin-top: 13px; }
+.pill { padding: 6px 10px; margin-top: 19px; }
+
+/* Lot 4 : couleurs exactes des icônes, étiquettes et pastilles */
+.stat__icon--green  { background: #e9f6ef; color: #2d9e5b; }
+.stat__icon--orange { background: #fff4e2; color: #f29c11; }
+.stat__icon--amber  { background: #fff4e2; color: #f29c11; }
+.stat__icon--blue   { background: #e9f2fd; color: #1d59a8; }
+.stat__tag--green { color: #297746; }
+.stat__tag--amber { color: #956304; }
+.stat__tag--blue  { color: #2d65ae; }
+.pill { background: #fff4e2; color: #9c6c13 !important; margin-top: 21px; }
+
+/* Lot 5 : la pastille ne doit pas allonger les lignes de la liste */
+.pill { margin-top: 0; transform: translateY(21px); }
+.expiring h2 { margin-bottom: 11px; }
+.expiring__list li { padding-bottom: 30px; }
+.pill { transform: translateY(23.5px); }
+.expiring__list li { padding-bottom: 31px; }
+.pill { padding: 4.5px 10px; transform: translateY(25px); }
+.pill { transform: translateY(23.5px); }
 
   </style>
 </head>
@@ -826,34 +633,34 @@ html, body { min-width: 1285px; }
       <p class="sidebar__section">Espace professionnel de santé</p>
 
       <nav class="menu" aria-label="Navigation principale">
-        <a class="menu__item" href="index.html">
+        <a class="menu__item is-active" href="{% url 'page1' %}" aria-current="page">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
           Tableau de bord
         </a>
-        <a class="menu__item" href="profil.html">
+        <a class="menu__item" href="{% url 'page2' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
           Mon profil
         </a>
-        <a class="menu__item" href="demande-acces.html">
+        <a class="menu__item" href="{% url 'page3' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
           Demander un accès
         </a>
-        <a class="menu__item" href="autorisations.html">
+        <a class="menu__item" href="{% url 'page6' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
           Mes autorisations
         </a>
-        <a class="menu__item" href="dossier.html">
+        <a class="menu__item" href="{% url 'page7' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
           Dossiers consultés
         </a>
-        <a class="menu__item is-active" href="historique.html" aria-current="page">
+        <a class="menu__item" href="{% url 'page8' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           Mon historique
         </a>
       </nav>
 
       <div class="sidebar__footer">
-        <a class="menu__item" href="#">
+        <a class="menu__item" href="{% url 'login' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
           Déconnexion
         </a>
@@ -863,6 +670,7 @@ html, body { min-width: 1285px; }
     <!-- ========== ZONE PRINCIPALE ========== -->
     <div class="main">
 
+      <!-- Barre supérieure -->
       <header class="topbar">
         <nav class="breadcrumb" aria-label="Fil d'Ariane">
           <span>ConsentMed</span>
@@ -887,124 +695,149 @@ html, body { min-width: 1285px; }
 
       <main class="content">
 
+        <!-- En-tête de page -->
         <section class="page-head">
           <div>
-            <h1>Historique de mes consultations</h1>
-            <p>Retrouvez uniquement les accès effectués depuis votre compte professionnel.</p>
+            <h1>Tableau de bord professionnel</h1>
+            <p>Bonjour Dr Alami, retrouvez vos accès et votre activité.</p>
           </div>
+          <button class="btn btn--primary" type="button">+ Nouvelle demande d’accès</button>
         </section>
 
-        <div class="stack">
-
-          <!-- ===== Filtres ===== -->
-          <form class="filters" action="#" method="get">
-            <div class="field field--period">
-              <label for="periode">Période</label>
-              <div class="input-icon">
-                <input id="periode" name="periode" type="text" value="01/10/2026 → 05/10/2026">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <!-- Cartes de statistiques -->
+        <section class="stats" aria-label="Indicateurs">
+          <article class="stat">
+            <div class="stat__icon stat__icon--green">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.3c2 .8 3.5 2.7 3.5 5.7"/></svg>
+            </div>
+            <div class="stat__body">
+              <span class="stat__label">Patients accessibles</span>
+              <div class="stat__row">
+                <span class="stat__value">18</span>
+                <span class="stat__tag stat__tag--green">Autorisés</span>
               </div>
             </div>
+          </article>
 
-            <div class="field field--result">
-              <label for="resultat">Résultat</label>
-              <div class="select">
-                <select id="resultat" name="resultat">
-                  <option selected>Tous les résultats</option>
-                  <option>Autorisé</option>
-                  <option>Refusé</option>
-                </select>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <article class="stat">
+            <div class="stat__icon stat__icon--orange">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <div class="stat__body">
+              <span class="stat__label">Expirent sous 7 jours</span>
+              <div class="stat__row">
+                <span class="stat__value">3</span>
+                <span class="stat__tag stat__tag--amber">À surveiller</span>
               </div>
             </div>
+          </article>
 
-            <button class="btn btn--filter" type="submit">Filtrer</button>
-          </form>
+          <article class="stat">
+            <div class="stat__icon stat__icon--amber">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            </div>
+            <div class="stat__body">
+              <span class="stat__label">Demandes en attente</span>
+              <div class="stat__row">
+                <span class="stat__value">2</span>
+                <span class="stat__tag stat__tag--amber">En attente</span>
+              </div>
+            </div>
+          </article>
 
-          <!-- ===== Tableau de l'historique ===== -->
-          <div class="card table-card">
-            <table class="history-table">
-              <thead>
-                <tr>
-                  <th scope="col">Date et heure</th>
-                  <th scope="col">Patient</th>
-                  <th scope="col">Donnée consultée</th>
-                  <th scope="col">Consentement</th>
-                  <th scope="col">Résultat</th>
-                </tr>
-              </thead>
-              <tbody>
+          <article class="stat">
+            <div class="stat__icon stat__icon--blue">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
+            </div>
+            <div class="stat__body">
+              <span class="stat__label">Consultations aujourd’hui</span>
+              <div class="stat__row">
+                <span class="stat__value">6</span>
+                <span class="stat__tag stat__tag--blue">Accès tentés</span>
+              </div>
+            </div>
+          </article>
+        </section>
 
-                <tr>
-                  <td><time class="datetime" datetime="2026-10-05T11:06"><span>05/10/2026</span><span>11:06</span></time></td>
-                  <td><div class="patient"><span>Salma El Idrissi</span><span>PAT-0001</span></div></td>
-                  <td>Rapport diagnostic</td>
-                  <td>#C-0042</td>
-                  <td><span class="badge badge--ok">Autorisé</span></td>
-                </tr>
+        <!-- Contenu en deux colonnes -->
+        <div class="columns">
 
-                <tr>
-                  <td><time class="datetime" datetime="2026-10-05T10:18"><span>05/10/2026</span><span>10:18</span></time></td>
-                  <td><div class="patient"><span>Salma El Idrissi</span><span>PAT-0001</span></div></td>
-                  <td>Ordonnance</td>
-                  <td>#C-0042</td>
-                  <td><span class="badge badge--ok">Autorisé</span></td>
-                </tr>
+          <!-- Dernières consultations -->
+          <section class="consultations">
+            <h2>Dernières consultations</h2>
 
-                <tr>
-                  <td><time class="datetime" datetime="2026-10-05T09:42"><span>05/10/2026</span><span>09:42</span></time></td>
-                  <td><div class="patient"><span>Salma El Idrissi</span><span>PAT-0001</span></div></td>
-                  <td>Analyse biologique</td>
-                  <td>#C-0042</td>
-                  <td><span class="badge badge--ok">Autorisé</span></td>
-                </tr>
+            <div class="card table-card">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Patient</th>
+                    <th>Date / heure</th>
+                    <th>Donnée</th>
+                    <th>Résultat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Salma El Idrissi<br>PAT-0001</td>
+                    <td>05/10 · 11:06</td>
+                    <td>Rapport diagnostic</td>
+                    <td><span class="badge badge--ok">Autorisé</span></td>
+                  </tr>
+                  <tr>
+                    <td>Salma El Idrissi<br>PAT-0001</td>
+                    <td>05/10 · 10:18</td>
+                    <td>Ordonnance</td>
+                    <td><span class="badge badge--ok">Autorisé</span></td>
+                  </tr>
+                  <tr>
+                    <td>Salma El Idrissi<br>PAT-0001</td>
+                    <td>05/10 · 09:42</td>
+                    <td>Analyse biologique</td>
+                    <td><span class="badge badge--ok">Autorisé</span></td>
+                  </tr>
+                  <tr>
+                    <td>Nadia Aït Lahcen<br>PAT-0003</td>
+                    <td>05/10 · 08:50</td>
+                    <td>Imagerie</td>
+                    <td><span class="badge badge--ko">Refusé</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
-                <tr class="is-refused">
-                  <td><time class="datetime" datetime="2026-10-05T08:50"><span>05/10/2026</span><span>08:50</span></time></td>
-                  <td><div class="patient"><span>Nadia Aït Lahcen</span><span>PAT-0003</span></div></td>
-                  <td>Imagerie</td>
-                  <td>#C-0036</td>
-                  <td>
-                    <div class="outcome">
-                      <span class="badge badge--ko">Refusé</span>
-                      <span class="outcome__reason">Consentement expiré</span>
-                    </div>
-                  </td>
-                </tr>
+            <a class="btn btn--outline" href="{% url 'page8' %}">Voir mon historique</a>
+          </section>
 
-                <tr>
-                  <td><time class="datetime" datetime="2026-10-05T08:24"><span>05/10/2026</span><span>08:24</span></time></td>
-                  <td><div class="patient"><span>Omar El Idrissi</span><span>PAT-0002</span></div></td>
-                  <td>Ordonnance</td>
-                  <td>#C-0047</td>
-                  <td><span class="badge badge--ok">Autorisé</span></td>
-                </tr>
+          <!-- Autorisations bientôt expirées -->
+          <aside class="card expiring">
+            <h2>Autorisations bientôt expirées</h2>
 
-                <tr>
-                  <td><time class="datetime" datetime="2026-10-05T08:10"><span>05/10/2026</span><span>08:10</span></time></td>
-                  <td><div class="patient"><span>Mehdi Alaoui</span><span>PAT-0004</span></div></td>
-                  <td>Rapport diagnostic</td>
-                  <td>#C-0044</td>
-                  <td><span class="badge badge--ok">Autorisé</span></td>
-                </tr>
+            <ul class="expiring__list">
+              <li>
+                <div>
+                  <strong>Amina Berrada</strong>
+                  <span>PAT-0012</span>
+                </div>
+                <span class="pill">5 jours</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Salma Bennis</strong>
+                  <span>PAT-0006</span>
+                </div>
+                <span class="pill">6 jours</span>
+              </li>
+              <li>
+                <div>
+                  <strong>Omar El Idrissi</strong>
+                  <span>PAT-0002</span>
+                </div>
+                <span class="pill">7 jours</span>
+              </li>
+            </ul>
 
-              </tbody>
-            </table>
-          </div>
-
-          <!-- ===== Pagination ===== -->
-          <div class="pager">
-            <p>1–6 sur 48 consultations</p>
-            <nav aria-label="Pagination">
-              <ul class="pager__list">
-                <li><button class="pager__btn" type="button" disabled aria-label="Page précédente">‹</button></li>
-                <li><button class="pager__btn is-current" type="button" aria-current="page">1</button></li>
-                <li><button class="pager__btn" type="button">2</button></li>
-                <li><button class="pager__btn" type="button">3</button></li>
-                <li><button class="pager__btn" type="button" aria-label="Page suivante">›</button></li>
-              </ul>
-            </nav>
-          </div>
+            <a class="expiring__link" href="{% url 'page6' %}">Voir toutes mes autorisations <span aria-hidden="true">›</span></a>
+          </aside>
 
         </div>
       </main>

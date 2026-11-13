@@ -3,20 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ConsentMed – Mon profil professionnel</title>
+  <title>ConsentMed – Demander un accès</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <!-- CSS intégré : ce fichier fonctionne seul, sans autre fichier -->
+  <!-- CSS intégré : ce fichier fonctionne seul -->
   <style>
-/* ==========================================================
-   ConsentMed – Mon profil professionnel  (FICHIER AUTONOME)
-   Contient le socle commun (variables, barre latérale, barre
-   supérieure, cartes, boutons, badges) + les styles du profil.
-   => profil.html n'a besoin QUE de ce fichier.
-   ========================================================== */
+/* ========================================================
+   ConsentMed – Demander un accès (FICHIER AUTONOME, mise en page figée)
+   ======================================================== */
 
-/* ########## 1. SOCLE COMMUN ########## */
+/* ##### 1. SOCLE COMMUN ##### */
 /* ==========================================================
    ConsentMed – Tableau de bord professionnel
    ========================================================== */
@@ -537,135 +534,36 @@ svg { display: block; flex-shrink: 0; }
 
 
 
-/* ########## 2. STYLES DE LA PAGE PROFIL ########## */
+/* ##### 2. STYLES DE LA PAGE ##### */
 /* ==========================================================
-   ConsentMed – Mon profil professionnel
+   ConsentMed – Demander un accès
    Se charge APRÈS style.css : réutilise ses variables, la barre
-   latérale, la barre supérieure, .card, .badge et .btn.
+   latérale, la barre supérieure, .card et .btn.
    ========================================================== */
 
-:root {
-  --danger: #d64444;
-  --switch-on: #2d9e5b;
-}
-
-/* ---------- Grille principale : identité | sécurité ---------- */
-.profile-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 348px;
-  gap: 18px 22px;
-  align-items: stretch;
-}
-
-.profile-layout h2,
-.profile-layout h3 {
-  margin: 0;
-  font-weight: 400;
-}
-
-.muted {
-  margin: 0;
-  font-size: 10.5px;
-  color: var(--text-muted);
-}
-
-/* ---------- Variantes de boutons ---------- */
-.btn--sm {
-  align-self: auto;
-  width: auto;
-  height: 33px;
-  padding: 0 30px;
-  font-size: 11px;
-}
-
-.btn--block {
-  align-self: stretch;
-  width: 100%;
-  height: 34px;
-  font-size: 11px;
-}
-
-.btn--danger {
-  width: 93px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid var(--danger);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--danger);
-  font-size: 10px;
-  font-weight: 400;
-}
-
-.btn--danger:hover { background: var(--red-bg); }
-
-.btn--save {
-  width: 154px;
-  height: 37px;
-}
-
-.save-bar {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* ==========================================================
-   CARTE IDENTITÉ
-   ========================================================== */
-.identity {
+/* ---------- Empilement vertical des blocs ---------- */
+.stack {
   display: flex;
   flex-direction: column;
-  padding: 28px 26px 25px;
-}
-
-.identity__head {
-  display: flex;
-  align-items: center;
   gap: 20px;
 }
 
-.avatar-lg {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 66px;
-  height: 66px;
-  border-radius: 50%;
-  background: var(--blue-bg);
-  color: var(--primary);
-  font-size: 22px;
-}
-
-.identity__text {
+.panel {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
+  padding: 22px 23px 24px;
 }
 
-.identity__text h2 { font-size: 22px; line-height: 1.2; }
-
-.identity__text p {
+.panel h2 {
   margin: 0;
-  font-size: 12.5px;
-  color: var(--text-muted);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.3;
 }
 
-.badge--lg {
-  margin-top: 5px;
-  padding: 5px 11px;
-  font-size: 10.5px;
-}
-
-/* ---------- Formulaire (Grid 2 colonnes) ---------- */
-.form {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px 21px;
-  margin-top: 40px;
-}
-
+/* ==========================================================
+   CHAMPS DE FORMULAIRE (partagés dans cette page)
+   ========================================================== */
 .field {
   display: flex;
   flex-direction: column;
@@ -677,12 +575,11 @@ svg { display: block; flex-shrink: 0; }
   color: var(--text-muted);
 }
 
-.field input,
-.field select {
+.field input[type="text"],
+.field select,
+.field textarea {
   width: 100%;
-  height: 42px;
-  padding: 0 13px;
-  border: 1px solid #e7ecf3;
+  border: 1px solid #d8dee8;
   border-radius: 8px;
   background: #fff;
   font: inherit;
@@ -690,8 +587,22 @@ svg { display: block; flex-shrink: 0; }
   color: var(--text);
 }
 
+.field input[type="text"],
+.field select {
+  height: 42px;
+  padding: 0 13px;
+}
+
+.field textarea {
+  min-height: 73px;
+  padding: 12px 13px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
 .field input:focus,
-.field select:focus {
+.field select:focus,
+.field textarea:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(26, 86, 166, .15);
@@ -718,153 +629,164 @@ svg { display: block; flex-shrink: 0; }
   pointer-events: none;
 }
 
-/* ---------- Pied de carte ---------- */
-.identity__foot {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: auto;
-  padding-top: 40px;
+/* ==========================================================
+   CARTE 1 – RECHERCHE
+   ========================================================== */
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 321px;
+  column-gap: 19px;
+  align-items: end;
+  margin-top: 10px;
 }
 
-.identity__foot p {
+.btn--search {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.patient-result {
+  display: grid;
+  grid-template-columns: 331px 1fr;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+
+.patient-result__who {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.chip {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--blue-bg);
+  color: var(--primary);
+  font-size: 8.5px;
+  font-weight: 500;
+}
+
+.patient-result__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.patient-result__note svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ==========================================================
+   CARTE 2 – NOUVELLE DEMANDE
+   ========================================================== */
+.request { padding-bottom: 36px; }
+
+.request h2 { font-size: 18px; }
+
+.categories {
+  min-width: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.categories legend {
+  padding: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* 5 colonnes égales, comme dans la maquette */
+.categories__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+
+/* ---------- Case à cocher personnalisée ---------- */
+.check {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.check input {
+  position: absolute;
+  opacity: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.check__box {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  border: 1px solid #cfd6e0;
+  border-radius: 4px;
+  background: #fff center / 12px no-repeat;
+  transition: background-color .15s, border-color .15s;
+}
+
+.check input:checked + .check__box {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+.check input:focus-visible + .check__box {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Finalité / Durée ---------- */
+.request__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 23px;
+  margin: 28px 0 24px;
+}
+
+/* ==========================================================
+   PIED : MENTION + BOUTON D'ENVOI
+   ========================================================== */
+.submit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.submit-bar p {
   margin: 0;
   font-size: 11px;
   color: var(--text-muted);
 }
 
-.identity__foot .btn { margin-top: 10px; }
-
-/* ==========================================================
-   CARTE SÉCURITÉ
-   ========================================================== */
-.security {
-  display: flex;
-  flex-direction: column;
-  padding: 20px 21px 26px;
-}
-
-.security > h2 {
-  margin-bottom: 22px;
-  font-size: 18px;
-}
-
-.security__block {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-bottom: 22px;
-  margin-bottom: 22px;
-  border-bottom: 1px solid var(--border);
-}
-
-.security__block--last {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.security__title {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 13.5px;
-}
-
-.security__title svg {
-  width: 17px;
-  height: 17px;
-  color: var(--primary);
-}
-
-.security__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.security__label { font-size: 12.5px; }
-
-.security__block h3 {
+.btn--send {
+  width: 270px;
+  height: 37px;
   font-size: 12.5px;
-  margin-bottom: 4px;
-}
-
-/* ---------- Interrupteur ---------- */
-.switch {
-  position: relative;
-  display: inline-block;
-  cursor: pointer;
-}
-
-.switch input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.switch__track {
-  display: block;
-  width: 39px;
-  height: 22px;
-  border-radius: 999px;
-  background: #c4ccd8;
-  transition: background .2s;
-}
-
-.switch__thumb {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
-  transition: transform .2s;
-}
-
-.switch input:checked + .switch__track { background: var(--switch-on); }
-.switch input:checked + .switch__track .switch__thumb { transform: translateX(17px); }
-
-.switch input:focus-visible + .switch__track {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* ---------- Sessions actives ---------- */
-.sessions {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-
-.sessions li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.sessions li > div {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sessions strong {
-  font-size: 11.5px;
   font-weight: 400;
-}
-
-.sessions span {
-  font-size: 10px;
-  color: var(--text-muted);
 }
 
 /* ==========================================================
@@ -875,102 +797,55 @@ svg { display: block; flex-shrink: 0; }
 
 
 
-/* ##########################################################
-   3. AJUSTEMENTS DE FIDÉLITÉ À LA MAQUETTE (mesurés sur l'image)
-   ########################################################## */
-
-/* ----- Barre latérale : 202 px, items 41 px espacés de ~51,4 px ----- */
-.sidebar {
-  width: 202px;
-  padding: 19px 12px 16px 10px;
-}
+/* ##### 3. FIDÉLITÉ À LA MAQUETTE (mesures sur l'image) ##### */
+.sidebar { width: 202px; padding: 19px 12px 16px 10px; }
 .sidebar__section { margin: 24px 0 22.5px; }
 .menu { gap: 10.4px; }
 .menu__item { gap: 11px; }
+.sidebar__footer { position: relative; padding-top: 12px; border-top: 0; }
+.sidebar__footer::before { content: ""; position: absolute; top: 0; left: 10px; right: 12px; height: 1px; background: #2b4f7d; }
 
-.sidebar__footer {
-  position: relative;
-  padding-top: 12px;
-  border-top: 0;
-}
-.sidebar__footer::before {          /* trait de séparation inséré (10 px / 12 px) */
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 10px;
-  right: 12px;
-  height: 1px;
-  background: #2b4f7d;
-}
-
-/* ----- Barre supérieure : 75 px, bloc utilisateur décalé vers la gauche ----- */
-.topbar {
-  height: 75px;
-  padding-right: 98px;
-}
+.topbar { height: 75px; padding-right: 93px; }
 .topbar__right { gap: 14px; }
+.content { padding: 25px 17px 20px 32px; }
 
-/* ----- Contenu : marges gauche 32 px / droite 22 px ----- */
-.content { padding: 25px 22px 36px 32px; }
+html, body { min-width: 1281px; }
+.app { width: 1281px; min-height: 780px; margin: 0 auto; }
+.sidebar { min-height: 780px; }
 
-.profile-layout { gap: 23px 23px; }
+/* Bande bleue du menu décalée de 4 px par rapport au texte, comme dans la maquette */
+.menu { margin-top: 4px; }
+.menu__item { padding-bottom: 8px; }
+.sidebar__footer .menu__item { padding-bottom: 0; }
 
-/* ----- Carte identité ----- */
-.identity { padding: 28px 25px 23px; }
+/* Titre + sous-titre */
+.content { padding-top: 27px; }
+.page-head p { margin-top: 4px; }
 
-.identity__head { align-items: flex-start; }
+/* Empilement des blocs */
+.stack { gap: 22px; margin-top: -4px; }
 
-.identity__text { gap: 9px; }
-.identity__text h2 { line-height: 1.2; }
-.badge--lg { margin-top: 8px; }
+/* Carte « Rechercher un patient » */
+.panel { padding: 18px 23px 19px 22px; }
+.search { margin-top: 13px; }
+.patient-result { margin-top: 5px; }
 
-.form { margin-top: 40px; gap: 19px 21px; }
-.field { gap: 9px; }
+/* Carte « Nouvelle demande d'accès » */
+.request { padding: 16px 23px 37px 22px; }
+.categories { margin-top: 7px; }
+.categories__grid { grid-template-columns: repeat(5, 196px); margin-top: 10px; }
+.request__row { grid-template-columns: 474px 485px; gap: 24px; margin: 26px 0 18px; }
+.field textarea { height: 72px; min-height: 72px; }
 
-.identity__foot { padding-top: 42px; }
-.identity__foot .btn { margin-top: 17px; width: 193px; padding: 0; }
+/* Barre d'envoi */
+.submit-bar { margin-top: -4px; }
+.btn--send { height: 34px; margin-right: -2px; }
 
-/* ----- Carte sécurité ----- */
-.security { padding: 15px 21px 26px; }
-.security > h2 { margin-bottom: 19px; }
-
-.security__block { gap: 18px; padding-bottom: 22px; margin-bottom: 16px; }
-.security__block:nth-of-type(2) { gap: 14px; padding-bottom: 27px; margin-bottom: 18px; }
-.security__block--last { margin-bottom: 0; padding-bottom: 0; }
-
-.security__block .btn--block { margin-top: 1px; }
-
-.sessions { gap: 26px; }
-.sessions li > div { gap: 4px; }
-
-/* ----- Réglages fins (hauteurs de lignes alignées sur la maquette) ----- */
-.profile-layout { grid-template-columns: minmax(0, 1fr) 347px; }
-
-.identity__text p { line-height: 1.2; }
-.badge--lg { line-height: 1.2; }
-.field label { line-height: 1.2; }
-
-.security__block--last { gap: 14px; }
-
-/* ----- Alignements au pixel près ----- */
-.save-bar { margin-right: -1px; }
-.sessions { margin-right: -2px; }
-.security__row .switch { margin-right: 3px; }
-
-
-/* ##########################################################
-   4. MISE EN PAGE FIGÉE : identique à l'image (1287 × 779 px)
-      Aucune adaptation : la page reste exactement comme la maquette.
-   ########################################################## */
-html, body { min-width: 1287px; }
-
-.app {
-  width: 1287px;
-  min-height: 779px;
-  margin: 0 auto;
-}
-
-.sidebar { min-height: 779px; }
+/* Réglages fins */
+.panel { padding-bottom: 18px; }
+.request { padding-bottom: 36px; }
+.categories__grid { grid-template-columns: repeat(5, 195.75px); gap: 0; }
+.field textarea { resize: none; }
 
   </style>
 </head>
@@ -990,34 +865,34 @@ html, body { min-width: 1287px; }
       <p class="sidebar__section">Espace professionnel de santé</p>
 
       <nav class="menu" aria-label="Navigation principale">
-        <a class="menu__item" href="index.html">
+        <a class="menu__item" href="{% url 'page1' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
           Tableau de bord
         </a>
-        <a class="menu__item is-active" href="profil.html" aria-current="page">
+        <a class="menu__item" href="{% url 'page2' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
           Mon profil
         </a>
-        <a class="menu__item" href="demande-acces.html">
+        <a class="menu__item is-active" href="{% url 'page3' %}" aria-current="page">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
           Demander un accès
         </a>
-        <a class="menu__item" href="autorisations.html">
+        <a class="menu__item" href="{% url 'page6' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
           Mes autorisations
         </a>
-        <a class="menu__item" href="dossier.html">
+        <a class="menu__item" href="{% url 'page7' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
           Dossiers consultés
         </a>
-        <a class="menu__item" href="historique.html">
+        <a class="menu__item" href="{% url 'page8' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           Mon historique
         </a>
       </nav>
 
       <div class="sidebar__footer">
-        <a class="menu__item" href="#">
+        <a class="menu__item" href="{% url 'login' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
           Déconnexion
         </a>
@@ -1053,120 +928,89 @@ html, body { min-width: 1287px; }
 
         <section class="page-head">
           <div>
-            <h1>Mon profil professionnel</h1>
-            <p>Vos informations d’identité et vos paramètres de sécurité.</p>
+            <h1>Demander un accès</h1>
+            <p>Identifiez le patient, puis précisez les données et la finalité de votre demande.</p>
           </div>
         </section>
 
-        <div class="profile-layout">
+        <div class="stack">
 
-          <!-- ===== Carte identité ===== -->
-          <section class="card identity">
+          <!-- ===== Carte 1 : recherche d'un patient ===== -->
+          <section class="card panel" aria-labelledby="titre-recherche">
+            <h2 id="titre-recherche">Rechercher un patient</h2>
 
-            <div class="identity__head">
-              <div class="avatar-lg" aria-hidden="true">SA</div>
-              <div class="identity__text">
-                <h2>Dr Samir Alami</h2>
-                <p>Cardiologue · Clinique Al Amal</p>
-                <span class="badge badge--ok badge--lg">Compte vérifié</span>
+            <form class="search" action="#" method="get" role="search">
+              <div class="field">
+                <label for="patient-id">Identifiant patient</label>
+                <input id="patient-id" name="patient" type="text" value="PAT-0001">
               </div>
+              <button class="btn btn--primary btn--search" type="submit">Rechercher</button>
+            </form>
+
+            <div class="patient-result">
+              <div class="patient-result__who">
+                <span class="chip" aria-hidden="true">SE</span>
+                <span>PAT-0001</span>
+              </div>
+              <p class="patient-result__note">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                Les données médicales restent masquées avant autorisation.
+              </p>
             </div>
+          </section>
 
-            <form class="form" id="profile-form" action="#" method="post">
-              <div class="field">
-                <label for="nom">Nom et prénom</label>
-                <input id="nom" name="nom" type="text" value="Samir Alami" autocomplete="name">
+          <!-- ===== Carte 2 : nouvelle demande ===== -->
+          <form class="card panel request" id="request-form" action="#" method="post" aria-labelledby="titre-demande">
+            <h2 id="titre-demande">Nouvelle demande d’accès</h2>
+
+            <fieldset class="categories">
+              <legend>Catégories demandées</legend>
+              <div class="categories__grid">
+                <label class="check"><input type="checkbox" name="categories" value="analyses"><span class="check__box"></span>Analyses biologiques</label>
+                <label class="check"><input type="checkbox" name="categories" value="ordonnances"><span class="check__box"></span>Ordonnances</label>
+                <label class="check"><input type="checkbox" name="categories" value="antecedents"><span class="check__box"></span>Antécédents</label>
+                <label class="check"><input type="checkbox" name="categories" value="imagerie" checked><span class="check__box"></span>Imagerie</label>
+                <label class="check"><input type="checkbox" name="categories" value="rapports" checked><span class="check__box"></span>Rapports diagnostiques</label>
               </div>
+            </fieldset>
 
+            <div class="request__row">
               <div class="field">
-                <label for="specialite">Spécialité</label>
+                <label for="finalite">Finalité</label>
                 <div class="select">
-                  <select id="specialite" name="specialite">
-                    <option selected>Cardiologie</option>
-                    <option>Dermatologie</option>
-                    <option>Médecine générale</option>
-                    <option>Neurologie</option>
-                    <option>Radiologie</option>
+                  <select id="finalite" name="finalite">
+                    <option selected>Second avis</option>
+                    <option>Suivi médical</option>
+                    <option>Urgence</option>
+                    <option>Recherche clinique</option>
                   </select>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
               </div>
 
               <div class="field">
-                <label for="numero">Numéro professionnel</label>
-                <input id="numero" name="numero" type="text" value="MED-MA-45821">
+                <label for="duree">Durée souhaitée</label>
+                <div class="select">
+                  <select id="duree" name="duree">
+                    <option>7 jours · jusqu’au 08/10/2026</option>
+                    <option selected>1 mois · jusqu’au 05/11/2026</option>
+                    <option>3 mois · jusqu’au 05/01/2027</option>
+                  </select>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
               </div>
-
-              <div class="field">
-                <label for="etablissement">Établissement</label>
-                <input id="etablissement" name="etablissement" type="text" value="Clinique Al Amal">
-              </div>
-
-              <div class="field">
-                <label for="email">Email</label>
-                <input id="email" name="email" type="email" value="samir.alami@example.com" autocomplete="email">
-              </div>
-
-              <div class="field">
-                <label for="telephone">Téléphone</label>
-                <input id="telephone" name="telephone" type="tel" value="+212 6 61 24 78 39" autocomplete="tel">
-              </div>
-            </form>
-
-            <div class="identity__foot">
-              <p>Dernière vérification : 12 septembre 2026</p>
-              <button class="btn btn--outline btn--sm" type="button">Modifier mes informations</button>
-            </div>
-          </section>
-
-          <!-- ===== Carte sécurité ===== -->
-          <aside class="card security">
-            <h2>Sécurité</h2>
-
-            <div class="security__block">
-              <div class="security__title">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
-                <span>Mot de passe</span>
-              </div>
-              <p class="muted">Dernière modification : il y a 42 jours</p>
-              <button class="btn btn--outline btn--block" type="button">Changer le mot de passe</button>
             </div>
 
-            <div class="security__block">
-              <div class="security__row">
-                <span class="security__label">Double authentification</span>
-                <label class="switch">
-                  <input type="checkbox" role="switch" checked aria-label="Double authentification">
-                  <span class="switch__track"><span class="switch__thumb"></span></span>
-                </label>
-              </div>
-              <p class="muted">Un code supplémentaire protège votre compte.</p>
+            <div class="field">
+              <label for="message">Message au patient</label>
+              <textarea id="message" name="message" rows="3">Bonjour, je sollicite votre autorisation pour donner un second avis sur votre examen.</textarea>
             </div>
+          </form>
 
-            <div class="security__block security__block--last">
-              <h3>Sessions actives</h3>
-              <ul class="sessions">
-                <li>
-                  <div>
-                    <strong>Chrome · Casablanca</strong>
-                    <span>Aujourd’hui, 09:10</span>
-                  </div>
-                  <button class="btn btn--danger" type="button">Déconnecter</button>
-                </li>
-                <li>
-                  <div>
-                    <strong>iPhone · Casablanca</strong>
-                    <span>Hier, 18:42</span>
-                  </div>
-                  <button class="btn btn--danger" type="button">Déconnecter</button>
-                </li>
-              </ul>
-            </div>
-          </aside>
-
-          <!-- ===== Action principale ===== -->
-          <div class="save-bar">
-            <button class="btn btn--primary btn--save" type="submit" form="profile-form">Enregistrer</button>
+          <!-- ===== Pied de formulaire ===== -->
+          <div class="submit-bar">
+            <p>Le patient choisit les données et confirme son consentement.</p>
+            <button class="btn btn--primary btn--send" type="submit" form="request-form">Envoyer la demande</button>
           </div>
 
         </div>

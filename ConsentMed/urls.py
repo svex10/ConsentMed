@@ -27,4 +27,12 @@ urlpatterns = [
     path('403/', views.error_403, name='error_403'),
     path('404/', views.error_404, name='error_404'),
     path('session-expired/', views.session_expired, name='session_expired'),
+    path('page1/', views.page1, name='page1'),
+    path('page2/', views.page2, name='page2'),
+    path('page3/', views.page3, name='page3'),
+    path('page4/', views.page4, name='page4'),
+    path('page5/', views.page5, name='page5'),
+    path('page6/', views.page6, name='page6'),
+    path('page7/', views.page7, name='page7'),
+    path('page8/', views.page8, name='page8'),
 ]

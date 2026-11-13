@@ -778,34 +778,34 @@ html, body { min-width: 1298px; }
       <p class="sidebar__section">Espace professionnel de santé</p>
 
       <nav class="menu" aria-label="Navigation principale">
-        <a class="menu__item" href="index.html">
+        <a class="menu__item" href="{% url 'page1' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
           Tableau de bord
         </a>
-        <a class="menu__item" href="profil.html">
+        <a class="menu__item" href="{% url 'page2' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
           Mon profil
         </a>
-        <a class="menu__item" href="demande-acces.html">
+        <a class="menu__item" href="{% url 'page3' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
           Demander un accès
         </a>
-        <a class="menu__item" href="autorisations.html">
+        <a class="menu__item" href="{% url 'page6' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
           Mes autorisations
         </a>
-        <a class="menu__item is-active" href="dossier.html" aria-current="page">
+        <a class="menu__item is-active" href="{% url 'page7' %}" aria-current="page">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
           Dossiers consultés
         </a>
-        <a class="menu__item" href="historique.html">
+        <a class="menu__item" href="{% url 'page8' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           Mon historique
         </a>
       </nav>
 
       <div class="sidebar__footer">
-        <a class="menu__item" href="#">
+        <a class="menu__item" href="{% url 'login' %}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
           Déconnexion
         </a>
