@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConsentMed – Consultation du dossier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- CSS intégré : ce fichier fonctionne seul -->
+  <style>
+/* ========================================================
+   ConsentMed – Consultation du dossier (FICHIER AUTONOME, mise en page figée)
+   ======================================================== */
+
+/* ##### 1. style.css ##### */
+/* ==========================================================
+   ConsentMed – Tableau de bord professionnel
+   ========================================================== */
+
+/* ---------- Variables ---------- */
+:root {
+  --sidebar-bg: #113a6e;
+  --sidebar-active: #1d59a8;
+  --sidebar-text: #dbe5f2;
+  --sidebar-muted: #a3bcde;
+
+  --primary: #1d59a8;
+  --page-bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --border: #e7ecf3;
+
+  --text: #162a44;
+  --text-muted: #6b7c93;
+  --text-soft: #8593a8;
+
+  --green-bg: #e9f6ef;
+  --green: #327d4f;
+  --red-bg: #fde8ea;
+  --red: #c0392b;
+  --amber-bg: #fdf0d9;
+  --amber: #9a5b00;
+  --blue-bg: #e9f2fd;
+  --blue: #1d59a8;
+
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(18, 56, 107, .08);
+  --sidebar-width: 198px;
+  --topbar-height: 63px;
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Reset léger ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+svg { display: block; flex-shrink: 0; }
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Structure générale ---------- */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================
+   BARRE LATÉRALE
+   ========================================================== */
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 14px 6px 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 36px;
+}
+
+.brand__logo { width: 26px; height: 26px; }
+
+.brand__name {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: .2px;
+}
+
+.sidebar__section {
+  margin: 28px 0 14px;
+  padding: 0 14px;
+  font-size: 9px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--sidebar-muted);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 41px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--sidebar-text);
+  transition: background .15s;
+}
+
+.menu__item svg { width: 17px; height: 17px; }
+
+.menu__item:hover { background: rgba(255, 255, 255, .08); }
+
+.menu__item.is-active {
+  background: var(--sidebar-active);
+}
+
+.sidebar__footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .15);
+  margin-left: 0;
+}
+
+/* ==========================================================
+   BARRE SUPÉRIEURE
+   ========================================================== */
+.topbar {
+  height: var(--topbar-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb {
+  display: flex;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.breadcrumb__sep { color: var(--text-soft); }
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.notif {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+}
+
+.notif svg { width: 20px; height: 20px; }
+
+.notif__dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--blue-bg);
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.user__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 100px;
+}
+
+.user__info strong { font-size: 12.5px; font-weight: 500; }
+.user__info span   { font-size: 11px; color: var(--text-muted); }
+
+/* ==========================================================
+   CONTENU
+   ========================================================== */
+.content {
+  flex: 1;
+  padding: 30px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* ---------- En-tête de page ---------- */
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page-head h1 {
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.page-head p {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 24px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background .15s, color .15s;
+}
+
+.btn--primary {
+  width: 228px;
+  height: 37px;
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn--primary:hover { background: #154685; }
+
+.btn--outline {
+  align-self: flex-start;
+  width: 194px;
+  height: 37px;
+  border: 1px solid var(--primary);
+  background: #fff;
+  color: var(--primary);
+  font-weight: 400;
+}
+
+.btn--outline:hover { background: var(--blue-bg); }
+
+/* ==========================================================
+   CARTES DE STATISTIQUES (Grid)
+   ========================================================== */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: start;
+  min-height: 107px;
+  padding: 10px 14px 12px 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Les enfants de .stat__body deviennent des éléments de la grille .stat */
+.stat__body { display: contents; }
+
+.stat__icon {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.stat__icon svg { width: 20px; height: 20px; }
+
+.stat__icon--green  { background: var(--green-bg); color: #2e9a5b; }
+.stat__icon--orange { background: #fff1d6;         color: #f0a21a; }
+.stat__icon--amber  { background: #ffe9c9;         color: #f0902a; }
+.stat__icon--blue   { background: var(--blue-bg);  color: var(--primary); }
+
+.stat__label {
+  grid-column: 2;
+  grid-row: 1;
+  padding-top: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.stat__row {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-left: 4px;
+  margin-top: -4px;
+}
+
+.stat__value {
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.stat__tag {
+  padding-bottom: 6px;
+  font-size: 10.5px;
+}
+
+.stat__tag--green { color: var(--green); }
+.stat__tag--amber { color: var(--amber); }
+.stat__tag--blue  { color: var(--blue); }
+
+/* ==========================================================
+   DEUX COLONNES (Grid)
+   ========================================================== */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 335px;
+  gap: 21px;
+  align-items: start;
+}
+
+.columns h2 {
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- Dernières consultations ---------- */
+.consultations {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.consultations h2 { margin-top: 6px; }
+
+.table-card { overflow: hidden; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  text-align: left;
+}
+
+.table th {
+  height: 40px;
+  padding: 0 12px;
+  background: #f3f5f9;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.table td {
+  height: 67px;
+  padding: 0 12px;
+  vertical-align: middle;
+  line-height: 1.3;
+  border-bottom: 1px solid var(--border);
+}
+
+.table tbody tr:last-child td { border-bottom: 0; }
+
+/* Largeurs de colonnes proches de la maquette */
+.table th:nth-child(1), .table td:nth-child(1) { width: 30%; }
+.table th:nth-child(2), .table td:nth-child(2) { width: 20%; }
+.table th:nth-child(3), .table td:nth-child(3) { width: 30%; }
+.table th:nth-child(4), .table td:nth-child(4) { width: 20%; }
+
+/* ---------- Badges ---------- */
+.badge {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.badge--ok { background: var(--green-bg); color: var(--green); }
+.badge--ko { background: var(--red-bg);   color: var(--red); }
+
+/* ---------- Autorisations bientôt expirées ---------- */
+.expiring {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 21px 20px;
+  min-height: 411px;
+}
+
+.expiring h2 {
+  font-size: 17px;
+  margin-bottom: 20px;
+}
+
+.expiring__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.expiring__list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 0 22px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.expiring__list li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.expiring__list strong {
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.expiring__list li span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.pill {
+  margin-top: 14px;
+  margin-right: 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber) !important;
+  font-size: 10.5px;
+}
+
+.expiring__link {
+  margin-top: auto;
+  font-size: 11.5px;
+  color: var(--primary);
+}
+
+.expiring__link:hover { text-decoration: underline; }
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+
+
+
+
+/* ##### 2. dossier.css ##### */
+/* ==========================================================
+   ConsentMed – Consultation du dossier
+   Se charge APRÈS style.css : réutilise ses variables, la barre
+   latérale, la barre supérieure et .badge.
+   ========================================================== */
+
+:root {
+  --locked-bg: #edf0f5;
+  --locked-border: #e0e5ec;
+  --locked-text: #8a96a8;
+}
+
+/* ---------- Texte réservé aux lecteurs d'écran (si besoin) ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================
+   BANDEAU DE CONSENTEMENT (Flexbox)
+   ========================================================== */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 53px;
+  margin: 0;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: #e6f4ec;
+  color: var(--green);
+  font-size: 13px;
+}
+
+.banner svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ==========================================================
+   GRILLE DES CATÉGORIES (Grid 3 colonnes)
+   ========================================================== */
+.folders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px 17px;
+}
+
+/* ---------- Carte « autorisée » ---------- */
+.folder {
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px 26px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow);
+}
+
+.folder__title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.folder__title svg {
+  width: 20px;
+  height: 20px;
+  color: var(--primary);
+}
+
+.folder .badge {
+  align-self: flex-start;
+  margin-top: 21px;
+  padding: 5px 11px;
+  font-size: 10px;
+}
+
+.folder__items {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 22px;
+  font-size: 11.5px;
+}
+
+.folder__link {
+  align-self: flex-start;
+  margin-top: 30px;
+  font-size: 11px;
+  color: var(--primary);
+}
+
+.folder__link:hover { text-decoration: underline; }
+
+/* ---------- Carte « verrouillée » ---------- */
+.folder--locked {
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 172px;
+  padding: 30px 20px;
+  border-color: var(--locked-border);
+  background: var(--locked-bg);
+  box-shadow: none;
+  color: var(--locked-text);
+  text-align: center;
+}
+
+.folder__lock {
+  width: 36px;
+  height: 36px;
+}
+
+.folder--locked .folder__title {
+  margin-top: 16px;
+  font-size: 16px;
+  color: var(--locked-text);
+}
+
+.folder--locked p {
+  margin: 14px 0 0;
+  font-size: 10.5px;
+}
+
+/* ---------- Note d'information ---------- */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 17px;
+  padding: 28px 12px 0;
+}
+
+.notice svg {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  color: var(--primary);
+}
+
+.notice p {
+  max-width: 185px;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ---------- Mention de bas de page ---------- */
+.footnote {
+  margin: 4px 0 0;
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+
+
+
+
+/* ##### FIDÉLITÉ À LA MAQUETTE (mesures sur l'image) ##### */
+:root {
+  --text-soft: #8993a5;
+  --locked-bg: #edf0f4;
+  --locked-border: #e8edf3;
+  --locked-text: #8993a5;
+}
+
+.sidebar { width: 202px; padding: 17px 12px 16px 10px; }
+.sidebar__section { margin: 23px 0 11.5px; }
+.menu { gap: 10.4px; margin-top: 12px; }
+.menu__item { gap: 11px; padding-top: 2px; padding-bottom: 0; }
+.sidebar__footer { position: relative; padding-top: 12px; border-top: 0; }
+.sidebar__footer .menu__item { padding-top: 0; padding-bottom: 0; }
+.sidebar__footer::before { content: ""; position: absolute; top: 0; left: 10px; right: 12px; height: 1px; background: #2b4f7d; }
+
+.topbar { height: 72px; padding-right: 109px; padding-bottom: 4px; }
+.topbar__right { gap: 14px; }
+.content { padding: 26px 31px 0 32px; }
+
+html, body { min-width: 1298px; }
+.app { width: 1298px; min-height: 776px; margin: 0 auto; }
+.sidebar { min-height: 776px; }
+
+.banner { color: #267544; }
+.banner svg { color: #2d9e5b; }
+
+/* Bandeau */
+.banner { margin-top: -8px; min-height: 54px; padding: 0 18px 0 15px; gap: 14px; font-size: 13.5px; }
+
+/* Grille de cartes */
+.folders { margin-top: 0; row-gap: 22px; }
+.folder { box-shadow: 0 1px 1.5px rgba(22, 42, 68, .05); border-color: #ebeff5; padding-bottom: 23px; }
+.folder .badge { margin-top: 26px; }
+.folder__items { margin-top: 19px; gap: 21px; font-size: 12px; }
+.folder__link { font-size: 11.5px; }
+
+/* Cartes verrouillées */
+.folder--locked { min-height: 173px; padding-top: 22.5px; box-shadow: none; border-color: #e8edf3; }
+.folder__lock { width: 42px; height: 42px; }
+.folder--locked .folder__title { margin-top: 16.5px; font-size: 16.5px; }
+.folder--locked p { margin-top: 12.5px; font-size: 11px; }
+
+/* Note d'information */
+.notice { padding: 30px 12px 0 8px; gap: 15px; }
+.notice svg { width: 34px; height: 34px; margin-top: 6px; }
+.notice p { font-size: 12.5px; line-height: 22px; max-width: 200px; }
+
+.footnote { font-size: 12px; margin-right: 2px; }
+.banner { background: #e9f6ef; }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- ========== BARRE LATÉRALE ========== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <svg width="26" height="26" class="brand__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/>
+          <path d="m8.8 12 2.4 2.4 4.2-4.6"/>
+        </svg>
+        <span class="brand__name">ConsentMed</span>
+      </div>
+
+      <p class="sidebar__section">Espace professionnel de santé</p>
+
+      <nav class="menu" aria-label="Navigation principale">
+        <a class="menu__item" href="{% url 'page1' %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+          Tableau de bord
+        </a>
+        <a class="menu__item" href="{% url 'page2' %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+          Mon profil
+        </a>
+        <a class="menu__item" href="{% url 'page3' %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          Demander un accès
+        </a>
+        <a class="menu__item" href="{% url 'page6' %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
+          Mes autorisations
+        </a>
+        <a class="menu__item is-active" href="{% url 'page7' %}" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
+          Dossiers consultés
+        </a>
+        <a class="menu__item" href="{% url 'page8' %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          Mon historique
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <a class="menu__item" href="{% url 'login' %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4"/><path d="M19 12H9"/></svg>
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- ========== ZONE PRINCIPALE ========== -->
+    <div class="main">
+
+      <header class="topbar">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <span>ConsentMed</span>
+          <span class="breadcrumb__sep">/</span>
+          <span>Professionnel de santé</span>
+        </nav>
+
+        <div class="topbar__right">
+          <button class="notif" type="button" aria-label="Notifications">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>
+            <span class="notif__dot"></span>
+          </button>
+          <div class="user">
+            <div class="user__avatar">SA</div>
+            <div class="user__info">
+              <strong>Dr Samir Alami</strong>
+              <span>Cardiologue</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <section class="page-head">
+          <div>
+            <h1>Consultation du dossier</h1>
+            <p>Salma El Idrissi · PAT-0001</p>
+          </div>
+        </section>
+
+        <!-- ===== Bandeau de consentement ===== -->
+        <p class="banner" role="status">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
+          Consentement valide jusqu’au 30/11/2026 — finalité : Soins
+        </p>
+
+        <!-- ===== Catégories du dossier (Grid 3 colonnes) ===== -->
+        <section class="folders" aria-label="Catégories du dossier">
+
+          <!-- Catégories autorisées -->
+          <article class="folder">
+            <h2 class="folder__title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
+              Analyses biologiques
+            </h2>
+            <span class="badge badge--ok">Autorisé</span>
+            <ul class="folder__items">
+              <li>Bilan sanguin complet</li>
+              <li>Analyse thyroïdienne</li>
+            </ul>
+            <a class="folder__link" href="#" aria-label="Voir les documents : analyses biologiques">Voir les documents <span aria-hidden="true">›</span></a>
+          </article>
+
+          <article class="folder">
+            <h2 class="folder__title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
+              Ordonnances
+            </h2>
+            <span class="badge badge--ok">Autorisé</span>
+            <ul class="folder__items">
+              <li>Ordonnance de suivi</li>
+              <li>Traitement du 20/09/2026</li>
+            </ul>
+            <a class="folder__link" href="#" aria-label="Voir les documents : ordonnances">Voir les documents <span aria-hidden="true">›</span></a>
+          </article>
+
+          <article class="folder">
+            <h2 class="folder__title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/></svg>
+              Rapports diagnostiques
+            </h2>
+            <span class="badge badge--ok">Autorisé</span>
+            <ul class="folder__items">
+              <li>Compte rendu ECG</li>
+              <li>Rapport cardiologique</li>
+            </ul>
+            <a class="folder__link" href="#" aria-label="Voir les documents : rapports diagnostiques">Voir les documents <span aria-hidden="true">›</span></a>
+          </article>
+
+          <!-- Catégories verrouillées -->
+          <article class="folder folder--locked">
+            <svg width="18" height="18" class="folder__lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>
+            <h2 class="folder__title">Antécédents</h2>
+            <p>Accès non autorisé par le patient</p>
+          </article>
+
+          <article class="folder folder--locked">
+            <svg width="18" height="18" class="folder__lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>
+            <h2 class="folder__title">Imagerie</h2>
+            <p>Accès non autorisé par le patient</p>
+          </article>
+
+          <!-- Note d'information -->
+          <aside class="notice">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.8 12 2.4 2.4 4.2-4.6"/></svg>
+            <p>Accès limité aux données autorisées par la patiente.</p>
+          </aside>
+
+        </section>
+
+        <p class="footnote">Consultation enregistrée</p>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>
