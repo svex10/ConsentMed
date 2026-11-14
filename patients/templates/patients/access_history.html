@@ -1,0 +1,144 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Historique des accès{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/consents.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/access_history.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>Historique des accès</h1>
+    <p class="patient-intro">Consultez les accès enregistrés à vos données.</p>
+
+    {% url 'patients:access_history' as history_url %}
+    {% url 'patients:access_history_csv' as export_url %}
+    <form method="get" action="{{ history_url }}" class="access-history-filters">
+        {% if selected_consent or filters.consentement.errors %}
+            <div class="access-history-selected">
+                {% if selected_consent %}
+                    {{ filters.consentement }}
+                    <span>Consentement <a href="{% url 'patients:consent_detail' selected_consent.pk %}">#C-{{ selected_consent.pk|stringformat:"04d" }}</a></span>
+                {% endif %}
+                {{ filters.consentement.errors }}
+                <a href="{{ history_url }}{% if filters_without_consent %}{% querystring filters_without_consent %}{% endif %}">Effacer le filtre consentement</a>
+            </div>
+        {% endif %}
+        <fieldset class="access-history-period">
+            <legend>Période</legend>
+            <div class="access-history-date-inputs">
+                <div>
+                    {{ filters.du.label_tag }}
+                    {{ filters.du }}
+                    {{ filters.du.errors }}
+                </div>
+                <div>
+                    {{ filters.au.label_tag }}
+                    {{ filters.au }}
+                    {{ filters.au.errors }}
+                </div>
+            </div>
+        </fieldset>
+        <div class="access-history-field">
+            {{ filters.professionnel.label_tag }}
+            {{ filters.professionnel }}
+            {{ filters.professionnel.errors }}
+        </div>
+        <div class="access-history-field">
+            {{ filters.resultat.label_tag }}
+            {{ filters.resultat }}
+            {{ filters.resultat.errors }}
+        </div>
+        <div class="access-history-actions">
+            <button class="patient-button patient-button--primary" type="submit">Filtrer</button>
+            {% if filters.errors %}
+                <button class="patient-button patient-button--outline" type="button" disabled>Exporter CSV</button>
+            {% else %}
+                <a class="patient-button patient-button--outline" href="{{ export_url }}{% if filter_parameters %}{% querystring filter_parameters %}{% endif %}">Exporter CSV</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if filter_parameters %}
+        <a class="patient-consent-reset" href="{{ history_url }}">Réinitialiser les filtres</a>
+    {% endif %}
+
+    {% if history_page.object_list %}
+        <div class="patient-table-scroll access-history-table" role="region"
+             aria-label="Historique des accès" tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Date et heure</th>
+                        <th scope="col">Professionnel</th>
+                        <th scope="col">Donnée concernée</th>
+                        <th scope="col">Consentement</th>
+                        <th scope="col">Résultat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in history_page %}
+                        <tr{% if entry.result == "DENIED" %} class="access-history-denied"{% endif %}>
+                            <td>
+                                <time datetime="{{ entry.accessed_at|date:'c' }}">
+                                    {{ entry.accessed_at|date:"d/m/Y" }}
+                                    <small>{{ entry.accessed_at|date:"H:i" }}</small>
+                                </time>
+                            </td>
+                            <td>
+                                {{ entry.professional_name }}
+                                {% if entry.demo_number %}<small>Démonstration</small>{% endif %}
+                            </td>
+                            <td>{{ entry.data_label }}</td>
+                            <td>
+                                {% if entry.consent_reference %}
+                                    <a href="{% url 'patients:consent_detail' entry.consent_id %}">{{ entry.consent_reference }}</a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{% include "patients/access_log_result.html" %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="patient-consents-footer">
+            <p>{{ history_page.start_index }}–{{ history_page.end_index }} sur {{ history_page.paginator.count }} accès</p>
+            {% if history_page.has_other_pages %}
+                <nav class="patient-consents-pagination" aria-label="Pages de l’historique des accès">
+                    {% if history_page.has_previous %}
+                        <a href="{{ history_url }}{% querystring filter_parameters page=history_page.previous_page_number %}"
+                           aria-label="Page précédente">‹</a>
+                    {% endif %}
+                    {% for number in page_numbers %}
+                        {% if number == history_page.paginator.ELLIPSIS %}
+                            <span>{{ number }}</span>
+                        {% elif number == history_page.number %}
+                            <span aria-current="page">{{ number }}</span>
+                        {% else %}
+                            <a href="{{ history_url }}{% querystring filter_parameters page=number %}"
+                               aria-label="Page {{ number }}">{{ number }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if history_page.has_next %}
+                        <a href="{{ history_url }}{% querystring filter_parameters page=history_page.next_page_number %}"
+                           aria-label="Page suivante">›</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="patient-consents-empty">
+            <span class="patient-icon patient-icon--clock" aria-hidden="true"></span>
+            {% if filters.errors %}
+                <p>Vérifiez les filtres pour afficher l’historique.</p>
+            {% elif filter_parameters %}
+                <p>Aucun accès ne correspond à ces filtres.</p>
+            {% else %}
+                <p>Aucun accès enregistré pour votre compte.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

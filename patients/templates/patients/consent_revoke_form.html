@@ -1,0 +1,32 @@
+<div class="consent-revoke-icon" aria-hidden="true">
+    <span class="patient-icon patient-icon--warning"></span>
+</div>
+{% if in_dialog %}
+    <h2 id="consent-revoke-title">Révoquer ce consentement ?</h2>
+{% else %}
+    <h1 id="consent-revoke-title">Révoquer ce consentement ?</h1>
+{% endif %}
+<p id="consent-revoke-description" class="consent-revoke-description">
+    La révocation est définitive. Le consentement #C-{{ consent.pk|stringformat:"04d" }} pour
+    <strong>{{ consent.professional_name }}</strong> passera au statut « Révoqué » dès la confirmation.
+</p>
+<form method="post" action="{% url 'patients:consent_revoke' consent.pk %}" class="consent-revoke-form">
+    {% csrf_token %}
+    <input type="hidden" name="revoke_signature" value="{{ revoke_signature }}">
+    {{ revoke_form.non_field_errors }}
+    <div class="consent-revoke-field">
+        {{ revoke_form.reason.label_tag }}
+        {{ revoke_form.reason }}
+        {{ revoke_form.reason.errors }}
+    </div>
+    <div class="consent-revoke-actions">
+        {% if in_dialog %}
+            <button class="patient-button patient-button--outline" type="button"
+                    id="consent-revoke-cancel" autofocus>Annuler</button>
+        {% else %}
+            <a class="patient-button patient-button--outline"
+               href="{% url 'patients:consent_detail' consent.pk %}">Annuler</a>
+        {% endif %}
+        <button class="patient-button consent-revoke-submit" type="submit">Révoquer définitivement</button>
+    </div>
+</form>

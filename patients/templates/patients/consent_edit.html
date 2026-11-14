@@ -1,0 +1,84 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Modifier le consentement #C-{{ consent.pk|stringformat:"04d" }}{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/consent_detail.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/consent_edit.css' %}">
+    <script defer src="{% static 'patients/consent_edit.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    {% url 'patients:consent_detail' consent.pk as detail_url %}
+    <a class="consent-detail-back" href="{{ detail_url }}">
+        <span aria-hidden="true">‹</span> Retour au consentement
+    </a>
+    <h1>Modifier le consentement #C-{{ consent.pk|stringformat:"04d" }}</h1>
+    <p class="patient-intro">Ajustez les paramètres de votre autorisation.</p>
+    <p class="consent-detail-notice consent-detail-notice--warning">
+        Chaque modification enregistrée génère une nouvelle empreinte SHA-256 dans ConsentMed.
+    </p>
+
+    <form method="post" class="consent-edit-form">
+        {% csrf_token %}
+        <input type="hidden" name="edit_signature" value="{{ edit_signature }}">
+        <div class="consent-detail-card consent-edit-fields">
+            {{ form.non_field_errors }}
+            <div class="consent-edit-columns">
+                <div class="consent-edit-field">
+                    {{ form.professional.label_tag }}
+                    {{ form.professional }}
+                    {{ form.professional.errors }}
+                </div>
+                <div class="consent-edit-field">
+                    <label for="consent-edit-organization">Établissement associé</label>
+                    <input id="consent-edit-organization" type="text" readonly
+                           value="{% if form.professional.value and form.cleaned_data.professional %}{{ form.cleaned_data.professional.organization|default:'Non renseigné' }}{% else %}{{ consent.organization|default:'Non renseigné' }}{% endif %}"
+                           data-current="{{ consent.organization|default:'Non renseigné' }}">
+                </div>
+            </div>
+
+            <fieldset class="consent-edit-categories" {% if form.categories.errors %}aria-describedby="{{ form.categories.auto_id }}_error"{% endif %}>
+                <legend>Catégories autorisées</legend>
+                {{ form.categories }}
+                {{ form.categories.errors }}
+            </fieldset>
+
+            <div class="consent-edit-field">
+                {{ form.purpose.label_tag }}
+                {{ form.purpose }}
+                {{ form.purpose.errors }}
+            </div>
+            <div class="consent-edit-field">
+                {{ form.purpose_details.label_tag }}
+                {{ form.purpose_details }}
+                {{ form.purpose_details.errors }}
+            </div>
+
+            <div class="consent-edit-columns">
+                <div class="consent-edit-field">
+                    {{ form.starts_on.label_tag }}
+                    {{ form.starts_on }}
+                    {% if form.starts_on.help_text %}
+                        <small class="consent-edit-help" id="{{ form.starts_on.auto_id }}_helptext">{{ form.starts_on.help_text }}</small>
+                    {% endif %}
+                    {{ form.starts_on.errors }}
+                </div>
+                <div class="consent-edit-field">
+                    {{ form.ends_on.label_tag }}
+                    {{ form.ends_on }}
+                    <small class="consent-edit-initial-date" id="consent-edit-original-end"
+                           data-date="{{ consent.ends_on|date:'Y-m-d' }}" hidden>
+                        Date de fin initiale · {{ consent.ends_on|date:"d/m/Y" }}
+                    </small>
+                    {{ form.ends_on.errors }}
+                </div>
+            </div>
+        </div>
+
+        <div class="consent-edit-actions">
+            <a class="patient-button patient-button--outline" href="{{ detail_url }}">Annuler</a>
+            <button class="patient-button patient-button--primary" type="submit">Enregistrer les modifications</button>
+        </div>
+    </form>
+{% endblock %}

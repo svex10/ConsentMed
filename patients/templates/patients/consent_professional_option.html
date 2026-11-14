@@ -1,0 +1,13 @@
+<label class="consent-wizard-option consent-wizard-professional">
+    <span class="consent-wizard-avatar" aria-hidden="true">{{ entry.initials }}</span>
+    <span class="consent-wizard-identity">
+        <strong>{{ entry.name }}</strong>
+        {% if entry.specialty %}<small>{{ entry.specialty }}</small>{% endif %}
+    </span>
+    <span class="consent-wizard-organization">
+        {{ entry.organization|default:"—" }}
+        {% if entry.demo_code %}<small class="consent-wizard-demo">Démonstration</small>{% endif %}
+    </span>
+    <input type="radio" name="professional" value="{{ entry.pk }}" required
+           {% if form.professional.value|stringformat:"s" == entry.pk|stringformat:"s" %}checked{% endif %}>
+</label>

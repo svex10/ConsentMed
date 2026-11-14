@@ -1,0 +1,110 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Demandes d’accès{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/consents.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/access_requests.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>Demandes d’accès</h1>
+    <p class="patient-intro">Examinez les demandes de vos professionnels de santé.</p>
+
+    {% for message in messages %}
+        <p class="access-request-message access-request-message--{{ message.level_tag }}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% if demandes_en_attente %}
+        <div class="patient-alert">
+            <div>
+                <span class="patient-icon patient-icon--warning" aria-hidden="true"></span>
+                <span>
+                    {{ demandes_en_attente }} demande{{ demandes_en_attente|pluralize }} en attente.
+                    Approuver ouvre un consentement prérempli à vérifier.
+                </span>
+            </div>
+        </div>
+
+        <div class="access-request-list">
+            {% for access_request in request_page %}
+                {% with professional=access_request.professional %}
+                    <article class="access-request-card" aria-labelledby="access-request-{{ access_request.pk }}">
+                        <header class="access-request-header">
+                            <div class="access-request-person">
+                                <span class="patient-avatar" aria-hidden="true">{{ professional.initials }}</span>
+                                <div>
+                                    <h2 id="access-request-{{ access_request.pk }}">{{ professional.name }}</h2>
+                                    {% if professional.specialty or professional.organization %}
+                                        <p>{{ professional.specialty }}{% if professional.specialty and professional.organization %} · {% endif %}{{ professional.organization }}</p>
+                                    {% endif %}
+                                    {% if access_request.demo_number or professional.demo_code %}
+                                        <p>Démonstration</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <span class="patient-status access-request-pending">En attente</span>
+                        </header>
+                        <div class="access-request-body">
+                            <dl class="access-request-fields">
+                                <div>
+                                    <dt>Catégories demandées</dt>
+                                    <dd class="patient-consent-categories">
+                                        {% for category in access_request.categories.all %}
+                                            <span>{{ category.get_category_display }}</span>
+                                        {% empty %}
+                                            Aucune catégorie renseignée.
+                                        {% endfor %}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Finalité</dt>
+                                    <dd>{{ access_request.get_purpose_display }}</dd>
+                                </div>
+                            </dl>
+                            <div class="access-request-response">
+                                <p class="access-request-date">
+                                    Demande du <time datetime="{{ access_request.created_at|date:'c' }}">{{ access_request.created_at|date:"d/m/Y · H:i" }}</time>
+                                </p>
+                                {% if not professional.is_active %}
+                                    <p class="access-request-date">Professionnel indisponible dans l’annuaire.</p>
+                                {% endif %}
+                                <div class="access-request-actions">
+                                    {% if professional.is_active and access_request.categories.all %}
+                                        <a class="patient-button access-request-approve"
+                                           href="{% url 'patients:access_request_approve' access_request.pk %}?etape=4">Approuver</a>
+                                    {% endif %}
+                                    <form action="{% url 'patients:access_request_refuse' access_request.pk %}" method="post">
+                                        {% csrf_token %}
+                                        <button class="patient-button access-request-refuse" type="submit">Refuser</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% endwith %}
+            {% endfor %}
+        </div>
+
+        {% if request_page.has_other_pages %}
+            <nav class="access-request-pages" aria-label="Pages des demandes d’accès">
+                {% if request_page.has_previous %}
+                    <a class="patient-button patient-button--outline" href="{% querystring page=request_page.previous_page_number %}">Page précédente</a>
+                {% endif %}
+                <span>Page {{ request_page.number }} sur {{ request_page.paginator.num_pages }}</span>
+                {% if request_page.has_next %}
+                    <a class="patient-button patient-button--outline" href="{% querystring page=request_page.next_page_number %}">Page suivante</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <section class="access-request-card access-request-empty">
+            <span class="access-request-empty-icon" aria-hidden="true">
+                <span class="patient-icon patient-icon--mail"></span>
+            </span>
+            <h2>Aucune demande en attente</h2>
+            <p>Les nouvelles demandes de vos professionnels de santé apparaîtront ici.</p>
+            <a class="patient-button patient-button--outline" href="{% url 'patients:access_requests' %}">Actualiser</a>
+        </section>
+    {% endif %}
+{% endblock %}

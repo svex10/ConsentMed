@@ -1,0 +1,126 @@
+{% load static %}
+{% url 'patients:profile' as profile_url %}
+{% url 'patients:medical_records' as records_url %}
+{% url 'patients:consents' as consents_url %}
+{% url 'patients:access_requests' as requests_url %}
+{% url 'patients:access_history' as history_url %}
+{% url 'patients:integrity' as integrity_url %}
+{% url 'patients:fhir_export' as export_url %}
+{% url 'patients:consent_create' as create_consent_url %}
+{% url 'patients:logout' as logout_url %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Espace patient{% endblock %} | ConsentMed</title>
+    <link rel="stylesheet" href="{% static 'patients/patient.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="patient-layout">
+    <a class="patient-skip-link" href="#contenu">Aller au contenu</a>
+    <aside class="patient-sidebar">
+        <a class="patient-brand" href="{% url 'home' %}">
+            <span class="patient-icon patient-icon--shield" aria-hidden="true"></span>
+            ConsentMed
+        </a>
+
+        <p class="patient-section">Espace patient</p>
+        <nav aria-label="Navigation patient">
+            <ul class="patient-menu">
+                <li>
+                    <a href="{% url 'patients:dashboard' %}"{% if request.resolver_match.url_name == "dashboard" %} aria-current="page"{% endif %}>
+                        <span class="patient-icon patient-icon--home" aria-hidden="true"></span>
+                        Tableau de bord
+                    </a>
+                </li>
+                <li>
+                    <a {% if profile_url %}href="{{ profile_url }}"{% else %}aria-disabled="true"{% endif %}{% if request.resolver_match.url_name == "profile" or request.resolver_match.url_name == "password_change" %} aria-current="page"{% endif %}>
+                        <span class="patient-icon patient-icon--person" aria-hidden="true"></span>
+                        Mon profil
+                    </a>
+                </li>
+                <li>
+                    <a {% if records_url %}href="{{ records_url }}"{% else %}aria-disabled="true"{% endif %}{% if request.resolver_match.url_name == "medical_records" or request.resolver_match.url_name == "medical_document" %} aria-current="page"{% endif %}>
+                        <span class="patient-icon patient-icon--document" aria-hidden="true"></span>
+                        Mon dossier
+                    </a>
+                </li>
+                <li>
+                    <a {% if consents_url %}href="{{ consents_url }}"{% else %}aria-disabled="true"{% endif %}{% if request.resolver_match.url_name == "consents" or request.resolver_match.url_name == "consent_create" or request.resolver_match.url_name == "consent_detail" or request.resolver_match.url_name == "consent_edit" or request.resolver_match.url_name == "consent_revoke" %} aria-current="page"{% endif %}>
+                        <span class="patient-icon patient-icon--shield" aria-hidden="true"></span>
+                        Mes consentements
+                    </a>
+                </li>
+                <li>
+                    <a {% if requests_url %}href="{{ requests_url }}"{% else %}aria-disabled="true"{% endif %}{% if request.resolver_match.url_name == "access_requests" or request.resolver_match.url_name == "access_request_approve" %} aria-current="page"{% endif %}>
+                        <span class="patient-icon patient-icon--mail" aria-hidden="true"></span>
+                        Demandes d’accès
+                        {% if demandes_en_attente > 0 %}
+                            <span class="patient-menu-count" aria-label="{{ demandes_en_attente }} en attente">
+                                {{ demandes_en_attente }}
+                            </span>
+                        {% endif %}
+                    </a>
+                </li>
+                <li>
+                    <a {% if history_url %}href="{{ history_url }}"{% else %}aria-disabled="true"{% endif %}{% if request.resolver_match.url_name == "access_history" %} aria-current="page"{% endif %}>
+                        <span class="patient-icon patient-icon--clock" aria-hidden="true"></span>
+                        Historique des accès
+                    </a>
+                </li>
+                <li>
+                    <a {% if integrity_url %}href="{{ integrity_url }}"{% else %}aria-disabled="true"{% endif %}{% if request.resolver_match.url_name == "integrity" %} aria-current="page"{% endif %}>
+                        <span class="patient-icon patient-icon--shield" aria-hidden="true"></span>
+                        Vérification d’intégrité
+                    </a>
+                </li>
+                <li>
+                    <a {% if export_url %}href="{{ export_url }}"{% else %}aria-disabled="true"{% endif %}{% if request.resolver_match.url_name == "fhir_export" %} aria-current="page"{% endif %}>
+                        <span class="patient-icon patient-icon--download" aria-hidden="true"></span>
+                        Export FHIR
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <form class="patient-logout" method="post"{% if logout_url %} action="{{ logout_url }}"{% endif %}>
+            {% if logout_url %}{% csrf_token %}{% endif %}
+            <button type="submit"{% if not logout_url %} disabled{% endif %}>
+                <span class="patient-icon patient-icon--exit" aria-hidden="true"></span>
+                Déconnexion
+            </button>
+        </form>
+    </aside>
+
+    <div class="patient-content">
+        <header class="patient-topbar">
+            <nav class="patient-breadcrumb" aria-label="Fil d’Ariane">
+                <a href="{% url 'home' %}">ConsentMed</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Patient</span>
+            </nav>
+            <div class="patient-account">
+                {% if requests_url and demandes_en_attente > 0 %}
+                    <a class="patient-notification" href="{{ requests_url }}" aria-label="Voir les demandes d’accès en attente">
+                        <span class="patient-icon patient-icon--bell" aria-hidden="true"></span>
+                    </a>
+                {% endif %}
+                {% if has_profile_photo %}
+                    <img class="patient-avatar" src="{% url 'patients:profile_photo' %}" alt="" width="42" height="42">
+                {% else %}
+                    <span class="patient-avatar" aria-hidden="true">{{ prenom|first|upper }}{{ user.last_name|first|upper }}</span>
+                {% endif %}
+                <div>
+                    <strong>{{ user.get_full_name|default:prenom }}</strong>
+                    <small>Patient</small>
+                </div>
+            </div>
+        </header>
+
+        <main id="contenu" class="patient-main" tabindex="-1">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

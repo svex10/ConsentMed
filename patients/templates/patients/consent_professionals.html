@@ -1,0 +1,30 @@
+<div class="consent-wizard-professionals" role="group" aria-label="Professionnels disponibles">
+    {{ form.professional.errors }}
+    {% if selected_outside_page %}
+        <p class="consent-wizard-selection">Professionnel sélectionné</p>
+        {% include "patients/consent_professional_option.html" with entry=selected_outside_page %}
+    {% endif %}
+    {% for entry in professionals %}
+        {% include "patients/consent_professional_option.html" %}
+    {% empty %}
+        {% if directory_has_entries %}
+            <p class="consent-wizard-empty">Aucun professionnel ne correspond à cette recherche.</p>
+        {% else %}
+            <p class="consent-wizard-empty">Aucun professionnel disponible dans l’annuaire.</p>
+        {% endif %}
+    {% endfor %}
+</div>
+
+{% if professional_page.has_other_pages %}
+    <nav class="consent-wizard-pages" aria-label="Pages de l’annuaire">
+        {% if professional_page.has_previous %}
+            <a class="patient-button patient-button--outline"
+               href="{{ form_url }}{% querystring directory_filters page=professional_page.previous_page_number %}">Page précédente</a>
+        {% endif %}
+        <span>Page {{ professional_page.number }} sur {{ professional_page.paginator.num_pages }}</span>
+        {% if professional_page.has_next %}
+            <a class="patient-button patient-button--outline"
+               href="{{ form_url }}{% querystring directory_filters page=professional_page.next_page_number %}">Page suivante</a>
+        {% endif %}
+    </nav>
+{% endif %}

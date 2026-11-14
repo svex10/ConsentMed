@@ -1,0 +1,108 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Vérification d’intégrité{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/integrity.css' %}">
+    <script defer src="{% static 'patients/integrity.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <h1>Vérification d’intégrité</h1>
+    <p class="patient-intro">Comparez l’empreinte SHA-256 de votre consentement avec son empreinte de référence.</p>
+
+    {% if has_consents %}
+        <form class="integrity-form" method="get" action="{% url 'patients:integrity' %}">
+            <div class="integrity-field">
+                {{ form.consentement.label_tag }}
+                {{ form.consentement }}
+            </div>
+            <button class="patient-button patient-button--primary" type="submit">Vérifier</button>
+            {{ form.consentement.errors }}
+        </form>
+    {% else %}
+        <section class="integrity-card integrity-empty">
+            <h2>Aucun consentement à vérifier</h2>
+            {{ form.consentement.errors }}
+            <a class="patient-button patient-button--outline" href="{% url 'patients:consents' %}">Ouvrir mes consentements</a>
+        </section>
+    {% endif %}
+
+    {% if consent %}
+        <section class="integrity-card{% if comparison.matches is False %} integrity-card--different{% endif %}" aria-label="Comparaison des empreintes">
+            {% if comparison.simulated %}
+                <p class="integrity-demo">Démonstration · Preuve simulée</p>
+            {% endif %}
+
+            <div class="integrity-fingerprints">
+                <div>
+                    <h2>Empreinte locale recalculée</h2>
+                    <div class="integrity-fingerprint integrity-fingerprint--local">
+                        <code id="integrity-calculated">{{ comparison.calculated }}</code>
+                        <button class="patient-button patient-button--outline integrity-copy" type="button"
+                                data-fingerprint="integrity-calculated" aria-label="Copier l’empreinte recalculée" hidden>Copier</button>
+                    </div>
+                </div>
+                <div>
+                    {% if comparison.simulated %}
+                        <h2>Empreinte de la preuve simulée</h2>
+                    {% else %}
+                        <h2>Empreinte enregistrée en base</h2>
+                    {% endif %}
+                    <div class="integrity-fingerprint">
+                        {% if comparison.reference %}
+                            <code id="integrity-reference">{{ comparison.reference }}</code>
+                            <button class="patient-button patient-button--outline integrity-copy" type="button"
+                                    data-fingerprint="integrity-reference" aria-label="Copier l’empreinte de référence" hidden>Copier</button>
+                        {% else %}
+                            <span class="integrity-muted">Aucune empreinte enregistrée</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <p class="integrity-copy-feedback" id="integrity-copy-feedback" role="status"></p>
+
+            {% if comparison.matches is True %}
+                <div class="integrity-verdict integrity-verdict--match">
+                    <h2><span aria-hidden="true">✓</span> Intègre</h2>
+                    <p>Les empreintes correspondent.</p>
+                </div>
+            {% elif comparison.matches is False %}
+                <div class="integrity-verdict integrity-verdict--different">
+                    <h2><span aria-hidden="true">×</span> Modifié</h2>
+                    <p>Les empreintes diffèrent.</p>
+                </div>
+            {% else %}
+                <div class="integrity-verdict">
+                    <h2>Vérification indisponible</h2>
+                    <p>Une empreinte de référence est nécessaire pour effectuer la comparaison.</p>
+                </div>
+            {% endif %}
+
+            {% if consent.status == "REVOKED" %}
+                {% if comparison.revocation_matches is True %}
+                    <p class="integrity-notice integrity-notice--match">L’empreinte de révocation correspond à celle enregistrée en base.</p>
+                {% elif comparison.revocation_matches is False %}
+                    <p class="integrity-notice integrity-notice--different">L’empreinte de révocation diffère de celle enregistrée en base.</p>
+                {% else %}
+                    <p class="integrity-notice">L’empreinte de révocation est indisponible.</p>
+                {% endif %}
+            {% endif %}
+
+            <div class="integrity-footer">
+                <div>
+                    {% if not comparison.simulated %}
+                        <p>Blockchain en cours d’intégration.</p>
+                    {% endif %}
+                    {% with version_date=consent.modified_at|default:consent.created_at %}
+                        <p>Version du <time datetime="{{ version_date|date:'c' }}">{{ version_date|date:"d/m/Y à H:i" }}</time></p>
+                    {% endwith %}
+                    <a href="{% url 'patients:consent_detail' consent.pk %}">Voir la fiche du consentement</a>
+                </div>
+                <a class="patient-button patient-button--primary"
+                   href="{% url 'patients:integrity' %}?consentement={{ consent.pk }}">Relancer la vérification</a>
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

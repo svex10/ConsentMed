@@ -1,0 +1,206 @@
+.fhir-export-grid {
+    display: grid;
+    grid-template-columns: minmax(245px, 0.95fr) minmax(0, 2.1fr);
+    align-items: start;
+    gap: 24px;
+    margin-top: 28px;
+}
+
+.fhir-export-card {
+    min-width: 0;
+    padding: clamp(18px, 2vw, 28px);
+    border: 1px solid var(--patient-border);
+    border-radius: 11px;
+    background: var(--patient-surface);
+    box-shadow: 0 2px 0 rgb(20 41 67 / 5%);
+}
+
+.fhir-export-card h2,
+.fhir-export-types legend {
+    padding: 0;
+    margin: 0 0 14px;
+    font-size: 19px;
+    font-weight: 500;
+}
+
+.fhir-export-types {
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+.fhir-type {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    cursor: pointer;
+}
+
+.fhir-type input {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: var(--patient-blue);
+}
+
+.fhir-document-note {
+    margin: 10px 0 0;
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.fhir-export-context {
+    padding-top: 17px;
+    margin-top: 20px;
+    border-top: 1px solid var(--patient-border);
+}
+
+.fhir-export-context h2 {
+    font-size: 16px;
+}
+
+.fhir-export-context dl {
+    margin: 0 0 13px;
+}
+
+.fhir-export-context dt,
+.fhir-export-context label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.fhir-export-context dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.fhir-export-context select {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 7px 9px;
+    border: 1px solid var(--patient-border);
+    border-radius: 7px;
+    background: var(--patient-surface);
+    color: var(--patient-text);
+    font: inherit;
+}
+
+.fhir-consent-link {
+    display: block;
+    margin-top: 6px;
+    color: var(--patient-blue);
+    font-size: 13px;
+}
+
+.fhir-export-card button {
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+}
+
+.fhir-export-context button {
+    width: 100%;
+    margin-top: 14px;
+}
+
+.fhir-export-card button:hover {
+    background: var(--patient-blue-soft);
+}
+
+.fhir-export-card button[hidden],
+.fhir-export-card a[hidden] {
+    display: none;
+}
+
+.fhir-preview-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 15px;
+}
+
+.fhir-preview-header h2 {
+    margin: 0;
+}
+
+.fhir-preview-header span,
+.fhir-copy-feedback {
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.fhir-json {
+    min-height: 170px;
+    max-height: 428px;
+    padding: 17px 20px;
+    margin: 0;
+    border-radius: 8px;
+    overflow: auto;
+    background: #142337;
+    color: #b9efd9;
+    font: 400 13px/1.6 "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    tab-size: 2;
+}
+
+.fhir-json code {
+    font: inherit;
+}
+
+.fhir-preview-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    margin-top: 18px;
+}
+
+.fhir-resource-count {
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.fhir-copy-feedback {
+    margin: 0;
+}
+
+.fhir-copy-feedback:not(:empty) {
+    margin-top: 8px;
+}
+
+.fhir-preview-empty {
+    padding: 24px 16px;
+    margin: 0;
+    border-radius: 8px;
+    background: var(--patient-background);
+    color: var(--patient-muted);
+}
+
+.fhir-export-card .errorlist {
+    padding: 0;
+    margin: 5px 0 8px;
+    color: var(--patient-red);
+    list-style: none;
+}
+
+@media (max-width: 940px) {
+    .fhir-export-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+}
+
+@media (max-width: 520px) {
+    .fhir-json {
+        padding-inline: 13px;
+        font-size: 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}

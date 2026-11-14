@@ -1,0 +1,230 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Consentement #C-{{ consent.pk|stringformat:"04d" }}{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/consents.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/consent_detail.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/consent_revoke.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/access_history.css' %}">
+    <script defer src="{% static 'patients/consent_detail.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <a class="consent-detail-back" href="{% url 'patients:consents' %}">
+        <span aria-hidden="true">‹</span> Retour à mes consentements
+    </a>
+
+    <div class="consent-detail-header">
+        <div>
+            <div class="consent-detail-title">
+                <h1>Consentement #C-{{ consent.pk|stringformat:"04d" }}</h1>
+                <span class="patient-status patient-consent-status--{{ consent.effective_status|lower }}">
+                    {{ consent.effective_status_label }}
+                </span>
+            </div>
+            <p class="patient-intro">Détail de votre autorisation et de son empreinte d’intégrité.</p>
+        </div>
+        {% if can_edit or can_revoke %}
+            <div class="consent-detail-actions">
+                {% if can_edit %}
+                    {% url 'patients:consent_edit' consent.pk as edit_url %}
+                    {% if edit_url %}
+                        <a class="patient-button patient-button--outline" href="{{ edit_url }}">Modifier</a>
+                    {% else %}
+                        <button class="patient-button patient-button--outline" type="button" disabled>Modifier</button>
+                    {% endif %}
+                {% endif %}
+                {% if can_revoke %}
+                    <a class="patient-button consent-detail-revoke" id="consent-revoke-open"
+                       href="{% url 'patients:consent_revoke' consent.pk %}">Révoquer</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    {% for message in messages %}
+        <p class="consent-detail-notice consent-detail-notice--{{ message.level_tag }}" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <ol class="consent-detail-lifecycle{% if active %} consent-detail-lifecycle--active{% endif %}"
+        aria-label="Cycle du consentement">
+        {% for label, icon in lifecycle %}
+            <li{% if forloop.counter == phase %} aria-current="step"{% elif forloop.counter < phase %} class="consent-detail-step-past"{% endif %}>
+                <span class="consent-detail-step-icon" aria-hidden="true">
+                    <span class="patient-icon patient-icon--{{ icon }}"></span>
+                </span>
+                <span>{{ label }}</span>
+            </li>
+        {% endfor %}
+    </ol>
+
+    <div class="consent-detail-panels">
+        <section class="consent-detail-card" aria-labelledby="consent-information">
+            <h2 id="consent-information">Informations</h2>
+            <dl class="consent-detail-values">
+                <div>
+                    <dt>Professionnel</dt>
+                    <dd>{{ consent.professional_name }}{% if consent.specialty %} · {{ consent.specialty }}{% endif %}
+                        {% if consent.demo_number or consent.professional.demo_code %}
+                            <small class="consent-detail-demo">Démonstration</small>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Établissement</dt>
+                    <dd>{{ consent.organization|default:"Non renseigné" }}</dd>
+                </div>
+                <div>
+                    <dt>Catégories</dt>
+                    <dd>
+                        {% if categories %}
+                            <ul class="patient-consent-categories consent-detail-categories">
+                                {% for category in categories %}
+                                    <li><span>{{ category.get_category_display }}</span></li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            Aucune catégorie enregistrée.
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Finalité</dt>
+                    <dd>{{ consent.get_purpose_display }}
+                        {% if consent.purpose_details %}
+                            <p class="consent-detail-purpose">{{ consent.purpose_details }}</p>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Période</dt>
+                    <dd>
+                        Du <time datetime="{{ consent.starts_on|date:'Y-m-d' }}">{{ consent.starts_on|date:"d/m/Y" }}</time>
+                        au <time datetime="{{ consent.ends_on|date:'Y-m-d' }}">{{ consent.ends_on|date:"d/m/Y" }}</time>
+                        {% if days_remaining %}
+                            <p class="consent-detail-period"><span class="patient-status patient-consent-status--active">
+                                {{ days_remaining }} jour{{ days_remaining|pluralize }} restant{{ days_remaining|pluralize }}
+                            </span></p>
+                        {% elif days_until_start %}
+                            <p class="consent-detail-period"><span class="patient-status patient-consent-status--scheduled">
+                                Débute dans {{ days_until_start }} jour{{ days_until_start|pluralize }}
+                            </span></p>
+                        {% endif %}
+                    </dd>
+                </div>
+                {% if consent.effective_status == "REVOKED" and consent.revoked_at %}
+                    <div>
+                        <dt>Révocation</dt>
+                        <dd><time datetime="{{ consent.revoked_at|date:'c' }}">{{ consent.revoked_at|date:"d/m/Y à H:i" }}</time></dd>
+                    </div>
+                    {% if consent.revocation_reason %}
+                        <div>
+                            <dt>Motif</dt>
+                            <dd class="consent-detail-revocation-reason">{{ consent.revocation_reason }}</dd>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </dl>
+        </section>
+
+        <section class="consent-detail-card" aria-labelledby="consent-proof">
+            <h2 id="consent-proof">Preuve d’intégrité</h2>
+            <p class="consent-detail-label">Empreinte SHA-256</p>
+            {% if fingerprint_matches is not None %}
+                <div class="consent-detail-fingerprint">
+                    <code id="consent-fingerprint">{{ consent.integrity_hash }}</code>
+                    <button class="patient-button patient-button--outline" id="consent-copy-fingerprint"
+                            type="button" hidden>Copier</button>
+                </div>
+                <p class="consent-detail-feedback" id="consent-fingerprint-feedback" role="status"></p>
+                {% if fingerprint_matches %}
+                    <p class="consent-detail-check consent-detail-check--valid">L’empreinte recalculée correspond à celle enregistrée en base.</p>
+                {% else %}
+                    <p class="consent-detail-check consent-detail-check--different">L’empreinte recalculée diffère de celle enregistrée en base.</p>
+                {% endif %}
+            {% else %}
+                <p class="consent-detail-check">Aucune empreinte enregistrée pour ce consentement.</p>
+            {% endif %}
+            {% if consent.effective_status == "REVOKED" %}
+                <div class="consent-detail-revocation-proof">
+                    <p class="consent-detail-label">Empreinte de révocation</p>
+                    {% if revocation_hash_matches is not None %}
+                        <div class="consent-detail-fingerprint">
+                            <code>{{ consent.revocation_hash }}</code>
+                        </div>
+                        {% if revocation_hash_matches %}
+                            <p class="consent-detail-check consent-detail-check--valid">L’empreinte de révocation correspond à celle enregistrée en base.</p>
+                        {% else %}
+                            <p class="consent-detail-check consent-detail-check--different">L’empreinte de révocation diffère de celle enregistrée en base.</p>
+                        {% endif %}
+                    {% else %}
+                        <p class="consent-detail-check">Aucune empreinte enregistrée pour cette révocation.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <dl class="consent-detail-values consent-detail-proof-values">
+                <div>
+                    <dt>Blockchain</dt>
+                    <dd>En cours d’intégration</dd>
+                </div>
+                <div>
+                    <dt>Création</dt>
+                    <dd><time datetime="{{ consent.created_at|date:'c' }}">{{ consent.created_at|date:"d/m/Y à H:i" }}</time></dd>
+                </div>
+                {% if consent.modified_at %}
+                    <div>
+                        <dt>Dernière modification</dt>
+                        <dd><time datetime="{{ consent.modified_at|date:'c' }}">{{ consent.modified_at|date:"d/m/Y à H:i" }}</time></dd>
+                    </div>
+                {% endif %}
+            </dl>
+            <a class="patient-button patient-button--outline consent-detail-integrity-link"
+               href="{% url 'patients:integrity' %}?consentement={{ consent.pk }}">Vérifier l’intégrité</a>
+        </section>
+    </div>
+
+    <section class="consent-detail-usage" aria-labelledby="consent-usage">
+        <div class="access-history-usage-heading">
+            <h2 id="consent-usage">Utilisations</h2>
+            {% if access_logs %}
+                <a class="patient-button patient-button--outline"
+                   href="{% url 'patients:access_history' %}?consentement={{ consent.pk }}">Voir l’historique de ce consentement</a>
+            {% endif %}
+        </div>
+        {% if access_logs %}
+            <div class="patient-table-scroll access-history-table" role="region"
+                 aria-labelledby="consent-usage" tabindex="0">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Date et heure</th>
+                            <th scope="col">Professionnel</th>
+                            <th scope="col">Donnée concernée</th>
+                            <th scope="col">Résultat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in access_logs %}
+                            <tr{% if entry.result == "DENIED" %} class="access-history-denied"{% endif %}>
+                                <td><time datetime="{{ entry.accessed_at|date:'c' }}">{{ entry.accessed_at|date:"d/m/Y · H:i" }}</time></td>
+                                <td>{{ entry.professional_name }}{% if entry.demo_number %}<small>Démonstration</small>{% endif %}</td>
+                                <td>{{ entry.data_label }}</td>
+                                <td>{% include "patients/access_log_result.html" %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="consent-detail-usage-empty">Aucun accès enregistré pour ce consentement.</p>
+        {% endif %}
+    </section>
+
+    {% if can_revoke %}
+        <dialog id="consent-revoke-dialog" class="consent-revoke-card consent-revoke-dialog"
+                aria-labelledby="consent-revoke-title" aria-describedby="consent-revoke-description">
+            {% include "patients/consent_revoke_form.html" with in_dialog=True %}
+        </dialog>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Mes consentements{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/consents.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="patient-consents-heading">
+        <div>
+            <h1>Mes consentements</h1>
+            <p class="patient-intro">Retrouvez vos autorisations et leur période de validité.</p>
+        </div>
+        {% url 'patients:consent_create' as new_url %}
+        {% if new_url %}
+            <a class="patient-button patient-button--primary" href="{{ new_url }}">
+                <span aria-hidden="true">+</span> Nouveau consentement
+            </a>
+        {% else %}
+            <button class="patient-button patient-button--primary" type="button" disabled>
+                <span aria-hidden="true">+</span> Nouveau consentement
+            </button>
+        {% endif %}
+    </div>
+
+    {% for message in messages %}
+        <p class="patient-consent-message" role="status">{{ message }}</p>
+    {% endfor %}
+
+    {% url 'patients:consents' as list_url %}
+    <form method="get" action="{{ list_url }}" class="patient-consent-filters">
+        <label for="consent-status">
+            Statut
+            <select id="consent-status" name="statut">
+                <option value="">Tous les statuts</option>
+                {% for value, label in status_options %}
+                    <option value="{{ value }}"{% if filter_parameters.statut == value %} selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label for="consent-professional">
+            Professionnel
+            <input type="search" id="consent-professional" name="q" maxlength="150"
+                   placeholder="Rechercher un professionnel" value="{{ filter_parameters.q|default:'' }}">
+        </label>
+        <label for="consent-period">
+            Période
+            <select id="consent-period" name="periode">
+                <option value="">Toutes les dates</option>
+                {% for value, label in period_options %}
+                    <option value="{{ value }}"{% if filter_parameters.periode == value %} selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="patient-button patient-button--outline" type="submit">Filtrer</button>
+    </form>
+
+    {% if filter_parameters %}
+        <a class="patient-consent-reset" href="{{ list_url }}">Réinitialiser les filtres</a>
+    {% endif %}
+
+    {% if page_obj.object_list %}
+        <div class="patient-table-scroll patient-consent-table" role="region"
+             aria-label="Liste des consentements" tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Professionnel</th>
+                        <th scope="col">Établissement</th>
+                        <th scope="col">Catégories</th>
+                        <th scope="col">Finalité</th>
+                        <th scope="col">Début</th>
+                        <th scope="col">Fin</th>
+                        <th scope="col">Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for consent in page_obj %}
+                        <tr>
+                            <th scope="row">
+                                <div class="patient-consent-professional">
+                                    <span class="patient-consent-avatar" aria-hidden="true">{{ consent.professional_initials }}</span>
+                                    <div>
+                                        {% url 'patients:consent_detail' consent.pk as detail_url %}
+                                        {% if detail_url %}
+                                            <a href="{{ detail_url }}">{{ consent.professional_name }}</a>
+                                        {% else %}
+                                            <span>{{ consent.professional_name }}</span>
+                                        {% endif %}
+                                        {% if consent.specialty %}<small>{{ consent.specialty }}</small>{% endif %}
+                                        {% if consent.demo_number or consent.professional.demo_code %}<small>Démonstration</small>{% endif %}
+                                    </div>
+                                </div>
+                            </th>
+                            <td>{{ consent.organization|default:"—" }}</td>
+                            <td>
+                                <div class="patient-consent-categories">
+                                    {% for category in consent.categories.all %}
+                                        <span>{{ category.get_category_display }}</span>
+                                    {% empty %}
+                                        —
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td>{{ consent.get_purpose_display }}</td>
+                            <td><time datetime="{{ consent.starts_on|date:'Y-m-d' }}">{{ consent.starts_on|date:"d/m/Y" }}</time></td>
+                            <td><time datetime="{{ consent.ends_on|date:'Y-m-d' }}">{{ consent.ends_on|date:"d/m/Y" }}</time></td>
+                            <td>
+                                <span class="patient-status patient-consent-status--{{ consent.effective_status|lower }}">
+                                    {{ consent.effective_status_label }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="patient-consents-footer">
+            <p>{{ page_obj.start_index }}–{{ page_obj.end_index }} sur {{ page_obj.paginator.count }}
+                consentement{{ page_obj.paginator.count|pluralize }}</p>
+            {% if page_obj.has_other_pages %}
+                <nav class="patient-consents-pagination" aria-label="Pages des consentements">
+                    {% if page_obj.has_previous %}
+                        <a href="{{ list_url }}{% querystring filter_parameters page=page_obj.previous_page_number %}"
+                           aria-label="Page précédente">‹</a>
+                    {% endif %}
+                    {% for number in page_numbers %}
+                        {% if number == page_obj.paginator.ELLIPSIS %}
+                            <span>{{ number }}</span>
+                        {% elif number == page_obj.number %}
+                            <span aria-current="page">{{ number }}</span>
+                        {% else %}
+                            <a href="{{ list_url }}{% querystring filter_parameters page=number %}"
+                               aria-label="Page {{ number }}">{{ number }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                        <a href="{{ list_url }}{% querystring filter_parameters page=page_obj.next_page_number %}"
+                           aria-label="Page suivante">›</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="patient-consents-empty">
+            <span class="patient-icon patient-icon--shield" aria-hidden="true"></span>
+            {% if filter_parameters %}
+                <p>Aucun consentement ne correspond à ces filtres.</p>
+            {% else %}
+                <p>Aucun consentement enregistré pour votre compte.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

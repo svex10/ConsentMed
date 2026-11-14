@@ -1,0 +1,251 @@
+.patient-profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(280px, 1fr);
+    gap: 24px;
+    margin-top: 26px;
+}
+
+.patient-profile-form,
+.patient-security {
+    min-width: 0;
+}
+
+.patient-profile-card {
+    padding: 24px;
+    border: 1px solid var(--patient-border);
+    border-radius: 12px;
+    background: var(--patient-surface);
+    box-shadow: 0 2px 0 rgba(21, 55, 96, 0.06);
+}
+
+.patient-profile-card h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.patient-profile-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.patient-profile-avatar {
+    flex-basis: 62px;
+    width: 62px;
+    height: 62px;
+    font-size: 20px;
+    object-fit: cover;
+}
+
+.patient-profile-identity {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.patient-photo-field {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.patient-photo-field label,
+.patient-photo-field small,
+.patient-form-field label,
+.patient-field-help,
+.patient-security-item p,
+.patient-session small {
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.patient-photo-field input {
+    width: 100%;
+    max-width: 100%;
+    font: inherit;
+}
+
+.patient-photo-field input::file-selector-button {
+    margin-right: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--patient-blue);
+    border-radius: 7px;
+    background: var(--patient-surface);
+    color: var(--patient-blue);
+    font: inherit;
+    cursor: pointer;
+}
+
+.patient-form-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 22px;
+}
+
+.patient-form-field {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    gap: 7px;
+}
+
+.patient-form-field--wide {
+    grid-column: span 2;
+}
+
+.patient-form-field input,
+.patient-form-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--patient-border);
+    border-radius: 8px;
+    background: var(--patient-surface);
+    color: var(--patient-text);
+    font: inherit;
+}
+
+.patient-form-field input[aria-invalid="true"],
+.patient-form-field select[aria-invalid="true"] {
+    border-color: var(--patient-red);
+}
+
+.patient-profile-form .errorlist,
+.patient-password-form .errorlist {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--patient-red);
+    font-size: 13px;
+}
+
+.patient-field-help ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.patient-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.patient-form-actions .patient-button--primary {
+    min-width: 140px;
+}
+
+.patient-profile-grid .patient-button,
+.patient-password-form .patient-button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.patient-form-actions button.patient-button--primary:hover {
+    background: var(--patient-navy);
+}
+
+.patient-profile-message {
+    margin: 18px 0 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--patient-green-soft);
+    color: var(--patient-green);
+}
+
+.patient-security {
+    height: fit-content;
+}
+
+.patient-security-item {
+    margin-top: 20px;
+}
+
+.patient-security-item + .patient-security-item {
+    padding-top: 18px;
+    border-top: 1px solid var(--patient-border);
+}
+
+.patient-security-item h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.patient-security-item h3 .patient-icon {
+    color: var(--patient-blue);
+}
+
+.patient-security-item p {
+    margin: 0 0 12px;
+}
+
+.patient-security-item > .patient-button {
+    width: 100%;
+}
+
+.patient-session {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.patient-session strong,
+.patient-session small {
+    display: block;
+}
+
+.patient-session form {
+    max-width: 100%;
+}
+
+.patient-session .patient-session-logout {
+    border-color: var(--patient-red);
+    color: var(--patient-red);
+    min-height: 34px;
+}
+
+.patient-session-logout:hover {
+    background: var(--patient-red-soft);
+}
+
+.patient-password-form {
+    max-width: 580px;
+    margin-top: 26px;
+}
+
+.patient-password-form .patient-form-fields {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 1000px) {
+    .patient-profile-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 530px) {
+    .patient-profile-card {
+        padding: 16px;
+    }
+
+    .patient-form-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .patient-form-field--wide {
+        grid-column: auto;
+    }
+
+    .patient-profile-heading {
+        flex-wrap: wrap;
+    }
+}

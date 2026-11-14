@@ -1,0 +1,268 @@
+.patient-consents-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px 24px;
+}
+
+.patient-consents-heading .patient-button {
+    gap: 6px;
+    font: inherit;
+}
+
+.patient-consents-heading .patient-button:disabled {
+    border-color: var(--patient-border);
+    background: var(--patient-blue-soft);
+    color: var(--patient-muted);
+}
+
+.patient-consent-filters {
+    display: grid;
+    grid-template-columns: minmax(140px, 1fr) minmax(190px, 1.65fr) minmax(150px, 1.1fr) max-content;
+    align-items: end;
+    gap: 14px 16px;
+    margin-top: 24px;
+}
+
+.patient-consent-message {
+    margin: 18px 0 0;
+    padding: 10px 14px;
+    border-radius: 7px;
+    background: var(--patient-green-soft);
+    color: var(--patient-green);
+}
+
+.patient-consent-filters label {
+    display: grid;
+    gap: 6px;
+    color: var(--patient-muted);
+    font-size: 12px;
+}
+
+.patient-consent-filters input,
+.patient-consent-filters select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--patient-border);
+    border-radius: 7px;
+    background: var(--patient-surface);
+    color: var(--patient-text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.patient-consent-filters input::placeholder {
+    color: var(--patient-muted);
+    opacity: 1;
+}
+
+.patient-consent-filters .patient-button {
+    min-height: 42px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.patient-consent-filters .patient-button:hover {
+    background: var(--patient-blue-soft);
+}
+
+.patient-consent-reset {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--patient-blue);
+    font-size: 13px;
+}
+
+.patient-consent-table,
+.patient-consents-empty {
+    margin-top: 28px;
+}
+
+.patient-consent-table table {
+    width: 100%;
+    min-width: 820px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.patient-consent-table th,
+.patient-consent-table td {
+    padding: 14px 12px;
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.patient-consent-table thead th {
+    background: var(--patient-background);
+    color: var(--patient-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.patient-consent-table tbody tr + tr {
+    border-top: 1px solid var(--patient-border);
+}
+
+.patient-consent-table time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.patient-consent-professional {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 130px;
+    font-weight: 500;
+}
+
+.patient-consent-professional a {
+    color: var(--patient-blue);
+}
+
+.patient-consent-professional small {
+    display: block;
+    margin-top: 3px;
+    color: var(--patient-muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.patient-consent-avatar {
+    display: grid;
+    flex: 0 0 32px;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--patient-blue-soft);
+    color: var(--patient-blue);
+    font-size: 11px;
+}
+
+.patient-consent-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 270px;
+}
+
+.patient-consent-categories span {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--patient-blue-soft);
+    color: var(--patient-blue);
+    font-size: 11px;
+}
+
+.patient-consent-status--active {
+    background: var(--patient-green-soft);
+    color: var(--patient-green);
+}
+
+.patient-consent-status--draft {
+    background: var(--patient-amber-soft);
+    color: var(--patient-amber);
+}
+
+.patient-consent-status--expired {
+    background: var(--patient-background);
+    color: var(--patient-muted);
+}
+
+.patient-consent-status--revoked {
+    background: var(--patient-red-soft);
+    color: var(--patient-red);
+}
+
+.patient-consent-status--scheduled {
+    background: var(--patient-blue-soft);
+    color: var(--patient-blue);
+}
+
+.patient-consents-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 12px;
+    color: var(--patient-muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.patient-consents-footer p,
+.patient-consents-empty p {
+    margin: 0;
+}
+
+.patient-consents-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.patient-consents-pagination a,
+.patient-consents-pagination span {
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 3px 7px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--patient-blue);
+    text-decoration: none;
+}
+
+.patient-consents-pagination a {
+    border-color: var(--patient-border);
+    background: var(--patient-surface);
+}
+
+.patient-consents-pagination a:hover {
+    background: var(--patient-blue-soft);
+}
+
+.patient-consents-pagination [aria-current="page"] {
+    background: var(--patient-blue);
+    color: var(--patient-surface);
+}
+
+.patient-consents-empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 40px 20px;
+    border: 1px solid var(--patient-border);
+    border-radius: 12px;
+    background: var(--patient-surface);
+    color: var(--patient-muted);
+    text-align: center;
+}
+
+.patient-consents-empty .patient-icon {
+    width: 26px;
+    height: 26px;
+    color: var(--patient-blue);
+}
+
+@media (max-width: 1040px) {
+    .patient-consent-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .patient-consent-filters button {
+        justify-self: start;
+    }
+}
+
+@media (max-width: 480px) {
+    .patient-consent-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

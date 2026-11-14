@@ -1,0 +1,122 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Mon dossier médical{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/records.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>Mon dossier médical</h1>
+    <p class="patient-intro">Tous vos documents de santé, réunis dans votre espace personnel.</p>
+
+    <div class="patient-records-toolbar">
+        <form method="get" action="{% url 'patients:medical_records' %}" role="search"
+              class="patient-records-search">
+            {% if category %}<input type="hidden" name="categorie" value="{{ category }}">{% endif %}
+            <input type="search" name="q" value="{{ search }}" maxlength="160"
+                   aria-label="Rechercher dans le dossier médical"
+                   placeholder="Rechercher un document, un professionnel…">
+            <button class="patient-button patient-button--outline" type="submit">Rechercher</button>
+        </form>
+        <p>{{ page_obj.paginator.count }} document{{ page_obj.paginator.count|pluralize }}</p>
+    </div>
+
+    <nav class="patient-record-filters" aria-label="Catégories du dossier médical">
+        <a href="{% url 'patients:medical_records' %}{% querystring search_parameters categorie=None %}"
+           {% if not category %}aria-current="page"{% endif %}>
+            Tout <span>{{ search_total }}</span>
+        </a>
+        {% for option in categories %}
+            <a href="{% url 'patients:medical_records' %}{% querystring search_parameters categorie=option.key %}"
+               {% if category == option.key %}aria-current="page"{% endif %}>
+                {{ option.label }} <span>{{ option.total }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+
+    <div class="patient-table-scroll patient-record-table" role="region"
+         aria-label="Liste des documents médicaux" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Intitulé / catégorie</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Source</th>
+                    <th scope="col">Établissement</th>
+                    <th scope="col" aria-describedby="partage-info">Partage</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for document in page_obj %}
+                    <tr>
+                        <td>
+                            <div class="patient-record-title">
+                                <span class="patient-icon patient-icon--document" aria-hidden="true"></span>
+                                <div>
+                                    <strong>{{ document.title }}</strong>
+                                    <small>{{ document.get_category_display }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td><time datetime="{{ document.document_date|date:'Y-m-d' }}">{{ document.document_date|date:"d/m/Y" }}</time></td>
+                        <td>{{ document.source|default:"—" }}</td>
+                        <td>{{ document.organization|default:"—" }}</td>
+                        <td><span class="patient-record-sharing">Indisponible</span></td>
+                        <td>
+                            <a class="patient-button patient-button--outline patient-record-open"
+                               href="{% url 'patients:medical_document' document.pk %}"
+                               aria-label="Voir {{ document.title }}">Voir</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td class="patient-table-message" colspan="6">
+                            {% if search or category %}
+                                Aucun document ne correspond à la recherche.
+                                <a href="{% url 'patients:medical_records' %}">Afficher tous les documents</a>
+                            {% else %}
+                                Aucun document médical enregistré pour votre compte.
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="patient-records-footer">
+        <p>
+            {% if page_obj.paginator.count %}
+                {{ page_obj.start_index }}–{{ page_obj.end_index }} sur
+                {{ page_obj.paginator.count }} document{{ page_obj.paginator.count|pluralize }}
+            {% endif %}
+        </p>
+        {% if page_obj.has_other_pages %}
+            <nav class="patient-records-pagination" aria-label="Pages des documents">
+                {% if page_obj.has_previous %}
+                    <a href="{% url 'patients:medical_records' %}{% querystring filter_parameters page=page_obj.previous_page_number %}"
+                       aria-label="Page précédente">‹</a>
+                {% endif %}
+                {% for number in page_numbers %}
+                    {% if number == page_obj.paginator.ELLIPSIS %}
+                        <span>{{ number }}</span>
+                    {% elif number == page_obj.number %}
+                        <span class="patient-page-current" aria-current="page">{{ number }}</span>
+                    {% else %}
+                        <a href="{% url 'patients:medical_records' %}{% querystring filter_parameters page=number %}"
+                           aria-label="Page {{ number }}">{{ number }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <a href="{% url 'patients:medical_records' %}{% querystring filter_parameters page=page_obj.next_page_number %}"
+                       aria-label="Page suivante">›</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+    <p id="partage-info" class="patient-records-note">
+        Le statut de partage sera disponible après le raccordement des consentements.
+    </p>
+{% endblock %}

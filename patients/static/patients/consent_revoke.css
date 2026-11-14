@@ -1,0 +1,140 @@
+.consent-revoke-card {
+    width: min(100%, 650px);
+    padding: 28px 34px 32px;
+    border: 1px solid var(--patient-border);
+    border-radius: 13px;
+    background: var(--patient-surface);
+    color: var(--patient-text);
+    box-shadow: 0 3px 0 rgba(21, 55, 96, 0.08);
+}
+
+.consent-revoke-dialog {
+    width: min(calc(100% - 28px), 650px);
+    max-height: calc(100% - 28px);
+    overflow-y: auto;
+}
+
+.consent-revoke-dialog::backdrop {
+    background: rgba(18, 56, 102, 0.42);
+}
+
+.consent-revoke-page {
+    margin: 16px auto;
+}
+
+.consent-revoke-icon {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: var(--patient-red-soft);
+    color: var(--patient-red);
+}
+
+.consent-revoke-icon .patient-icon {
+    width: 34px;
+    height: 34px;
+}
+
+.consent-revoke-card h1,
+.consent-revoke-card h2 {
+    margin: 0;
+    font-size: clamp(21px, 4vw, 28px);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.consent-revoke-description {
+    margin: 16px 0 22px;
+    color: var(--patient-muted);
+    overflow-wrap: anywhere;
+}
+
+.consent-revoke-field {
+    display: grid;
+    gap: 7px;
+}
+
+.consent-revoke-field label {
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.consent-revoke-field textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 10px 12px;
+    border: 1px solid var(--patient-border);
+    border-radius: 7px;
+    background: var(--patient-surface);
+    color: var(--patient-text);
+    font: inherit;
+    resize: vertical;
+}
+
+.consent-revoke-field textarea::placeholder {
+    color: var(--patient-muted);
+    opacity: 1;
+}
+
+.consent-revoke-form .errorlist {
+    margin: 0;
+    padding: 0;
+    color: var(--patient-red);
+    font-size: 13px;
+    list-style: none;
+}
+
+.consent-revoke-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px 14px;
+    margin-top: 24px;
+}
+
+.consent-revoke-actions .patient-button {
+    min-width: 130px;
+    font: inherit;
+}
+
+.consent-revoke-actions button {
+    cursor: pointer;
+}
+
+.consent-revoke-submit {
+    border-color: var(--patient-red);
+    background: var(--patient-red);
+    color: var(--patient-surface);
+}
+
+.consent-revoke-submit:hover {
+    background: #84212b;
+}
+
+.consent-revoke-actions button.patient-button--outline:hover {
+    background: var(--patient-blue-soft);
+}
+
+.consent-detail-revocation-reason {
+    white-space: pre-wrap;
+}
+
+.consent-detail-revocation-proof {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--patient-border);
+}
+
+@media (max-width: 520px) {
+    .consent-revoke-card {
+        padding: 20px 17px;
+    }
+
+    .consent-revoke-actions {
+        flex-direction: column;
+    }
+}

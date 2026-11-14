@@ -1,0 +1,311 @@
+.consent-detail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    color: var(--patient-blue);
+    font-size: 13px;
+}
+
+.consent-detail-back span {
+    font-size: 19px;
+    line-height: 1;
+}
+
+.consent-detail-header,
+.consent-detail-title,
+.consent-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.consent-detail-header {
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px 22px;
+}
+
+.consent-detail-actions .patient-button {
+    min-width: 98px;
+    font: inherit;
+}
+
+.consent-detail-actions button:disabled {
+    border-color: var(--patient-border);
+    background: var(--patient-background);
+    color: var(--patient-muted);
+}
+
+.consent-detail-revoke {
+    border-color: var(--patient-red);
+    background: var(--patient-red);
+    color: var(--patient-surface);
+}
+
+.consent-detail-revoke[href]:hover {
+    background: #84212b;
+}
+
+.consent-detail-notice {
+    margin: 15px 0 0;
+    padding: 10px 14px;
+    border-radius: 7px;
+    background: var(--patient-blue-soft);
+    color: var(--patient-text);
+}
+
+.consent-detail-notice--success {
+    background: var(--patient-green-soft);
+    color: var(--patient-green);
+}
+
+.consent-detail-notice--warning {
+    background: var(--patient-amber-soft);
+    color: var(--patient-amber);
+}
+
+.consent-detail-lifecycle {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 23px 0 24px;
+    padding: 0;
+    color: var(--patient-muted);
+    list-style: none;
+    text-align: center;
+}
+
+.consent-detail-lifecycle li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 0 4px;
+    font-size: 13px;
+}
+
+.consent-detail-lifecycle li:not(:last-child)::after {
+    position: absolute;
+    top: 20px;
+    left: calc(50% + 24px);
+    width: calc(100% - 48px);
+    border-top: 2px solid var(--patient-border);
+    content: "";
+}
+
+.consent-detail-lifecycle li.consent-detail-step-past::after {
+    border-color: var(--patient-blue);
+}
+
+.consent-detail-step-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--patient-border);
+}
+
+.consent-detail-lifecycle li[aria-current="step"] {
+    color: var(--patient-blue);
+    font-weight: 600;
+}
+
+.consent-detail-lifecycle li[aria-current="step"] .consent-detail-step-icon {
+    background: var(--patient-blue-soft);
+}
+
+.consent-detail-lifecycle--active li.consent-detail-step-past::after {
+    border-color: var(--patient-green);
+}
+
+.consent-detail-lifecycle--active li[aria-current="step"] {
+    color: var(--patient-green);
+}
+
+.consent-detail-lifecycle--active li[aria-current="step"] .consent-detail-step-icon {
+    background: var(--patient-green-soft);
+}
+
+.consent-detail-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.consent-detail-card,
+.consent-detail-usage-empty {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--patient-border);
+    border-radius: 12px;
+    background: var(--patient-surface);
+    box-shadow: 0 2px 0 rgba(21, 55, 96, 0.06);
+}
+
+.consent-detail-card h2,
+.consent-detail-usage h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.consent-detail-values {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+}
+
+.consent-detail-values > div {
+    display: grid;
+    grid-template-columns: minmax(94px, 1fr) minmax(0, 2.5fr);
+    gap: 4px 12px;
+    align-items: baseline;
+}
+
+.consent-detail-values dt,
+.consent-detail-label {
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.consent-detail-values dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.consent-detail-values time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.consent-detail-demo {
+    display: block;
+    margin-top: 2px;
+    color: var(--patient-muted);
+    font-size: 12px;
+}
+
+.consent-detail-categories {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.consent-detail-categories span {
+    display: inline-block;
+}
+
+.consent-detail-purpose,
+.consent-detail-period {
+    margin: 5px 0 0;
+}
+
+.consent-detail-purpose {
+    color: var(--patient-muted);
+    white-space: pre-wrap;
+}
+
+.consent-detail-label {
+    margin: 0 0 7px;
+}
+
+.consent-detail-fingerprint {
+    display: flex;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--patient-background);
+}
+
+.consent-detail-fingerprint code {
+    flex: 1;
+    min-width: 0;
+    font: 12px/1.55 "IBM Plex Mono", ui-monospace, monospace;
+    overflow-wrap: anywhere;
+}
+
+.consent-detail-fingerprint button {
+    min-height: 32px;
+    padding: 4px 9px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.consent-detail-fingerprint button[hidden] {
+    display: none;
+}
+
+.consent-detail-fingerprint button:hover {
+    background: var(--patient-blue-soft);
+}
+
+.consent-detail-feedback,
+.consent-detail-check {
+    margin: 8px 0 0;
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.consent-detail-feedback:empty {
+    margin: 0;
+}
+
+.consent-detail-check--valid {
+    color: var(--patient-green);
+}
+
+.consent-detail-check--different {
+    color: var(--patient-red);
+}
+
+.consent-detail-proof-values {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--patient-border);
+}
+
+.consent-detail-integrity-link {
+    margin-top: 16px;
+}
+
+.consent-detail-usage {
+    margin-top: 22px;
+}
+
+.consent-detail-usage-empty {
+    margin: 0;
+    color: var(--patient-muted);
+    text-align: center;
+}
+
+@media (max-width: 990px) {
+    .consent-detail-panels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 440px) {
+    .consent-detail-card {
+        padding: 15px;
+    }
+
+    .consent-detail-values > div {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .consent-detail-fingerprint {
+        flex-wrap: wrap;
+    }
+
+    .consent-detail-fingerprint code {
+        flex-basis: 100%;
+    }
+}
