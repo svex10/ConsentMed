@@ -1,0 +1,196 @@
+.access-history-filters {
+    display: grid;
+    grid-template-columns: minmax(240px, 1.4fr) minmax(135px, 1fr) minmax(130px, 0.85fr) max-content;
+    align-items: start;
+    gap: 12px 16px;
+    margin: 22px 0 0;
+}
+
+.access-history-period {
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+}
+
+.access-history-period legend,
+.access-history-field label {
+    margin-bottom: 6px;
+    padding: 0;
+    color: var(--patient-muted);
+    font-size: 12px;
+}
+
+.access-history-date-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.access-history-date-inputs label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--patient-muted);
+    font-size: 12px;
+}
+
+.access-history-field,
+.access-history-actions {
+    padding-top: 24px;
+}
+
+.access-history-field label {
+    display: block;
+}
+
+.access-history-filters input:not([type="hidden"]),
+.access-history-filters select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid var(--patient-border);
+    border-radius: 7px;
+    background: var(--patient-surface);
+    color: var(--patient-text);
+    font: inherit;
+}
+
+.access-history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.access-history-actions .patient-button {
+    min-height: 42px;
+    font: inherit;
+}
+
+.access-history-actions button:not(:disabled) {
+    cursor: pointer;
+}
+
+.access-history-actions .patient-button--primary:hover {
+    background: var(--patient-navy);
+}
+
+.access-history-actions button:disabled {
+    opacity: 0.6;
+}
+
+.access-history-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    grid-column: 1 / -1;
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.access-history-selected a,
+.access-history-table a {
+    color: var(--patient-blue);
+}
+
+.access-history-filters .errorlist {
+    margin: 6px 0 0;
+    padding: 0;
+    color: var(--patient-red);
+    font-size: 12px;
+    list-style: none;
+}
+
+.access-history-table {
+    margin-top: 22px;
+}
+
+.access-history-table table {
+    width: 100%;
+    min-width: 660px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.access-history-table th,
+.access-history-table td {
+    padding: 10px 12px;
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.access-history-table thead th {
+    background: var(--patient-background);
+    color: var(--patient-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.access-history-table tbody tr + tr {
+    border-top: 1px solid var(--patient-border);
+}
+
+.access-history-table time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.access-history-table small,
+.access-history-reason {
+    display: block;
+    margin-top: 3px;
+    color: var(--patient-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.access-history-denied {
+    background: var(--patient-red-soft);
+}
+
+.access-history-table .access-history-reason,
+.access-history-reason {
+    color: var(--patient-red);
+}
+
+.access-history-usage-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 9px 15px;
+    margin-bottom: 10px;
+}
+
+.access-history-usage-heading h2,
+.consent-detail-usage .access-history-table {
+    margin: 0;
+}
+
+@media (max-width: 1060px) {
+    .access-history-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .access-history-field,
+    .access-history-actions {
+        padding-top: 0;
+    }
+
+    .access-history-field {
+        align-self: end;
+    }
+}
+
+@media (max-width: 500px) {
+    .access-history-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .access-history-actions {
+        margin-top: 0;
+    }
+}

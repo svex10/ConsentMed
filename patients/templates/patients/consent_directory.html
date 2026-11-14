@@ -1,0 +1,23 @@
+<form method="get" action="{{ form_url }}" class="consent-wizard-search" role="search">
+    <div class="consent-wizard-field">
+        <label for="professional-search">Professionnel</label>
+        <input type="search" id="professional-search" name="q" maxlength="150"
+               placeholder="Rechercher un professionnel" value="{{ directory_filters.q|default:'' }}">
+    </div>
+    <div class="consent-wizard-field">
+        <label for="professional-organization">Établissement (facultatif)</label>
+        <select id="professional-organization" name="etablissement">
+            <option value="">Tous les établissements</option>
+            {% for organization in organizations %}
+                <option value="{{ organization }}"{% if directory_filters.etablissement == organization %} selected{% endif %}>
+                    {{ organization }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="patient-button patient-button--outline">Rechercher</button>
+</form>
+
+{% if directory_filters %}
+    <a class="consent-wizard-clear" href="{{ form_url }}">Voir tous les professionnels</a>
+{% endif %}

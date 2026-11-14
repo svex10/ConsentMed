@@ -1,0 +1,92 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Mon profil{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>Mon profil</h1>
+    <p class="patient-intro">Gérez vos informations personnelles et la sécurité de votre compte.</p>
+
+    {% for message in messages %}
+        <p class="patient-profile-message" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <div class="patient-profile-grid">
+        <form class="patient-profile-form" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <section class="patient-profile-card" aria-labelledby="profil-identite">
+                <div class="patient-profile-heading">
+                    {% if has_profile_photo %}
+                        <img class="patient-avatar patient-profile-avatar"
+                             src="{% url 'patients:profile_photo' %}" alt="" width="62" height="62">
+                    {% else %}
+                        <span class="patient-avatar patient-profile-avatar" aria-hidden="true">{{ prenom|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</span>
+                    {% endif %}
+                    <div class="patient-profile-identity">
+                        <h2 id="profil-identite">{{ user.get_full_name|default:prenom }}</h2>
+                        <div class="patient-photo-field">
+                            {{ form.photo_upload.label_tag }}
+                            {{ form.photo_upload }}
+                            <small id="{{ form.photo_upload.auto_id }}_helptext">{{ form.photo_upload.help_text }}</small>
+                            {{ form.photo_upload.errors }}
+                        </div>
+                    </div>
+                </div>
+
+                {{ form.non_field_errors }}
+                <div class="patient-form-fields">
+                    {% for field in form %}
+                        {% if field.name != "photo_upload" %}
+                            <div class="patient-form-field{% if field.name == 'address' %} patient-form-field--wide{% endif %}">
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </section>
+
+            <div class="patient-form-actions">
+                <button class="patient-button patient-button--primary" type="submit">Enregistrer</button>
+                <a class="patient-button patient-button--outline" href="{% url 'patients:profile' %}">Annuler</a>
+            </div>
+        </form>
+
+        <section class="patient-profile-card patient-security" aria-labelledby="profil-securite">
+            <h2 id="profil-securite">Sécurité</h2>
+            <section class="patient-security-item" aria-labelledby="profil-mot-de-passe">
+                <h3 id="profil-mot-de-passe">
+                    <span class="patient-icon patient-icon--lock" aria-hidden="true"></span>
+                    Mot de passe
+                </h3>
+                {% if profile.password_changed_at %}
+                    <p>Dernière modification depuis cet espace le {{ profile.password_changed_at|date:"d/m/Y à H:i" }}.</p>
+                {% endif %}
+                <a class="patient-button patient-button--outline"
+                   href="{% url 'patients:password_change' %}">Changer le mot de passe</a>
+            </section>
+            <section class="patient-security-item" aria-labelledby="profil-double-auth">
+                <h3 id="profil-double-auth">Double authentification</h3>
+                <p>Fonctionnalité en cours d’intégration.</p>
+            </section>
+            <section class="patient-security-item" aria-labelledby="profil-sessions">
+                <h3 id="profil-sessions">Sessions actives</h3>
+                <div class="patient-session">
+                    <div>
+                        <strong>Ce navigateur</strong>
+                        <small>Session actuelle</small>
+                    </div>
+                    <form method="post" action="{% url 'patients:logout' %}">
+                        {% csrf_token %}
+                        <button class="patient-button patient-button--outline patient-session-logout"
+                                type="submit">Déconnecter</button>
+                    </form>
+                </div>
+            </section>
+        </section>
+    </div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Révoquer le consentement #C-{{ consent.pk|stringformat:"04d" }}{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/consent_revoke.css' %}">
+{% endblock %}
+
+{% block content %}
+    <section class="consent-revoke-card consent-revoke-page" aria-labelledby="consent-revoke-title">
+        {% include "patients/consent_revoke_form.html" %}
+    </section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% if entry.result == "ALLOWED" %}
+    <span class="patient-status patient-status--allowed">{{ entry.get_result_display }}</span>
+{% else %}
+    <span class="patient-status patient-status--denied">{{ entry.get_result_display }}</span>
+    {% if entry.refusal_reason %}
+        <small class="access-history-reason">{{ entry.refusal_reason }}</small>
+    {% endif %}
+{% endif %}

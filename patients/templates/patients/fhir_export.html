@@ -1,0 +1,68 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Export FHIR{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/fhir_export.css' %}">
+    <script defer src="{% static 'patients/fhir_export.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <h1>Export FHIR</h1>
+    <p class="patient-intro">Choisissez les données de votre dossier à télécharger au format FHIR.</p>
+
+    <div class="fhir-export-grid">
+        <form class="fhir-export-card" id="fhir-export-form" method="get" action="{% url 'patients:fhir_export' %}">
+            <input type="hidden" name="selection" value="1">
+            <fieldset class="fhir-export-types" aria-describedby="fhir-document-note">
+                <legend>Ressources à exporter</legend>
+                {{ form.ressources.errors }}
+                {% for checkbox in form.ressources %}
+                    <label class="fhir-type" for="{{ checkbox.id_for_label }}">
+                        {{ checkbox.tag }}
+                        <span>{{ checkbox.choice_label }}</span>
+                    </label>
+                {% endfor %}
+                <p id="fhir-document-note" class="fhir-document-note">Cochez <strong>DocumentReference</strong> pour inclure les liens PDF des documents, dont les ordonnances.</p>
+            </fieldset>
+
+            <section class="fhir-export-context" aria-labelledby="fhir-context-title">
+                <h2 id="fhir-context-title">Contexte de l’export</h2>
+                <dl>
+                    <dt>Patient</dt>
+                    <dd>{{ user.get_full_name|default:prenom }} · {{ patient_id }}</dd>
+                </dl>
+                {{ form.consentement.label_tag }}
+                {{ form.consentement }}
+                {{ form.consentement.errors }}
+                {% if consent_scope %}
+                    <a class="fhir-consent-link" href="{% url 'patients:consent_detail' consent_scope.pk %}">
+                        #C-{{ consent_scope.pk|stringformat:"04d" }} · Valide jusqu’au {{ consent_scope.ends_on|date:"d/m/Y" }}
+                    </a>
+                {% endif %}
+                <button class="patient-button patient-button--outline" type="submit">Mettre à jour l’aperçu</button>
+            </section>
+        </form>
+
+        <section class="fhir-export-card fhir-preview" aria-labelledby="fhir-preview-title">
+            <div class="fhir-preview-header">
+                <h2 id="fhir-preview-title">Aperçu JSON</h2>
+                <span>FHIR R4 · Bundle</span>
+            </div>
+            {% if resource_count %}
+                <pre class="fhir-json" tabindex="0" aria-label="Contenu JSON de l’export"><code id="fhir-json">{{ preview }}</code></pre>
+                <div class="fhir-preview-actions">
+                    <a class="patient-button patient-button--primary" id="fhir-download" href="{{ download_url }}">Télécharger JSON</a>
+                    <button class="patient-button patient-button--outline" id="fhir-copy" type="button" hidden>Copier</button>
+                    <span class="fhir-resource-count">{{ resource_count }} ressource{{ resource_count|pluralize }} dans l’export</span>
+                </div>
+            {% elif form.errors %}
+                <p class="fhir-preview-empty">Vérifiez votre sélection et mettez à jour l’aperçu.</p>
+            {% else %}
+                <p class="fhir-preview-empty">Aucune ressource disponible pour cette sélection.</p>
+            {% endif %}
+            <p class="fhir-copy-feedback" id="fhir-feedback" role="status"></p>
+        </section>
+    </div>
+{% endblock %}

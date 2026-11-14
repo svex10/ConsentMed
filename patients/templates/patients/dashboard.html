@@ -1,0 +1,122 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Tableau de bord patient{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/access_history.css' %}">
+{% endblock %}
+
+{% block content %}
+            <h1>Bonjour, {{ prenom }}</h1>
+            <p class="patient-intro">Retrouvez l’essentiel de vos consentements et de vos accès.</p>
+
+            {% if demandes_en_attente > 0 %}
+                <section class="patient-alert" aria-label="Demandes d’accès en attente">
+                    <div>
+                        <span class="patient-icon patient-icon--warning" aria-hidden="true"></span>
+                        <span>{{ demandes_en_attente }} demande{{ demandes_en_attente|pluralize }} d’accès en attente</span>
+                    </div>
+                    <a class="patient-button patient-button--outline"
+                       {% if requests_url %}href="{{ requests_url }}"{% else %}aria-disabled="true"{% endif %}>
+                        Voir les demandes
+                    </a>
+                </section>
+            {% endif %}
+
+            <dl class="patient-stats" aria-label="Indicateurs du tableau de bord">
+                <div class="patient-stat patient-stat--green">
+                    <dt>
+                        <span class="patient-stat-icon" aria-hidden="true">
+                            <span class="patient-icon patient-icon--shield"></span>
+                        </span>
+                        Consentements actifs
+                    </dt>
+                    <dd>{{ statistiques.consentements_actifs|default_if_none:"—"|stringformat:"s"|default:"—" }}</dd>
+                </div>
+                <div class="patient-stat patient-stat--amber">
+                    <dt>
+                        <span class="patient-stat-icon" aria-hidden="true">
+                            <span class="patient-icon patient-icon--clock"></span>
+                        </span>
+                        Expirent sous 7 jours
+                    </dt>
+                    <dd>{{ statistiques.expirent_bientot|default_if_none:"—"|stringformat:"s"|default:"—" }}</dd>
+                </div>
+                <div class="patient-stat patient-stat--blue">
+                    <dt>
+                        <span class="patient-stat-icon" aria-hidden="true">
+                            <span class="patient-icon patient-icon--chart"></span>
+                        </span>
+                        Accès ce mois
+                    </dt>
+                    <dd>{{ statistiques.acces_ce_mois|default_if_none:"—"|stringformat:"s"|default:"—" }}</dd>
+                </div>
+                <div class="patient-stat patient-stat--red">
+                    <dt>
+                        <span class="patient-stat-icon" aria-hidden="true">
+                            <span class="patient-icon patient-icon--lock"></span>
+                        </span>
+                        Accès refusés
+                    </dt>
+                    <dd>{{ statistiques.acces_refuses|default_if_none:"—"|stringformat:"s"|default:"—" }}</dd>
+                </div>
+            </dl>
+
+            <div class="patient-dashboard-panels">
+                <section class="patient-consultations" aria-labelledby="consultations-titre">
+                    <h2 id="consultations-titre">Dernières consultations</h2>
+                    <div class="patient-table-scroll" tabindex="0" aria-label="Tableau des dernières consultations" role="region">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Professionnel</th>
+                                    <th scope="col">Donnée</th>
+                                    <th scope="col">Date / heure</th>
+                                    <th scope="col">Résultat</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in consultations_recentes %}
+                                    <tr>
+                                        <td>{{ entry.professional_name }}{% if entry.demo_number %}<br><small>Démonstration</small>{% endif %}</td>
+                                        <td>{{ entry.data_label }}</td>
+                                        <td>
+                                            <time datetime="{{ entry.accessed_at|date:'c' }}">
+                                                {{ entry.accessed_at|date:"d/m · H:i" }}
+                                            </time>
+                                        </td>
+                                        <td>{% include "patients/access_log_result.html" %}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="patient-table-message">Aucune consultation enregistrée.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <a class="patient-button patient-button--outline patient-history-button"
+                       {% if history_url %}href="{{ history_url }}"{% else %}aria-disabled="true"{% endif %}>
+                        Voir tout l’historique
+                    </a>
+                </section>
+
+                <section class="patient-quick-actions" aria-labelledby="actions-titre">
+                    <h2 id="actions-titre">Actions rapides</h2>
+                    <div class="patient-actions">
+                        <a class="patient-button patient-button--primary"
+                           {% if create_consent_url %}href="{{ create_consent_url }}"{% else %}aria-disabled="true"{% endif %}>
+                            Créer un consentement
+                        </a>
+                        <a class="patient-button patient-button--outline"
+                           {% if history_url %}href="{{ history_url }}"{% else %}aria-disabled="true"{% endif %}>
+                            Voir l’historique
+                        </a>
+                    </div>
+                    <p class="patient-consent-note">
+                        <span class="patient-icon patient-icon--shield" aria-hidden="true"></span>
+                        Votre consentement peut être révoqué à tout moment.
+                    </p>
+                </section>
+            </div>
+{% endblock %}

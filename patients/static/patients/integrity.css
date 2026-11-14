@@ -1,0 +1,225 @@
+.integrity-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px 12px;
+    margin-top: 24px;
+}
+
+.integrity-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.integrity-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--patient-border);
+    border-radius: 7px;
+    background: var(--patient-surface);
+    color: var(--patient-text);
+    font: inherit;
+}
+
+.integrity-form .patient-button {
+    min-height: 42px;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+}
+
+.integrity-form .patient-button:hover {
+    background: var(--patient-navy);
+}
+
+.integrity-form .errorlist,
+.integrity-empty .errorlist {
+    grid-column: 1 / -1;
+    padding: 0;
+    margin: 0 0 8px;
+    color: var(--patient-red);
+    list-style: none;
+}
+
+.integrity-card {
+    margin-top: 24px;
+    padding: clamp(16px, 2vw, 26px);
+    border: 1px solid var(--patient-border);
+    border-radius: 11px;
+    background: var(--patient-surface);
+    box-shadow: 0 2px 0 rgb(20 41 67 / 5%);
+}
+
+.integrity-card h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.integrity-empty {
+    padding-block: 36px;
+    text-align: center;
+}
+
+.integrity-demo {
+    display: inline-block;
+    margin: 0 0 18px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--patient-blue-soft);
+    color: var(--patient-blue);
+    font-size: 12px;
+}
+
+.integrity-fingerprints {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.integrity-fingerprint {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: 10px;
+    min-height: 76px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--patient-background);
+}
+
+.integrity-fingerprint code {
+    min-width: 0;
+    max-width: 40ch;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.integrity-copy {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.integrity-copy:hover {
+    background: var(--patient-blue-soft);
+}
+
+.integrity-copy[hidden] {
+    display: none;
+}
+
+.integrity-copy-feedback {
+    margin: 0;
+    color: var(--patient-muted);
+    font-size: 12px;
+}
+
+.integrity-copy-feedback:not(:empty) {
+    margin-top: 8px;
+}
+
+.integrity-verdict {
+    margin: 27px 0 24px;
+    text-align: center;
+}
+
+.integrity-verdict h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 6px;
+    font-size: clamp(21px, 2.4vw, 32px);
+    font-weight: 500;
+}
+
+.integrity-verdict h2 span {
+    display: inline-grid;
+    flex: 0 0 44px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+.integrity-verdict p {
+    margin: 0;
+}
+
+.integrity-muted,
+.integrity-verdict p,
+.integrity-footer {
+    color: var(--patient-muted);
+}
+
+.integrity-verdict--match h2,
+.integrity-notice--match {
+    color: var(--patient-green);
+}
+
+.integrity-verdict--match h2 span,
+.integrity-notice--match {
+    background: var(--patient-green-soft);
+}
+
+.integrity-verdict--different h2,
+.integrity-notice--different {
+    color: var(--patient-red);
+}
+
+.integrity-card--different .integrity-fingerprint--local,
+.integrity-verdict--different h2 span,
+.integrity-notice--different {
+    background: var(--patient-red-soft);
+}
+
+.integrity-notice {
+    padding: 10px 12px;
+    margin: 0 0 16px;
+    border-radius: 7px;
+}
+
+.integrity-footer {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 15px;
+    border-top: 1px solid var(--patient-border);
+    font-size: 13px;
+}
+
+.integrity-footer p {
+    margin: 0 0 5px;
+}
+
+.integrity-footer a:not(.patient-button) {
+    color: var(--patient-blue);
+}
+
+@media (max-width: 760px) {
+    .integrity-fingerprints {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .integrity-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .integrity-fingerprint {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
+    }
+}

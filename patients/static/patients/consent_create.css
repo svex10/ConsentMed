@@ -1,0 +1,515 @@
+.consent-wizard {
+    max-width: 1010px;
+    margin: 22px auto 0;
+}
+
+.consent-wizard [hidden] {
+    display: none;
+}
+
+.consent-wizard-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 0;
+    margin: 0 0 24px;
+    color: var(--patient-muted);
+    list-style: none;
+    text-align: center;
+}
+
+.consent-wizard-steps li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0 3px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.consent-wizard-steps li:not(:last-child)::after {
+    position: absolute;
+    top: 16px;
+    left: calc(50% + 20px);
+    width: calc(100% - 40px);
+    border-top: 2px solid var(--patient-border);
+    content: "";
+}
+
+.consent-wizard-step-number {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--patient-border);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.consent-wizard-steps li[aria-current="step"] {
+    color: var(--patient-blue);
+    font-weight: 600;
+}
+
+.consent-wizard-steps li[aria-current="step"] .consent-wizard-step-number {
+    background: var(--patient-blue);
+    color: #fff;
+}
+
+.consent-wizard-step-done .consent-wizard-step-number {
+    background: var(--patient-green);
+    color: #fff;
+}
+
+.consent-wizard-steps li.consent-wizard-step-done::after {
+    border-color: var(--patient-green);
+}
+
+.consent-wizard-card {
+    padding: 24px 28px 28px;
+    border: 1px solid var(--patient-border);
+    border-radius: 12px;
+    background: var(--patient-surface);
+    box-shadow: 0 2px 0 rgba(21, 55, 96, 0.06);
+}
+
+.consent-wizard-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 14px;
+}
+
+.consent-wizard-heading h2 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 500;
+}
+
+.consent-wizard-heading > span,
+.consent-wizard-description {
+    color: var(--patient-muted);
+}
+
+.consent-wizard-heading > span {
+    font-size: 12px;
+}
+
+.consent-wizard-description {
+    margin: 0 0 18px;
+}
+
+.consent-wizard-notice,
+.consent-wizard-note {
+    padding: 11px 14px;
+    border-radius: 8px;
+    background: var(--patient-blue-soft);
+    color: var(--patient-text);
+}
+
+.consent-wizard-notice {
+    margin: 0 0 14px;
+}
+
+.consent-wizard-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 18px 0 0;
+}
+
+.consent-wizard-note .patient-icon {
+    margin-top: 1px;
+    color: var(--patient-blue);
+}
+
+.consent-wizard-search,
+.consent-wizard-fields {
+    display: grid;
+    align-items: end;
+    gap: 14px;
+}
+
+.consent-wizard-search {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) max-content;
+}
+
+.consent-wizard-fields--period {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+}
+
+.consent-wizard-field {
+    display: grid;
+    gap: 6px;
+}
+
+.consent-wizard-field label {
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.consent-wizard-field input,
+.consent-wizard-field select,
+.consent-wizard-field textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 11px;
+    border: 1px solid var(--patient-border);
+    border-radius: 7px;
+    background: var(--patient-surface);
+    color: var(--patient-text);
+    font: inherit;
+}
+
+.consent-wizard-field input::placeholder {
+    color: var(--patient-muted);
+    opacity: 1;
+}
+
+.consent-wizard-field textarea {
+    resize: vertical;
+}
+
+.consent-wizard-search .patient-button,
+.consent-wizard-actions .patient-button {
+    min-height: 42px;
+    font: inherit;
+}
+
+.consent-wizard button {
+    cursor: pointer;
+}
+
+.consent-wizard button.patient-button--outline:hover {
+    background: var(--patient-blue-soft);
+}
+
+.consent-wizard button.patient-button--primary:hover:not(:disabled) {
+    background: var(--patient-navy);
+}
+
+.consent-wizard button:disabled {
+    border-color: var(--patient-border);
+    background: var(--patient-background);
+    color: var(--patient-muted);
+    cursor: default;
+}
+
+.consent-wizard-clear {
+    display: inline-block;
+    margin-top: 9px;
+    color: var(--patient-blue);
+    font-size: 13px;
+}
+
+.consent-wizard-professionals {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.consent-wizard-option {
+    border: 1px solid var(--patient-border);
+    border-radius: 8px;
+    background: var(--patient-surface);
+    cursor: pointer;
+}
+
+.consent-wizard-option:has(input:checked) {
+    border-color: var(--patient-blue);
+    background: var(--patient-blue-soft);
+}
+
+.consent-wizard-professional {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1.15fr) minmax(0, 1fr) max-content;
+    align-items: center;
+    gap: 10px 13px;
+    min-height: 72px;
+    padding: 10px 14px;
+    overflow-wrap: anywhere;
+}
+
+.consent-wizard-avatar,
+.consent-wizard-category-icon {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--patient-blue-soft);
+    color: var(--patient-blue);
+}
+
+.consent-wizard-avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.consent-wizard-professional:has(input:checked) .consent-wizard-avatar,
+.consent-wizard-category:has(input:checked) .consent-wizard-category-icon {
+    background: var(--patient-surface);
+}
+
+.consent-wizard-identity small,
+.consent-wizard-category small,
+.consent-wizard-organization,
+.consent-wizard-selection,
+.consent-wizard-empty,
+.consent-wizard-pages,
+.consent-wizard-period-preview {
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.consent-wizard-identity small,
+.consent-wizard-organization small {
+    display: block;
+    margin-top: 2px;
+}
+
+.consent-wizard-demo {
+    color: var(--patient-blue);
+    font-size: 11px;
+}
+
+.consent-wizard-selection,
+.consent-wizard-empty {
+    margin: 0;
+}
+
+.consent-wizard-empty {
+    padding: 24px 12px;
+    border: 1px dashed var(--patient-border);
+    border-radius: 8px;
+    text-align: center;
+}
+
+.consent-wizard-pages,
+.consent-wizard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.consent-wizard-pages {
+    margin: 14px 0 0;
+}
+
+.consent-wizard-text-button {
+    display: block;
+    margin: 0 0 12px auto;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--patient-blue);
+    font: inherit;
+}
+
+.consent-wizard-text-button:hover {
+    text-decoration: underline;
+}
+
+.consent-wizard-categories {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.consent-wizard-category {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    justify-items: center;
+    align-items: start;
+    gap: 10px;
+    min-height: 164px;
+    padding: 10px 9px 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.consent-wizard-category input {
+    justify-self: end;
+}
+
+.consent-wizard-category-icon {
+    width: 46px;
+    height: 46px;
+}
+
+.consent-wizard-category-icon .patient-icon {
+    width: 23px;
+    height: 23px;
+}
+
+.consent-wizard-category small {
+    font-size: 12px;
+}
+
+.consent-wizard input[type="checkbox"],
+.consent-wizard input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--patient-blue);
+    cursor: pointer;
+}
+
+.consent-wizard-shortcuts {
+    margin-top: 18px;
+}
+
+.consent-wizard-shortcuts p {
+    margin: 0 0 7px;
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.consent-wizard-shortcuts > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.consent-wizard-shortcuts button {
+    padding: 6px 12px;
+    border: 1px solid var(--patient-border);
+    border-radius: 6px;
+    background: var(--patient-blue-soft);
+    color: var(--patient-blue);
+    font: inherit;
+}
+
+.consent-wizard-shortcuts button:hover {
+    border-color: var(--patient-blue);
+}
+
+.consent-wizard-period-preview:not(:empty) {
+    display: block;
+    margin-top: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.consent-wizard-review {
+    margin: 0 0 18px;
+}
+
+.consent-wizard-review > div {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 3.8fr);
+    gap: 5px 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--patient-border);
+}
+
+.consent-wizard-review dt {
+    color: var(--patient-muted);
+}
+
+.consent-wizard-review dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.consent-wizard-review dd p {
+    margin: 4px 0 0;
+    color: var(--patient-muted);
+    white-space: pre-wrap;
+}
+
+.consent-wizard-review .consent-wizard-demo {
+    display: inline-block;
+    margin-left: 5px;
+}
+
+.consent-wizard-confirm input {
+    vertical-align: middle;
+}
+
+.consent-wizard-confirm label {
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+.consent-wizard .errorlist {
+    margin: 6px 0 0;
+    padding: 0;
+    color: var(--patient-red);
+    font-size: 13px;
+    list-style: none;
+}
+
+.consent-wizard-actions {
+    margin: 18px 0 0;
+}
+
+.consent-wizard-actions button {
+    min-width: 146px;
+}
+
+@media (max-width: 960px) {
+    .consent-wizard-categories {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .consent-wizard-card {
+        padding: 16px;
+    }
+
+    .consent-wizard-steps li {
+        font-size: 10px;
+    }
+
+    .consent-wizard-search,
+    .consent-wizard-fields--period,
+    .consent-wizard-review > div {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .consent-wizard-search button {
+        justify-self: start;
+    }
+
+    .consent-wizard-categories {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .consent-wizard-professional {
+        grid-template-columns: 36px minmax(0, 1fr) max-content;
+    }
+
+    .consent-wizard-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .consent-wizard-organization {
+        grid-column: 2 / 4;
+    }
+
+    .consent-wizard-professional input {
+        grid-column: 3;
+        grid-row: 1;
+    }
+}
+
+@media (max-width: 400px) {
+    .consent-wizard-step-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

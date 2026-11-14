@@ -1,0 +1,151 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Nouveau consentement{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/consent_create.css' %}">
+    <script defer src="{% static 'patients/consent_create.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+    <h1>Nouveau consentement</h1>
+    {% if access_request %}
+        <p class="patient-intro">Vérifiez le consentement prérempli pour la demande de {{ professional.name }}.</p>
+    {% else %}
+        <p class="patient-intro">Choisissez le professionnel, les données à partager et la durée du consentement.</p>
+    {% endif %}
+
+    <div class="consent-wizard">
+        <ol class="consent-wizard-steps" aria-label="Étapes du consentement">
+            {% for label in steps %}
+                <li{% if forloop.counter == step %} aria-current="step"{% endif %}
+                    {% if forloop.counter < step %}class="consent-wizard-step-done"{% endif %}>
+                    <span class="consent-wizard-step-number" aria-hidden="true">
+                        {% if forloop.counter < step %}✓{% else %}{{ forloop.counter }}{% endif %}
+                    </span>
+                    <span class="consent-wizard-step-label">{{ label }}</span>
+                </li>
+            {% endfor %}
+        </ol>
+
+        {% for message in messages %}
+            <p class="consent-wizard-notice" role="status">{{ message }}</p>
+        {% endfor %}
+
+        <section class="consent-wizard-card" aria-labelledby="consent-step-title">
+            <div class="consent-wizard-heading">
+                <h2 id="consent-step-title">{{ step_title }}</h2>
+                <span>Étape {{ step }} / {{ steps|length }}</span>
+            </div>
+
+            {% if step == 1 and not access_request %}
+                {% include "patients/consent_directory.html" %}
+            {% elif step == 2 %}
+                <p class="consent-wizard-description">Catégories à associer au consentement pour {{ professional.name }}.</p>
+            {% elif step == 3 %}
+                <p class="consent-wizard-description">Précisez l’usage prévu des données sélectionnées.</p>
+            {% elif step == 4 %}
+                <p class="consent-wizard-description">La date de fin est incluse dans la période de validité.</p>
+            {% endif %}
+
+            <form method="post"
+                  action="{{ form_url }}{% if step == 1 and not access_request %}{% querystring directory_filters page=professional_page.number %}{% endif %}"
+                  id="consent-wizard-form">
+                {% csrf_token %}
+                <input type="hidden" name="flow_token" value="{{ flow_token }}">
+                {{ form.non_field_errors }}
+                {% if step == 1 %}
+                    {% include "patients/consent_professionals.html" %}
+                {% elif step == 2 %}
+                    <button type="button" class="consent-wizard-text-button" id="consent-select-all" hidden>Tout sélectionner</button>
+                    <div class="consent-wizard-categories" role="group" aria-label="Catégories de données">
+                        {% for code, label, description in category_options %}
+                            <label class="consent-wizard-option consent-wizard-category">
+                                <input type="checkbox" name="categories" value="{{ code }}"
+                                    {% if code in form.categories.value %}checked{% endif %}>
+                                <span class="consent-wizard-category-icon" aria-hidden="true">
+                                    <span class="patient-icon patient-icon--document"></span>
+                                </span>
+                                <strong>{{ label }}</strong>
+                                <small>{{ description }}</small>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ form.categories.errors }}
+                {% elif step == 3 or step == 4 %}
+                    <div class="consent-wizard-fields{% if step == 4 %} consent-wizard-fields--period{% endif %}">
+                        {% for field in form %}
+                            <div class="consent-wizard-field">
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {{ field.errors }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if step == 4 %}
+                        <div class="consent-wizard-shortcuts" id="consent-period-shortcuts" hidden>
+                            <p>Raccourcis de période</p>
+                            <div>
+                                <button type="button" data-months="1">1 mois</button>
+                                <button type="button" data-months="3">3 mois</button>
+                                <button type="button" data-months="12">1 an</button>
+                            </div>
+                        </div>
+                        <output id="consent-period-preview" for="id_starts_on id_ends_on" class="consent-wizard-period-preview"></output>
+                    {% endif %}
+                {% else %}
+                    <input type="hidden" name="review_signature" value="{{ review_signature }}">
+                    <dl class="consent-wizard-review">
+                        <div>
+                            <dt>Professionnel</dt>
+                            <dd>{{ professional.name }}{% if professional.specialty %} · {{ professional.specialty }}{% endif %}{% if professional.organization %} · {{ professional.organization }}{% endif %}
+                                {% if professional.demo_code %}<small class="consent-wizard-demo">Démonstration</small>{% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Données</dt>
+                            <dd>{{ selected_categories|join:", " }}</dd>
+                        </div>
+                        <div>
+                            <dt>Finalité</dt>
+                            <dd>{{ selected_purpose }}{% if purpose_details %}<p>{{ purpose_details }}</p>{% endif %}</dd>
+                        </div>
+                        <div>
+                            <dt>Période</dt>
+                            <dd>Du <time datetime="{{ starts_on|date:'Y-m-d' }}">{{ starts_on|date:"d/m/Y" }}</time>
+                                au <time datetime="{{ ends_on|date:'Y-m-d' }}">{{ ends_on|date:"d/m/Y" }}</time>
+                                · {{ period_days }} jour{{ period_days|pluralize }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>Preuve d’intégrité</dt>
+                            <dd>Empreinte SHA-256 enregistrée à la confirmation</dd>
+                        </div>
+                    </dl>
+                    <div class="consent-wizard-confirm">
+                        {{ form.confirm }} {{ form.confirm.label_tag }}
+                        {{ form.confirm.errors }}
+                    </div>
+                    <p class="consent-wizard-note">
+                        <span class="patient-icon patient-icon--shield" aria-hidden="true"></span>
+                        Le consentement sera enregistré dans ConsentMed. Le partage des documents et l’enregistrement sur la blockchain sont en cours d’intégration.
+                    </p>
+                {% endif %}
+            </form>
+        </section>
+
+        <div class="consent-wizard-actions">
+            {% if previous_url %}
+                <a class="patient-button patient-button--outline" href="{{ previous_url }}">Précédent</a>
+            {% elif access_request %}
+                <a class="patient-button patient-button--outline" href="{% url 'patients:access_requests' %}">Retour aux demandes</a>
+            {% else %}
+                <a class="patient-button patient-button--outline" href="{% url 'patients:consents' %}">Retour aux consentements</a>
+            {% endif %}
+            <button class="patient-button patient-button--primary" type="submit" form="consent-wizard-form"
+                {% if step == 1 and not professionals and not selected_outside_page %}disabled{% endif %}>
+                {% if step == steps|length %}Confirmer et créer{% else %}Suivant{% endif %}
+            </button>
+        </div>
+    </div>
+{% endblock %}

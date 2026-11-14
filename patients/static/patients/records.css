@@ -1,0 +1,396 @@
+.patient-records-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 26px;
+}
+
+.patient-records-toolbar > p,
+.patient-records-footer > p,
+.patient-records-note {
+    margin: 0;
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.patient-records-search {
+    display: flex;
+    flex: 1 1 360px;
+    gap: 8px;
+    max-width: 580px;
+}
+
+.patient-records-search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--patient-border);
+    border-radius: 8px;
+    background: var(--patient-surface);
+    color: var(--patient-text);
+    font: inherit;
+}
+
+.patient-records-search input::placeholder {
+    color: var(--patient-muted);
+    opacity: 1;
+}
+
+.patient-records-search button {
+    flex-shrink: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.patient-records-search button:hover {
+    background: var(--patient-blue-soft);
+}
+
+.patient-record-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    margin: 20px 0 22px;
+}
+
+.patient-record-filters a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 38px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    color: var(--patient-muted);
+    text-decoration: none;
+}
+
+.patient-record-filters a:hover,
+.patient-record-filters a[aria-current="page"] {
+    background: var(--patient-blue-soft);
+    color: var(--patient-blue);
+}
+
+.patient-record-filters span,
+.patient-records-footer {
+    font-variant-numeric: tabular-nums;
+}
+
+.patient-record-table table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.patient-record-table th,
+.patient-record-table td {
+    padding: 10px 12px;
+    vertical-align: middle;
+}
+
+.patient-record-table th {
+    background: var(--patient-background);
+    color: var(--patient-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.patient-record-table td {
+    border-top: 1px solid var(--patient-border);
+    font-size: 13px;
+}
+
+.patient-record-table time {
+    white-space: nowrap;
+}
+
+.patient-record-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.patient-record-title .patient-icon {
+    color: var(--patient-blue);
+}
+
+.patient-record-title strong,
+.patient-record-title small {
+    display: block;
+}
+
+.patient-record-title strong {
+    font-weight: 500;
+}
+
+.patient-record-title small {
+    margin-top: 2px;
+    color: var(--patient-muted);
+    font-size: 11px;
+}
+
+.patient-record-sharing {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--patient-background);
+    color: var(--patient-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.patient-record-open {
+    min-width: 62px;
+    min-height: 33px;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.patient-records-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 12px;
+}
+
+.patient-records-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.patient-records-pagination a,
+.patient-records-pagination span {
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 3px 7px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--patient-blue);
+    text-decoration: none;
+}
+
+.patient-records-pagination a {
+    border-color: var(--patient-border);
+    background: var(--patient-surface);
+}
+
+.patient-records-pagination a:hover {
+    background: var(--patient-blue-soft);
+}
+
+.patient-records-pagination .patient-page-current {
+    background: var(--patient-blue);
+    color: #ffffff;
+}
+
+.patient-records-note {
+    margin-top: 14px;
+}
+
+.patient-table-message a {
+    color: var(--patient-blue);
+}
+
+.patient-record-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+    align-items: start;
+    gap: 24px;
+    margin-top: 26px;
+}
+
+.patient-record-card {
+    padding: 22px;
+    border: 1px solid var(--patient-border);
+    border-radius: 12px;
+    background: var(--patient-surface);
+    box-shadow: 0 2px 0 rgba(21, 55, 96, 0.06);
+    overflow-wrap: anywhere;
+}
+
+.patient-record-card h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.patient-record-summary {
+    margin: 20px 0 0;
+    color: var(--patient-muted);
+    white-space: pre-wrap;
+}
+
+.patient-record-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 8px 0 0;
+    color: var(--patient-muted);
+    overflow-wrap: anywhere;
+}
+
+.patient-record-breadcrumb a {
+    color: var(--patient-blue);
+    text-decoration: none;
+}
+
+.patient-record-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.patient-record-viewer,
+.patient-record-sidebar {
+    min-width: 0;
+}
+
+.patient-record-sidebar {
+    display: grid;
+    gap: 22px;
+}
+
+.patient-record-preview {
+    padding: clamp(12px, 3vw, 32px);
+    border-radius: 9px;
+    background: var(--patient-background);
+}
+
+.patient-record-paper {
+    padding: clamp(14px, 2vw, 24px);
+    border: 1px solid var(--patient-border);
+    border-radius: 4px;
+    background: var(--patient-surface);
+}
+
+.patient-record-paper-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-bottom: 13px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--patient-border);
+    color: var(--patient-blue);
+}
+
+.patient-record-paper-head > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-weight: 500;
+}
+
+.patient-record-paper-head time,
+.patient-record-reference,
+.patient-record-consent-message {
+    color: var(--patient-muted);
+    font-size: 13px;
+}
+
+.patient-record-paper-head time {
+    white-space: nowrap;
+}
+
+.patient-record-owner {
+    margin: 12px 0 2px;
+}
+
+.patient-record-reference,
+.patient-record-consent-message {
+    margin: 0;
+}
+
+.patient-result-table {
+    margin-top: 20px;
+}
+
+.patient-result-table table {
+    width: 100%;
+    min-width: 255px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.patient-result-table th,
+.patient-result-table td {
+    padding: 10px;
+}
+
+.patient-result-table th {
+    background: var(--patient-background);
+    color: var(--patient-muted);
+    font-weight: 500;
+}
+
+.patient-result-table td {
+    border-top: 1px solid var(--patient-border);
+}
+
+.patient-record-download {
+    display: flex;
+    justify-content: center;
+    margin-top: 14px;
+}
+
+.patient-record-download .patient-button {
+    gap: 8px;
+}
+
+.patient-record-metadata {
+    margin: 0;
+}
+
+.patient-record-metadata div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--patient-border);
+}
+
+.patient-record-metadata dt {
+    color: var(--patient-muted);
+}
+
+.patient-record-metadata dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+@media (max-width: 980px) {
+    .patient-record-detail {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .patient-record-viewer {
+        padding: 12px;
+    }
+
+    .patient-records-search {
+        flex-basis: 100%;
+        flex-wrap: wrap;
+    }
+
+    .patient-records-search input {
+        flex-basis: 100%;
+    }
+
+    .patient-record-filters {
+        gap: 3px;
+    }
+}

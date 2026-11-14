@@ -1,0 +1,100 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}{{ document.title }}{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/records.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>{{ document.title }}</h1>
+    <nav class="patient-record-breadcrumb" aria-label="Fil d’Ariane du document">
+        <a href="{% url 'patients:medical_records' %}">Mon dossier</a>
+        <span aria-hidden="true">›</span>
+        <a href="{% url 'patients:medical_records' %}?categorie={{ document.category|urlencode }}">
+            {{ document.get_category_display }}
+        </a>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">{{ document.title }}</span>
+    </nav>
+
+    <div class="patient-record-detail">
+        <section class="patient-record-card patient-record-viewer" aria-label="Aperçu du document">
+            <div class="patient-record-preview">
+                <article class="patient-record-paper" aria-labelledby="record-paper-title">
+                    <div class="patient-record-paper-head">
+                        <span>
+                            <span class="patient-icon patient-icon--document" aria-hidden="true"></span>
+                            <span>{{ document.organization|default:document.source|default:"ConsentMed" }}</span>
+                        </span>
+                        <time datetime="{{ document.document_date|date:'Y-m-d' }}">
+                            {{ document.document_date|date:"d/m/Y" }}
+                        </time>
+                    </div>
+                    <h2 id="record-paper-title">{{ document.title }}</h2>
+                    <p class="patient-record-owner">Patient · {{ user.get_full_name|default:prenom }}</p>
+                    <p class="patient-record-reference">Référence · {{ document.reference }}</p>
+
+                    {% if results %}
+                        <div class="patient-table-scroll patient-result-table" role="region"
+                             aria-label="Résultats du document" tabindex="0">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Analyse</th>
+                                        <th scope="col">Résultat</th>
+                                        <th scope="col">Unité</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for result in results %}
+                                        <tr>
+                                            <td>{{ result.label }}</td>
+                                            <td>{{ result.value }}</td>
+                                            <td>{{ result.unit|default:"—" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+
+                    {% if document.summary %}
+                        <p class="patient-record-summary">{{ document.summary }}</p>
+                    {% elif not results %}
+                        <p class="patient-record-summary">Aucun résultat ni résumé disponible.</p>
+                    {% endif %}
+                </article>
+            </div>
+            <div class="patient-record-download">
+                <a class="patient-button patient-button--primary"
+                   href="{% url 'patients:medical_document_download' document.pk %}">
+                    <span class="patient-icon patient-icon--download" aria-hidden="true"></span>
+                    <span>Télécharger le PDF</span>
+                </a>
+            </div>
+        </section>
+
+        <div class="patient-record-sidebar">
+            <section class="patient-record-card" aria-labelledby="record-metadata">
+                <h2 id="record-metadata">Métadonnées</h2>
+                <dl class="patient-record-metadata">
+                    <div><dt>Auteur / source</dt><dd>{{ document.source|default:"—" }}</dd></div>
+                    <div>
+                        <dt>Date</dt>
+                        <dd><time datetime="{{ document.document_date|date:'Y-m-d' }}">{{ document.document_date|date:"d/m/Y" }}</time></dd>
+                    </div>
+                    <div><dt>Établissement</dt><dd>{{ document.organization|default:"—" }}</dd></div>
+                    <div><dt>Catégorie</dt><dd>{{ document.get_category_display }}</dd></div>
+                    <div><dt>Identifiant</dt><dd>{{ document.reference }}</dd></div>
+                </dl>
+            </section>
+            <section class="patient-record-card" aria-labelledby="record-consents">
+                <h2 id="record-consents">Consentements couvrant cette donnée</h2>
+                <p class="patient-record-consent-message">
+                    Le statut de partage sera disponible après le raccordement des consentements.
+                </p>
+            </section>
+        </div>
+    </div>
+{% endblock %}
