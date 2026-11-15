@@ -5,6 +5,8 @@
 {% block extra_css %}
     <link rel="stylesheet" href="{% static 'patients/consents.css' %}">
     <link rel="stylesheet" href="{% static 'patients/access_history.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/log_calendar.css' %}">
+    <script src="{% static 'patients/log_calendar.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -24,7 +26,7 @@
                 <a href="{{ history_url }}{% if filters_without_consent %}{% querystring filters_without_consent %}{% endif %}">Effacer le filtre consentement</a>
             </div>
         {% endif %}
-        <fieldset class="access-history-period">
+        <fieldset class="access-history-period" data-log-calendar>
             <legend>Période</legend>
             <div class="access-history-date-inputs">
                 <div>

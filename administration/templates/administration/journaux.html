@@ -1,0 +1,41 @@
+{% extends 'administration/base.html' %}
+{% load static %}
+{% block title %}Journaux de sécurité{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'patients/log_calendar.css' %}">
+<script src="{% static 'patients/log_calendar.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+<div class="reference-page logs-reference"><div class="page-heading"><div><h1>Journaux de sécurité</h1><p class="subtitle">Consultez les événements de sécurité et les actions sensibles.</p></div><a class="btn header-action" href="{% url 'administration:export_journaux' %}?{{ querystring }}">Exporter</a></div>
+<form method="get" class="log-reference-filters">
+  {{ form.non_field_errors }}
+  <input type="hidden" name="q" value="{{ form.q.value|default:'' }}">
+  <div class="field">
+    <label for="id_gravite">Gravité</label>{{ form.gravite }}{{ form.gravite.errors }}
+  </div>
+  <div class="field">
+    <label for="id_type">Type d’événement</label>
+    <select id="id_type" name="type">
+      <option value="">Tous les événements</option>
+      {% for kind in types %}<option value="{{ kind }}" {% if form.type.value == kind %}selected{% endif %}>{{ kind }}</option>{% endfor %}
+    </select>
+  </div>
+  <fieldset class="period-field" data-log-calendar>
+    <legend>Période</legend>
+    <div class="period-inputs">
+      <label class="sr-only" for="{{ form.debut.id_for_label }}">{{ form.debut.label }}</label>
+      {{ form.debut }}
+      <span aria-hidden="true">→</span>
+      <label class="sr-only" for="{{ form.fin.id_for_label }}">{{ form.fin.label }}</label>
+      {{ form.fin }}
+    </div>
+    {{ form.debut.errors }}{{ form.fin.errors }}
+  </fieldset>
+  <div class="log-filter-actions">
+    <button class="btn compact">Appliquer les filtres</button>
+    <a href="{% url 'administration:journaux' %}">Réinitialiser</a>
+  </div>
+</form>
+<nav class="filter-tabs" aria-label="Gravité des événements">{% for tab in gravite_tabs %}<a href="?{{ tab.query }}" class="filter-tab {% if tab.active %}selected{% endif %}" {% if tab.active %}aria-current="page"{% endif %}>{{ tab.label }}</a>{% endfor %}</nav>
+<div class="reference-table-shell"><div class="table-wrapper"><table class="reference-logs"><thead><tr><th scope="col">Date et heure</th><th scope="col">Gravité</th><th scope="col">Événement</th><th scope="col">Utilisateur</th><th scope="col">Adresse IP</th><th scope="col">Détail</th></tr></thead><tbody>{% for event in page_obj %}<tr {% if event.gravite == 'critical' %}class="critical-row"{% endif %}><td class="nowrap">{{ event.cree_le|date:'d/m/Y' }}<small>{{ event.cree_le|date:'H:i' }}</small></td><td><span class="pill {{ event.gravite }}">{{ event.get_gravite_display }}</span></td><td>{{ event.type }}</td><td>{{ event.acteur_nom }}</td><td class="nowrap">{{ event.adresse_ip|default:'—' }}</td><td class="detail-cell">{{ event.detail }}</td></tr>{% empty %}<tr><td colspan="6" class="empty">Aucun événement pour ces critères.</td></tr>{% endfor %}</tbody></table></div></div>{% include 'administration/pagination.html' %}
+</div>{% endblock %}

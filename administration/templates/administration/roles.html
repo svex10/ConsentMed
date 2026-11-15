@@ -1,0 +1,10 @@
+{% extends 'administration/base.html' %}{% block title %}Rôles et permissions{% endblock %}{% block content %}
+<div class="reference-page roles-reference">
+<div class="page-heading"><div><h1>Rôles et permissions</h1><p class="subtitle">Définissez les permissions applicables à chaque rôle.</p></div><button class="btn primary header-action" type="submit" form="role-permissions">Enregistrer</button></div>
+<div class="notice role-notice"><span class="inline-icon">{% include 'administration/icon.html' with name='shield' %}</span><span>Les permissions de rôle s’appliquent dans les limites du consentement et du périmètre de chaque compte.</span></div>
+<form method="post" id="role-permissions">{% csrf_token %}<div class="reference-table-shell"><div class="table-wrapper"><table class="matrix reference-matrix"><thead><tr><th scope="col">Permission</th>{% for role in roles %}<th scope="col">{{ role }}</th>{% endfor %}</tr></thead><tbody>
+{% for ligne in lignes %}<tr><td>{{ ligne.label }}</td>{% for cell in ligne.cells %}<td><input class="permission-check" type="checkbox" name="droits" value="{{ cell.key }}" aria-label="{{ ligne.label }} — {{ cell.role }}" {% if cell.checked %}checked{% endif %} {% if not cell.enabled %}disabled title="Hors du périmètre de ce rôle"{% endif %}></td>{% endfor %}</tr>{% endfor %}
+{% for label in administrative_labels %}<tr><td>{{ label }}</td>{% for role in roles %}<td><input class="permission-check" type="checkbox" disabled {% if role == 'Administrateur' %}checked{% endif %} aria-label="{{ label }} — {{ role }} (permission protégée)" title="Permission administrative protégée"></td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div></div></form>
+<p class="matrix-note">Patient : son propre dossier. Professionnel : données autorisées. Établissement : échanges expressément autorisés.</p><p class="matrix-note">L’administration des comptes n’accorde aucun accès aux données cliniques. Les cases verrouillées protègent les limites de chaque rôle.</p>
+</div>{% endblock %}

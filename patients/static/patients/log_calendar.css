@@ -1,0 +1,204 @@
+.log-date-field {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.log-date-field > input[type="date"] {
+    width: 100%;
+    padding-inline-end: 28px;
+}
+
+.log-date-field > input::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+.log-date-toggle {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.log-date-toggle::before {
+    content: "";
+    width: 12px;
+    height: 11px;
+    box-sizing: border-box;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    box-shadow: inset 0 2px currentColor;
+}
+
+.log-calendar {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    width: min(272px, calc(100vw - 8px));
+    max-height: calc(100vh - 8px);
+    margin: 0;
+    padding: 8px 10px;
+    overflow: auto;
+    border: 1px solid #b7b7b7;
+    border-radius: 3px;
+    background: #fff;
+    color: #151515;
+    font: 14px / 1.2 Arial, sans-serif;
+    overscroll-behavior: contain;
+}
+
+.log-calendar button {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.log-calendar button:hover:not(:disabled) {
+    background: #eaf2ff;
+}
+
+.log-calendar button:focus-visible,
+.log-date-toggle:focus-visible {
+    outline: 2px solid #005fcc;
+    outline-offset: -2px;
+}
+
+.log-calendar button:disabled {
+    color: #767676;
+    cursor: default;
+}
+
+.log-calendar__header {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    margin-bottom: 3px;
+}
+
+.log-calendar .log-calendar__title {
+    min-height: 34px;
+    margin-inline-end: auto;
+    padding: 0 3px;
+    font-weight: bold;
+    text-align: start;
+}
+
+.log-calendar__title::after {
+    content: "▾";
+    margin-inline-start: 4px;
+}
+
+.log-calendar .log-calendar__arrow {
+    position: relative;
+    flex: 0 0 38px;
+    height: 34px;
+}
+
+.log-calendar__arrow::before,
+.log-calendar__arrow::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+}
+
+.log-calendar__arrow::before {
+    top: 8px;
+    height: 18px;
+    border-left: 1.5px solid currentColor;
+}
+
+.log-calendar__arrow::after {
+    top: 9px;
+    width: 11px;
+    height: 11px;
+    border-top: 1.5px solid currentColor;
+    border-left: 1.5px solid currentColor;
+    transform: translateX(-46%) rotate(45deg);
+}
+
+.log-calendar__arrow[data-next] {
+    transform: rotate(180deg);
+}
+
+.log-calendar__days {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: center;
+}
+
+.log-calendar__days th,
+.log-calendar__days td {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: normal;
+}
+
+.log-calendar__days th {
+    height: 25px;
+}
+
+.log-calendar__days button {
+    width: 100%;
+    height: 34px;
+    color: #34465b;
+}
+
+.log-calendar__days .log-calendar__outside {
+    color: #666;
+}
+
+.log-calendar button[aria-current="date"] {
+    box-shadow: inset 0 0 0 1px #005fcc;
+    color: #005fcc;
+}
+
+.log-calendar [aria-selected="true"] > button {
+    background: #005fcc;
+    color: #fff;
+}
+
+.log-calendar [aria-selected="true"] > button:hover {
+    background: #004b9f;
+}
+
+.log-calendar [aria-selected="true"] > button:focus-visible {
+    outline-color: #151515;
+}
+
+.log-calendar__months {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 42px;
+    gap: 4px;
+}
+
+.log-calendar [hidden] {
+    display: none;
+}
+
+.log-calendar__footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+}
+
+.log-calendar__footer button {
+    min-height: 34px;
+    padding: 0 10px;
+    color: #005fcc;
+}
