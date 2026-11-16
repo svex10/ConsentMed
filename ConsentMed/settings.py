@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'accounts',
     'patients',
+    'patient_maquettes',
 ]
 
 MIDDLEWARE = [

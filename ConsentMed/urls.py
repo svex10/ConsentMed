@@ -28,4 +28,5 @@ urlpatterns = [
     path('403/', views.error_403, name='error_403'),
     path('404/', views.error_404, name='error_404'),
     path('session-expired/', views.session_expired, name='session_expired'),
+    path('maquettes/', include('patient_maquettes.urls')),
 ]

@@ -1,0 +1,16 @@
+{% load static %}
+<!doctype html>
+<html lang="fr"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}ConsentMed — Espace patient{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'patient_maquettes/css/consentmed.css' %}">
+  <script defer src="{% static 'patient_maquettes/js/consentmed.js' %}"></script>
+</head><body>
+  <div class="page-viewport"><div class="page-canvas" data-screen="{% block screen %}{% endblock %}">
+    {% block shell %}{% endblock %}
+    <main id="contenu">{% block content %}{% endblock %}</main>
+    {% block footer %}{% endblock %}
+  </div></div>
+  <div id="status-announcement" class="status-announcement" role="status" aria-live="polite"></div>
+</body></html>
