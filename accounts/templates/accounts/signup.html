@@ -30,6 +30,9 @@
  
     <form class="form-card wide" method="post" action="{% url 'signup' %}?role={{ role }}">
       {% csrf_token %}
+      {% if error %}
+        <div class="alert" role="alert">{{ error }}</div>
+      {% endif %}
  
       {% if role == "patient" %}
       {# ---------- PATIENT ---------- #}
@@ -37,26 +40,22 @@
       <p class="subtitle">Renseignez vos informations pour gérer vos consentements.</p>
  
       <div class="grid-2">
-        <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" required></div>
-        <div class="field"><label for="prenom">Prénom</label><input id="prenom" name="prenom" required></div>
-        <div class="field"><label for="naissance">Date de naissance</label><input type="date" id="naissance" name="date_naissance" required></div>
+        <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" value="{{ request.POST.nom }}" required></div>
+        <div class="field"><label for="prenom">Prénom</label><input id="prenom" name="prenom" value="{{ request.POST.prenom }}" required></div>
+        <div class="field"><label for="naissance">Date de naissance</label><input type="date" id="naissance" name="date_naissance" value="{{ request.POST.date_naissance }}" required></div>
         <div class="field">
           <label for="sexe">Sexe</label>
           <select id="sexe" name="sexe" required>
-            <option value="">Choisir…</option><option>Femme</option><option>Homme</option>
+            <option value="">Choisir…</option>
+            <option value="F" {% if request.POST.sexe == "F" %}selected{% endif %}>Femme</option>
+            <option value="M" {% if request.POST.sexe == "M" %}selected{% endif %}>Homme</option>
+            <option value="X" {% if request.POST.sexe == "X" %}selected{% endif %}>Autre</option>
           </select>
         </div>
-        <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required autocomplete="email"></div>
-        <div class="field"><label for="tel">Téléphone</label><input type="tel" id="tel" name="telephone" placeholder="+212 6 00 00 00 00"></div>
-        <div class="field"><label for="cin">Numéro de pièce d’identité (CIN)</label><input id="cin" name="cin" placeholder="AB123456" required></div>
-        <div class="field">
-          <label for="ville">Ville</label>
-          <input id="ville" name="ville" list="dl-ville" placeholder="Choisir ou saisir…" autocomplete="off">
-        </div>
-        <div class="field full">
-          <label for="mutuelle">Couverture médicale (optionnel)</label>
-          <input id="mutuelle" name="mutuelle" list="dl-mutuelle" placeholder="Choisir ou saisir…" autocomplete="off">
-        </div>
+        <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" value="{{ request.POST.email }}" required autocomplete="email"></div>
+        <div class="field"><label for="tel">Téléphone</label><input type="tel" id="tel" name="telephone" value="{{ request.POST.telephone }}" placeholder="+212 6 00 00 00 00"></div>
+        <div class="field"><label for="cin">Numéro de pièce d’identité (CIN)</label><input id="cin" name="cin" value="{{ request.POST.cin }}" placeholder="AB123456" required></div>
+        <div class="field full"><label for="adresse">Adresse</label><input id="adresse" name="adresse" value="{{ request.POST.adresse }}" autocomplete="street-address"></div>
       </div>
  
       {% elif role == "professionnel" %}
@@ -137,6 +136,9 @@
   {% include "accounts/_logo.html" %}
   <h1>Créer un compte</h1>
   <p class="subtitle">Choisissez le profil qui correspond à votre utilisation.</p>
+  {% if error %}
+  <div class="alert" role="alert">{{ error }}</div>
+  {% endif %}
  
   <div class="roles">
     <div class="card role-card">
