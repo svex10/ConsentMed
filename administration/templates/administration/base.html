@@ -1,0 +1,20 @@
+{% load static %}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Administration{% endblock %} · ConsentMed</title>
+<link rel="stylesheet" href="{% static 'administration/css/administration.css' %}">
+{% block extra_css %}{% endblock %}</head>
+<body><a class="skip" href="#contenu">Aller au contenu</a>
+<aside class="sidebar"><a class="brand" href="{% url 'administration:supervision' %}"><span class="brand-icon">{% include "administration/icon.html" with name="shield" %}</span> ConsentMed</a>
+<p class="eyebrow">Espace administrateur</p>
+{% with current=request.resolver_match.url_name %}
+<nav aria-label="Navigation principale">
+<a class="nav-item {% if current == 'supervision' %}active{% endif %}" href="{% url 'administration:supervision' %}"><span class="menu-icon">{% include "administration/icon.html" with name="chart" %}</span> Supervision</a>
+{% if perms.administration.manage_users %}<a class="nav-item {% if 'utilisateur' in current %}active{% endif %}" href="{% url 'administration:utilisateurs' %}"><span class="menu-icon">{% include "administration/icon.html" with name="users" %}</span> Utilisateurs</a>{% endif %}
+{% if perms.administration.manage_roles %}<a class="nav-item {% if current == 'roles' %}active{% endif %}" href="{% url 'administration:roles' %}"><span class="menu-icon">{% include "administration/icon.html" with name="grid" %}</span> Rôles et permissions</a>{% endif %}
+{% if perms.administration.validate_organizations %}<a class="nav-item {% if 'etablissement' in current %}active{% endif %}" href="{% url 'administration:etablissements' %}"><span class="menu-icon">{% include "administration/icon.html" with name="building" %}</span> Établissements</a>{% endif %}
+{% if perms.administration.view_security_logs %}<a class="nav-item {% if current == 'journaux' %}active{% endif %}" href="{% url 'administration:journaux' %}"><span class="menu-icon">{% include "administration/icon.html" with name="shield" %}</span> Journaux de sécurité</a>{% endif %}
+</nav>{% endwith %}
+<div class="sidebar-bottom"><form method="post" action="{% url 'administration:deconnexion' %}">{% csrf_token %}<button class="logout" type="submit"><span class="menu-icon">{% include "administration/icon.html" with name="logout" %}</span> Déconnexion</button></form></div></aside>
+<div class="workspace"><header class="topbar"><span>ConsentMed <span class="muted">/ Administration</span></span><div class="identity"><span class="avatar">{{ request.user.username|slice:':2'|upper }}</span><span><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Administration</small></span></div></header>
+<main id="contenu">{% for message in messages %}<div class="notice {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+<footer>ConsentMed · Partie E <span>Gestion des habilitations et traçabilité</span></footer></div></body></html>

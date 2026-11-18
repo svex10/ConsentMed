@@ -1,0 +1,24 @@
+{% extends 'administration/base.html' %}
+{% block title %}Supervision{% endblock %}
+{% block content %}
+<div class="dashboard-reference">
+<header class="dashboard-heading"><h1>Supervision de la plateforme</h1><p>Vue d’ensemble du fonctionnement de ConsentMed · {{ date_du_jour|date:'d F Y' }}</p></header>
+<section class="dashboard-stats" aria-label="Indicateurs de supervision">
+<article class="dashboard-stat"><div class="stat-label"><span class="stat-icon blue-icon">{% include 'administration/dashboard_icon.html' with kind='users' %}</span><span>Utilisateurs</span></div><strong>{{ utilisateurs_total }}</strong></article>
+<article class="dashboard-stat"><div class="stat-label"><span class="stat-icon green-icon">{% include 'administration/dashboard_icon.html' with kind='shield' %}</span><span>Consentements actifs</span></div><strong>{{ consentements_actifs|default_if_none:'—' }}</strong></article>
+<article class="dashboard-stat"><div class="stat-label"><span class="stat-icon amber-icon">{% include 'administration/dashboard_icon.html' with kind='lock' %}</span><span>Accès refusés (24 h)</span></div><strong>{{ refus_total }}</strong></article>
+<article class="dashboard-stat"><div class="stat-label"><span class="stat-icon red-icon">{% include 'administration/dashboard_icon.html' with kind='alert' %}</span><span>Alertes (24 h)</span></div><strong>{{ alertes_total }}</strong></article>
+</section>
+<div class="dashboard-charts">
+<section class="dashboard-panel access-panel"><div class="dashboard-section-title"><h2>Accès sur les 30 derniers jours</h2><span>{{ periode_debut|date:'d/m' }} → {{ periode_fin|date:'d/m' }}</span></div>
+<svg class="access-chart" viewBox="0 0 620 220" role="img" aria-labelledby="access-chart-title access-chart-desc"><title id="access-chart-title">Connexions et refus d’accès, sur trente jours</title><desc id="access-chart-desc">Événements actuellement enregistrés dans le journal de la plateforme. Les consultations médicales ne sont pas encore connectées.</desc>
+{% for tick in courbe_grille %}<line x1="42" x2="590" y1="{{ tick.y }}" y2="{{ tick.y }}" class="grid-line"/><text x="30" y="{{ tick.y }}" dy="3" text-anchor="end">{{ tick.valeur }}</text>{% endfor %}
+<polygon points="{{ courbe_surface }}" class="chart-fill"/><polyline points="{{ courbe_points }}" class="chart-line"/>
+{% for tick in courbe_dates %}<text x="{{ tick.x }}" y="207" text-anchor="middle">{{ tick.date|date:'d/m' }}</text>{% endfor %}</svg>
+<p class="chart-caption">Connexions et refus enregistrés ; consultations médicales à connecter.</p>
+<details class="chart-data"><summary>Consulter les valeurs</summary><div class="table-wrapper"><table><thead><tr><th>Date</th><th>Accès enregistrés</th></tr></thead><tbody>{% for day in courbe_jours %}<tr><td>{{ day.date|date:'d/m/Y' }}</td><td>{{ day.valeur }}</td></tr>{% endfor %}</tbody></table></div></details></section>
+<section class="dashboard-panel consent-panel"><h2>Consentements par statut</h2><div class="consent-chart-layout"><div class="consent-donut" style="background:{{ anneau_fond }}" role="img" aria-label="Total des consentements : {{ consentements_total|default_if_none:'indisponible' }}"><div class="donut-center"><strong>{{ consentements_total|default_if_none:'—' }}</strong><span>{% if consentements_connectes %}au total{% else %}à connecter{% endif %}</span></div></div><ul class="consent-legend">{% for item in consentements_legende %}<li><span class="legend-dot" style="background:{{ item.couleur }}"></span><span>{{ item.statut }}</span><strong>{{ item.valeur|default_if_none:'—' }}</strong></li>{% endfor %}</ul></div><p class="chart-caption">{% if not consentements_connectes %}Le graphique sera alimenté par le module de consentement.{% elif consentements_total == 0 %}Aucun consentement enregistré pour le moment.{% else %}Répartition calculée à partir des consentements enregistrés.{% endif %}</p></section>
+</div>
+<section class="dashboard-panel dashboard-services"><h2>État des services</h2><ul>{% for name,state,latency in services %}<li><span class="service-icon">{% if forloop.first %}{% include 'administration/dashboard_icon.html' with kind='database' %}{% elif forloop.counter == 2 %}{% include 'administration/dashboard_icon.html' with kind='shield' %}{% else %}{% include 'administration/dashboard_icon.html' with kind='exchange' %}{% endif %}</span><div><strong>{{ name }}</strong><small class="service-state {% if state == 'Opérationnel' %}available{% endif %}"><span aria-hidden="true">●</span> {{ state }}</small></div><span class="service-latency">{{ latency }}</span></li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

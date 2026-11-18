@@ -31,6 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    "administration.apps.AdministrationConfig",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -129,4 +130,5 @@ MAILERS = {
     },
 }
 
-
+PRIVATE_DOCUMENT_ROOT = BASE_DIR / "private_documents"
+CONSENTMED_CONSENT_SUMMARY = "administration.dashboard.patient_consent_counts"
