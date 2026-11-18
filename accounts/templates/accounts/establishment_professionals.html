@@ -1,0 +1,78 @@
+{% extends "accounts/establishment_base.html" %}
+{% block title %}Professionnels — ConsentMed{% endblock %}
+{% block content %}
+<h1>Professionnels</h1>
+<p class="professional-intro">Gérez les rattachements de votre établissement. Un professionnel invité doit créer ou valider son compte avant d’être actif.</p>
+
+<section class="professional-card">
+  <h2>Inviter un professionnel</h2>
+  {% if invite_form.errors %}<div class="professional-alert professional-alert--warning" role="alert">Vérifiez les informations de l’invitation.</div>{% endif %}
+  <form method="post" action="{% url 'etablissement:invite_professional' %}" class="professional-form">
+    {% csrf_token %}
+    {% for field in invite_form %}
+      <div class="professional-field">
+        {{ field.label_tag }}{{ field }}
+        {% if field.errors %}<ul class="professional-errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+    {% endfor %}
+    <button class="professional-button" type="submit">Envoyer l’invitation</button>
+  </form>
+</section>
+
+<section class="professional-card">
+  <h2>Équipe et invitations</h2>
+  <form method="get" class="professional-filter">
+    <div class="professional-field"><label for="q">Recherche</label><input id="q" name="q" value="{{ query }}" placeholder="Nom, email ou spécialité"></div>
+    <div class="professional-field">
+      <label for="service">Service</label>
+      <select id="service" name="service"><option value="">Tous les services</option>{% for service in services %}<option value="{{ service.pk }}" {% if service_filter == service.pk|stringformat:"s" %}selected{% endif %}>{{ service.nom }}</option>{% endfor %}</select>
+    </div>
+    <div class="professional-field">
+      <label for="statut">Statut</label>
+      <select id="statut" name="statut"><option value="">Tous les statuts</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </div>
+    <button class="professional-button" type="submit">Filtrer</button>
+  </form>
+  <div class="professional-table-wrap">
+    <table class="professional-table">
+      <thead><tr><th>Professionnel</th><th>Service</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for member in member_page %}
+        <tr>
+          <td><strong>{{ member.nom }}</strong><br><span class="professional-muted">{{ member.email }}</span><br>{{ member.specialite }}</td>
+          <td>{{ member.service.nom|default:"—" }}</td>
+          <td>
+            {% if member.statut_affiche == "Actif" %}<span class="professional-status professional-status--ok">{{ member.statut_affiche }}</span>
+            {% elif member.statut_affiche == "Suspendu" or member.statut_affiche == "Retiré" %}<span class="professional-status professional-status--off">{{ member.statut_affiche }}</span>
+            {% else %}<span class="professional-status professional-status--pending">{{ member.statut_affiche }}</span>{% endif %}
+          </td>
+          <td>
+            {% if member.statut == "active" or member.statut == "suspended" %}
+              <form method="post" action="{% url 'etablissement:member_action' member.pk %}" class="inline-action">
+                {% csrf_token %}
+                {% if member.statut == "active" %}<button class="text-action" name="action" value="suspendre">Suspendre</button>
+                {% else %}<button class="text-action" name="action" value="reactiver">Réactiver</button>{% endif %}
+              </form>
+            {% endif %}
+            {% if member.statut != "revoked" %}
+              <form method="post" action="{% url 'etablissement:member_action' member.pk %}" class="inline-action">
+                {% csrf_token %}<button class="text-action text-action--danger" name="action" value="retirer">Retirer</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">Aucun professionnel ni invitation pour le moment.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if member_page.has_other_pages %}
+    <nav class="professional-pager" aria-label="Pagination">
+      {% if member_page.has_previous %}<a href="?q={{ query|urlencode }}&service={{ service_filter }}&statut={{ status_filter }}&page={{ member_page.previous_page_number }}">Précédent</a>{% endif %}
+      <span>Page {{ member_page.number }} sur {{ member_page.paginator.num_pages }}</span>
+      {% if member_page.has_next %}<a href="?q={{ query|urlencode }}&service={{ service_filter }}&statut={{ status_filter }}&page={{ member_page.next_page_number }}">Suivant</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,10 +1,15 @@
 import json
+import secrets
 from datetime import UTC
 from hashlib import sha256
 
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+
+def generate_patient_access_code():
+    return f"CM-{secrets.token_hex(16).upper()}"
 
 
 class PatientProfile(models.Model):
@@ -21,6 +26,10 @@ class PatientProfile(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="patient_profile",
+    )
+    access_code = models.CharField(
+        "Code patient privé", max_length=35, unique=True,
+        default=generate_patient_access_code, editable=False,
     )
     birth_date = models.DateField("Date de naissance", null=True, blank=True)
     sex = models.CharField("Sexe", max_length=1, choices=Sex.choices, blank=True)
@@ -111,9 +120,31 @@ def name_initials(name):
 
 
 class ConsentProfessional(models.Model):
+    class VerificationStatus(models.TextChoices):
+        PENDING = "PENDING", "En attente de vérification"
+        APPROVED = "APPROVED", "Vérifié"
+        REJECTED = "REJECTED", "Refusé"
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="professional_profile",
+    )
     name = models.CharField("Nom du professionnel", max_length=150)
+    profession = models.CharField("Profession", max_length=100, blank=True)
     specialty = models.CharField("Spécialité", max_length=100, blank=True)
     organization = models.CharField("Établissement", max_length=150, blank=True)
+    phone = models.CharField("Téléphone", max_length=32, blank=True)
+    registration_number = models.CharField(
+        "Numéro d’ordre professionnel", max_length=64, null=True, blank=True, unique=True,
+    )
+    verification_status = models.CharField(
+        "Vérification", max_length=8, choices=VerificationStatus.choices,
+        default=VerificationStatus.PENDING,
+    )
+    photo = models.BinaryField("Photo de profil", null=True, blank=True, editable=False)
     is_active = models.BooleanField("Disponible dans l’annuaire", default=True)
     demo_code = models.CharField(max_length=24, null=True, blank=True, unique=True, editable=False)
 

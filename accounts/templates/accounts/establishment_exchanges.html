@@ -1,0 +1,43 @@
+{% extends "accounts/establishment_base.html" %}
+{% block title %}Échanges FHIR — ConsentMed{% endblock %}
+{% block content %}
+<h1>Échanges internes</h1>
+<p class="professional-intro">Les données restent dans ConsentMed et ne sont transmises à aucun système externe.</p>
+<div class="professional-actions">
+  <a class="professional-button {% if direction == 'envoyes' %}professional-button--secondary{% endif %}" href="{% url 'etablissement:exchanges' %}?direction=envoyes">Envoyés</a>
+  <a class="professional-button {% if direction == 'recus' %}professional-button--secondary{% endif %}" href="{% url 'etablissement:exchanges' %}?direction=recus">Reçus</a>
+  <a class="professional-button" href="{% url 'etablissement:new_exchange' %}">Créer un échange FHIR</a>
+</div>
+<section class="professional-card">
+  <h2>Échanges {{ direction }}</h2>
+  <div class="professional-table-wrap">
+    <table class="professional-table">
+      <thead><tr><th>Date</th><th>Établissement</th><th>Professionnel</th><th>Consentement</th><th>Ressources</th><th>Fichier</th></tr></thead>
+      <tbody>
+      {% for exchange in exchange_page %}
+        <tr>
+          <td>{{ exchange.cree_le|date:"d/m/Y H:i" }}</td>
+          <td>{% if direction == "envoyes" %}{{ exchange.destinataire.nom }}{% else %}{{ exchange.expediteur.nom }}{% endif %}</td>
+          <td>{{ exchange.professionnel.name }}</td>
+          <td>#C-{{ exchange.consentement_id|stringformat:"04d" }}</td>
+          <td>{% for resource in exchange.ressources %}<span class="professional-tag">{{ resource }}</span>{% endfor %}</td>
+          <td>
+            {% if exchange.consent_active %}<a href="{% url 'etablissement:exchange_download' exchange.pk %}">Télécharger le FHIR</a>
+            {% else %}<span class="professional-muted">Consentement modifié, expiré ou révoqué</span>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">Aucun échange {{ direction }} pour le moment.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if exchange_page.has_other_pages %}
+    <nav class="professional-pager" aria-label="Pagination">
+      {% if exchange_page.has_previous %}<a href="?direction={{ direction }}&page={{ exchange_page.previous_page_number }}">Précédent</a>{% endif %}
+      <span>Page {{ exchange_page.number }} sur {{ exchange_page.paginator.num_pages }}</span>
+      {% if exchange_page.has_next %}<a href="?direction={{ direction }}&page={{ exchange_page.next_page_number }}">Suivant</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

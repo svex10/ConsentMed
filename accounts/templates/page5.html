@@ -1,0 +1,13 @@
+{% extends "accounts/professional_base.html" %}
+{% block title %}Demande refusée{% endblock %}
+{% block content %}
+<h1>Demande refusée</h1>
+<p class="professional-intro">Le patient n’a pas autorisé cette demande. Son dossier demeure inaccessible.</p>
+<section class="professional-card">
+    <p><strong>Patient :</strong> {{ access_request.patient.get_full_name|default:access_request.patient.email }}</p>
+    <p><strong>Réponse :</strong> {{ access_request.responded_at|date:"d/m/Y H:i" }}</p>
+    <p><strong>Finalité :</strong> {{ access_request.get_purpose_display }}</p>
+    <p><strong>Statut :</strong> <span class="professional-status professional-status--off">{{ access_request.get_status_display }}</span></p>
+    <a href="{% url 'page3' %}">Créer une nouvelle demande</a>
+</section>
+{% endblock %}

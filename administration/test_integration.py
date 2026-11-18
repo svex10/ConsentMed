@@ -22,6 +22,9 @@ class PatientIntegrationTests(TestCase):
         user_model = get_user_model()
         cls.admin = user_model.objects.create_superuser("test-admin-e")
         cls.patient = user_model.objects.create_user("test-patient-b", password=cls.password)
+        from patients.models import PatientProfile
+
+        cls.patient_profile = PatientProfile.objects.create(user=cls.patient)
 
     def test_supervision_reports_effective_patient_consent_status(self):
         from patients.models import Consent
@@ -73,7 +76,7 @@ class PatientIntegrationTests(TestCase):
     def test_admin_deletion_preserves_patient_profile(self):
         from patients.models import PatientProfile
 
-        profile = PatientProfile.objects.create(user=self.patient)
+        profile = self.patient_profile
         self.client.force_login(self.admin)
         response = self.client.post(
             reverse("administration:supprimer_utilisateur", args=(self.patient.pk,)),

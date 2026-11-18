@@ -1,5 +1,4 @@
 from django import forms
-from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
 from django.urls import reverse
@@ -9,7 +8,7 @@ from django.views.decorators.http import require_safe
 
 from .fhir_export import RESOURCE_CHOICES, build_export, patient_fhir_id
 from .models import Consent
-from .views import account_context
+from .views import account_context, patient_required
 
 
 class ConsentScopeField(forms.ModelChoiceField):
@@ -46,7 +45,7 @@ class FhirExportForm(forms.Form):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def fhir_export(request):
     today = timezone.localdate()
@@ -70,7 +69,7 @@ def fhir_export(request):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def fhir_download(request):
     today = timezone.localdate()

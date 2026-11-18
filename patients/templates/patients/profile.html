@@ -48,6 +48,11 @@
                         {% endif %}
                     {% endfor %}
                 </div>
+                <section class="patient-security-item" aria-labelledby="profil-code-patient">
+                    <h3 id="profil-code-patient">Code patient privé</h3>
+                    <p>Communiquez ce code à un professionnel de santé pour qu’il puisse vous envoyer une demande d’accès. Il ne donne pas accès à votre dossier.</p>
+                    <strong>{{ profile.access_code }}</strong>
+                </section>
             </section>
 
             <div class="patient-form-actions">

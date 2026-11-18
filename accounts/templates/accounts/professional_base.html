@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Espace professionnel{% endblock %} — ConsentMed</title>
+    <link rel="stylesheet" href="{% static 'accounts/professional.css' %}">
+</head>
+<body>
+<a class="professional-skip-link" href="#contenu">Aller au contenu</a>
+<div class="professional-layout">
+    <aside class="professional-sidebar">
+        <a class="professional-brand" href="{% url 'page1' %}">ConsentMed</a>
+        <nav aria-label="Navigation professionnelle">
+            <a href="{% url 'page1' %}"{% if request.resolver_match.url_name == "page1" %} aria-current="page"{% endif %}>Tableau de bord</a>
+            <a href="{% url 'page2' %}"{% if request.resolver_match.url_name == "page2" %} aria-current="page"{% endif %}>Mon profil</a>
+            <a href="{% url 'page3' %}"{% if request.resolver_match.url_name == "page3" %} aria-current="page"{% endif %}>Demander un accès</a>
+            <a href="{% url 'page6' %}"{% if request.resolver_match.url_name == "page6" or request.resolver_match.url_name == "page7" %} aria-current="page"{% endif %}>Mes autorisations</a>
+            <a href="{% url 'page8' %}"{% if request.resolver_match.url_name == "page8" %} aria-current="page"{% endif %}>Mon historique</a>
+        </nav>
+        <form class="professional-logout" method="post" action="{% url 'patients:logout' %}">
+            {% csrf_token %}
+            <button type="submit">Déconnexion</button>
+        </form>
+    </aside>
+    <div class="professional-main">
+        <header class="professional-topbar">
+            {% if request.professional_profile.photo %}
+                <img class="professional-avatar" src="{% url 'professional_photo' %}" alt="">
+            {% else %}
+                <span class="professional-avatar" aria-hidden="true">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</span>
+            {% endif %}
+            <div>
+                <strong>{{ request.user.get_full_name|default:request.user.email }}</strong>
+                <small>{{ request.professional_profile.profession }}{% if request.professional_profile.specialty %} · {{ request.professional_profile.specialty }}{% endif %}</small>
+            </div>
+        </header>
+        <main id="contenu" class="professional-content" tabindex="-1">
+            {% if messages %}
+                <div class="professional-messages" role="status">
+                    {% for message in messages %}<p class="professional-message">{{ message }}</p>{% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+</body>
+</html>

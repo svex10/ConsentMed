@@ -13,6 +13,7 @@
   <main class="main">
     <form class="form-card" method="post" action="{% url 'login' %}">
       {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       <h1>Connexion</h1>
       <p class="subtitle">Heureux de vous retrouver sur ConsentMed.</p>
  
@@ -35,9 +36,6 @@
       </div>
  
       <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
-      <div class="divider">ou</div>
-      <a href="#" class="btn btn-outline btn-block">Continuer avec OpenID Connect</a>
- 
       <p class="center">Pas de compte ? <a href="{% url 'signup' %}">S’inscrire</a></p>
     </form>
  

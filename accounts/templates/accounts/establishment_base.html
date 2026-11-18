@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Espace établissement{% endblock %} — ConsentMed</title>
+    <link rel="stylesheet" href="{% static 'accounts/professional.css' %}">
+</head>
+<body>
+<a class="professional-skip-link" href="#contenu">Aller au contenu</a>
+<div class="professional-layout">
+    <aside class="professional-sidebar">
+        <a class="professional-brand" href="{% url 'establishment_dashboard' %}">ConsentMed</a>
+        <nav aria-label="Navigation établissement">
+            <a href="{% url 'establishment_dashboard' %}">Tableau de bord</a>
+            <a href="{% url 'establishment_profile' %}">Profil et justificatifs</a>
+            {% if perms.administration.manage_care_teams %}
+                <a href="{% url 'etablissement:professionnels' %}">Professionnels</a>
+                <a href="{% url 'etablissement:services' %}">Services</a>
+                <a href="{% url 'etablissement:access_requests' %}">Demandes d’accès</a>
+            {% endif %}
+            {% if perms.administration.exchange_fhir %}
+                <a href="{% url 'etablissement:exchanges' %}">Échanges FHIR</a>
+            {% endif %}
+        </nav>
+        <form class="professional-logout" method="post" action="{% url 'patients:logout' %}">
+            {% csrf_token %}
+            <button type="submit">Déconnexion</button>
+        </form>
+    </aside>
+    <div class="professional-main">
+        <header class="professional-topbar">
+            {% if organization.logo %}
+                <img class="professional-avatar" src="{% url 'establishment_logo' %}" alt="">
+            {% else %}
+                <span class="professional-avatar" aria-hidden="true">{{ organization.nom|first|upper }}</span>
+            {% endif %}
+            <div>
+                <strong>{{ organization.nom }}</strong>
+                <small>Responsable : {{ organization.responsable }}</small>
+            </div>
+        </header>
+        <main id="contenu" class="professional-content" tabindex="-1">
+            {% if messages %}
+                <div class="professional-messages" role="status">
+                    {% for message in messages %}<p class="professional-message">{{ message }}</p>{% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+</body>
+</html>

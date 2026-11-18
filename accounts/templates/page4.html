@@ -1,0 +1,16 @@
+{% extends "accounts/professional_base.html" %}
+{% block title %}État de la demande{% endblock %}
+{% block content %}
+<h1>État de votre demande d’accès</h1>
+<p class="professional-intro">Cette page affiche le statut enregistré de votre demande.</p>
+<section class="professional-card">
+    <p><strong>Patient :</strong> {{ access_request.patient.get_full_name|default:access_request.patient.email }}</p>
+    <p><strong>Envoyée :</strong> {{ access_request.created_at|date:"d/m/Y H:i" }}</p>
+    <p><strong>Finalité :</strong> {{ access_request.get_purpose_display }}</p>
+    <p><strong>Statut :</strong> {{ access_request.get_status_display }}</p>
+    <h2>Catégories demandées</h2>
+    {% for item in access_request.categories.all %}<span class="professional-tag">{{ item.get_category_display }}</span>{% empty %}<p>Aucune catégorie n’est associée à cette demande.</p>{% endfor %}
+    {% if access_request.consent_id %}<p><a class="professional-button" href="{% url 'page7' %}?consent={{ access_request.consent_id }}">Consulter le dossier autorisé</a></p>{% endif %}
+</section>
+<a href="{% url 'page1' %}">Retour au tableau de bord</a>
+{% endblock %}

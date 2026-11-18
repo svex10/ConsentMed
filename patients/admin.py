@@ -7,9 +7,21 @@ from .models import AccessRequest, AccessRequestCategory, ConsentProfessional
 
 @admin.register(ConsentProfessional)
 class ConsentProfessionalAdmin(admin.ModelAdmin):
-    list_display = ("name", "specialty", "organization", "is_active", "is_demo")
-    list_filter = ("is_active", "organization")
-    search_fields = ("name", "specialty", "organization")
+    list_display = (
+        "name", "profession", "specialty", "organization",
+        "verification_status", "is_active", "is_demo",
+    )
+    list_filter = ("verification_status", "is_active", "organization")
+    search_fields = ("name", "profession", "specialty", "organization", "registration_number", "user__email")
+    list_select_related = ("user",)
+
+    def save_model(self, request, obj, form, change):
+        if obj.user_id:
+            approved = obj.verification_status == ConsentProfessional.VerificationStatus.APPROVED
+            obj.is_active = approved
+            obj.user.is_active = approved
+            obj.user.save(update_fields=("is_active",))
+        super().save_model(request, obj, form, change)
 
     @admin.display(boolean=True, description="Démonstration")
     def is_demo(self, professional):

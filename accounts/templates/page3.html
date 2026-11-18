@@ -1,0 +1,20 @@
+{% extends "accounts/professional_base.html" %}
+{% block title %}Demander un accès{% endblock %}
+{% block content %}
+<h1>Demander un accès au dossier</h1>
+<p class="professional-intro">La demande sera envoyée au patient. Aucun document médical ne sera visible avant son accord.</p>
+<section class="professional-card">
+    <form method="post" class="professional-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            <div class="professional-field">
+                {{ field.label_tag }}{{ field }}
+                {% if field.help_text %}<small class="professional-help">{{ field.help_text }}</small>{% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button class="professional-button" type="submit">Envoyer la demande</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,5 +1,4 @@
 from django import forms
-from django.contrib.auth.decorators import login_required
 from django.db.models import F
 from django.http import Http404
 from django.shortcuts import render
@@ -8,7 +7,7 @@ from django.views.decorators.http import require_safe
 
 from .consent_integrity import DEMO_LABELS, compare_fingerprints
 from .models import Consent
-from .views import account_context
+from .views import account_context, patient_required
 
 
 class ConsentChoiceField(forms.ModelChoiceField):
@@ -37,7 +36,7 @@ class IntegrityForm(forms.Form):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def integrity(request):
     owned_consents = Consent.objects.filter(patient=request.user)

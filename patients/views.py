@@ -1,8 +1,10 @@
 from datetime import timedelta
+from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -17,6 +19,17 @@ from django.views.decorators.http import require_http_methods, require_safe
 from .forms import PatientProfileForm
 from .models import AccessLog, AccessRequest, Consent, MedicalDocument, PatientProfile
 from .record_pdf import build_record_pdf
+
+
+def patient_required(view):
+    @wraps(view)
+    @login_required(login_url="login")
+    def wrapped(request, *args, **kwargs):
+        if not PatientProfile.objects.filter(user_id=request.user.pk).exists():
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+
+    return wrapped
 
 
 def account_context(user, *, pending_request_count=None):
@@ -34,7 +47,7 @@ def account_context(user, *, pending_request_count=None):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def dashboard(request):
     today = timezone.localdate()
@@ -60,7 +73,7 @@ def dashboard(request):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def consents(request):
     today = timezone.localdate()
@@ -99,7 +112,7 @@ def consents(request):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def medical_records(request):
     documents = MedicalDocument.objects.filter(patient=request.user).defer("summary")
@@ -145,7 +158,7 @@ def medical_records(request):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def medical_document(request, pk):
     document = get_object_or_404(MedicalDocument, patient=request.user, pk=pk)
@@ -157,7 +170,7 @@ def medical_document(request, pk):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def medical_document_download(request, pk):
     document = get_object_or_404(MedicalDocument, patient=request.user, pk=pk)
@@ -173,7 +186,7 @@ def medical_document_download(request, pk):
 
 @sensitive_post_parameters()
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_http_methods(["GET", "POST"])
 def profile(request):
     user = request.user
@@ -215,7 +228,7 @@ def profile(request):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def profile_photo(request):
     photo = PatientProfile.objects.filter(user_id=request.user.pk).values_list(
@@ -228,7 +241,7 @@ def profile_photo(request):
 
 @sensitive_post_parameters()
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_http_methods(["GET", "POST"])
 def password_change(request):
     with translation.override("fr"):
@@ -239,8 +252,8 @@ def password_change(request):
                 if form.is_valid():
                     user = form.save(commit=False)
                     user.save(update_fields=["password"])
-                    PatientProfile.objects.update_or_create(
-                        user_id=user.pk, defaults={"password_changed_at": timezone.now()},
+                    PatientProfile.objects.filter(user_id=user.pk).update(
+                        password_changed_at=timezone.now(),
                     )
                     update_session_auth_hash(request, user)
                     messages.success(request, "Votre mot de passe a été modifié.")

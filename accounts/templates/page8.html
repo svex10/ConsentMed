@@ -1,0 +1,29 @@
+{% extends "accounts/professional_base.html" %}
+{% block title %}Historique des accès{% endblock %}
+{% block content %}
+<h1>Historique des accès</h1>
+<p class="professional-intro">Journal des accès réalisés depuis votre compte professionnel.</p>
+<form class="professional-filter" method="get">
+    {% for field in history_form %}
+        <div class="professional-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+    {% endfor %}
+    <button class="professional-button" type="submit">Filtrer</button>
+</form>
+<section class="professional-card">
+    <div class="professional-table-wrap"><table class="professional-table">
+        <thead><tr><th>Date et heure</th><th>Patient</th><th>Donnée</th><th>Résultat</th><th>Consentement</th></tr></thead>
+        <tbody>
+        {% for log in history_page %}
+            <tr><td>{{ log.accessed_at|date:"d/m/Y H:i" }}</td><td>{{ log.patient.get_full_name|default:log.patient.email }}</td><td>{{ log.data_label }}</td><td>{{ log.get_result_display }}</td><td>{% if log.consent_id %}#C-{{ log.consent_id|stringformat:"04d" }}{% else %}—{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="5">Aucun accès pour cette période.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% if history_page.has_other_pages %}
+<nav class="professional-pager" aria-label="Pagination">
+    {% if history_page.has_previous %}<a href="?page={{ history_page.previous_page_number }}">Précédent</a>{% endif %}
+    <span>Page {{ history_page.number }} sur {{ history_page.paginator.num_pages }}</span>
+    {% if history_page.has_next %}<a href="?page={{ history_page.next_page_number }}">Suivant</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

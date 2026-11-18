@@ -1,0 +1,44 @@
+{% extends "accounts/establishment_base.html" %}
+{% block title %}Services — ConsentMed{% endblock %}
+{% block content %}
+<h1>Services</h1>
+<p class="professional-intro">Organisez les équipes de {{ organization.nom }} et affectez les professionnels à un service.</p>
+
+<section class="professional-card">
+  <h2>Créer un service</h2>
+  <form method="post" action="{% url 'etablissement:service_create' %}" class="professional-form">
+    {% csrf_token %}
+    {% for field in service_form %}
+      <div class="professional-field">{{ field.label_tag }}{{ field }}{% if field.errors %}<ul class="professional-errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}</div>
+    {% endfor %}
+    <button class="professional-button" type="submit">Ajouter le service</button>
+  </form>
+</section>
+
+<section class="professional-card">
+  <h2>Services de l’établissement</h2>
+  <div class="professional-table-wrap">
+    <table class="professional-table">
+      <thead><tr><th>Service</th><th>Professionnels rattachés</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for service in services %}
+        <tr>
+          <td>{{ service.nom }}</td>
+          <td>{{ service.membre_count }}</td>
+          <td>
+            <a href="{% url 'etablissement:professionnels' %}?service={{ service.pk }}">Voir l’équipe</a>
+            {% if not service.membre_count %}
+              <form method="post" action="{% url 'etablissement:service_delete' service.pk %}" class="inline-action">
+                {% csrf_token %}<button class="text-action text-action--danger" type="submit">Supprimer</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">Aucun service n’a encore été créé.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

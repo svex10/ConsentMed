@@ -1,0 +1,35 @@
+{% extends "accounts/professional_base.html" %}
+{% block title %}Mes autorisations{% endblock %}
+{% block content %}
+<h1>Mes autorisations</h1>
+<p class="professional-intro">Seuls les consentements accordés à votre profil sont listés ici.</p>
+<form class="professional-filter" method="get">
+    <div class="professional-field"><label for="q">Rechercher un patient</label><input id="q" type="search" name="q" value="{{ search }}"></div>
+    <div class="professional-field"><label for="statut">Statut</label><select id="statut" name="statut"><option value="">Tous</option>{% for value,label in status_options %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="professional-button" type="submit">Filtrer</button>
+</form>
+<section class="professional-card">
+    <div class="professional-table-wrap"><table class="professional-table">
+        <thead><tr><th>Patient</th><th>Catégories autorisées</th><th>Finalité</th><th>Période</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+        {% for consent in consent_page %}
+            <tr>
+                <td>{{ consent.patient.get_full_name|default:consent.patient.email }}</td>
+                <td>{% for item in consent.categories.all %}<span class="professional-tag">{{ item.get_category_display }}</span>{% empty %}—{% endfor %}</td>
+                <td>{{ consent.get_purpose_display }}</td>
+                <td>{{ consent.starts_on|date:"d/m/Y" }} – {{ consent.ends_on|date:"d/m/Y" }}</td>
+                <td>{{ consent.effective_status_label }}</td>
+                <td>{% if consent.effective_status == "ACTIVE" %}<a href="{% url 'page7' %}?consent={{ consent.pk }}">Consulter</a>{% else %}Inactif{% endif %}</td>
+            </tr>
+        {% empty %}<tr><td colspan="6">Aucune autorisation ne correspond à ces filtres.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% if consent_page.has_other_pages %}
+<nav class="professional-pager" aria-label="Pagination">
+    {% if consent_page.has_previous %}<a href="?q={{ search|urlencode }}&statut={{ status|urlencode }}&page={{ consent_page.previous_page_number }}">Précédent</a>{% endif %}
+    <span>Page {{ consent_page.number }} sur {{ consent_page.paginator.num_pages }}</span>
+    {% if consent_page.has_next %}<a href="?q={{ search|urlencode }}&statut={{ status|urlencode }}&page={{ consent_page.next_page_number }}">Suivant</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

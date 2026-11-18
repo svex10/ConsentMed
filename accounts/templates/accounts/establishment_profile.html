@@ -1,0 +1,46 @@
+{% extends "accounts/establishment_base.html" %}
+{% block title %}Profil établissement — ConsentMed{% endblock %}
+{% block content %}
+<h1>Profil de l’établissement</h1>
+<p class="professional-intro">Mettez à jour les coordonnées, le logo et les justificatifs de votre structure.</p>
+<section id="informations" class="professional-card">
+  <div class="professional-profile-heading">
+    {% if organization.logo %}
+      <img class="professional-avatar professional-avatar--large" src="{% url 'establishment_logo' %}" alt="">
+    {% else %}
+      <span class="professional-avatar professional-avatar--large" aria-hidden="true">{{ organization.nom|first|upper }}</span>
+    {% endif %}
+    <div>
+      <h2>{{ organization.nom }}</h2>
+      <span class="professional-status professional-status--ok">{{ organization.get_statut_display }}</span>
+    </div>
+  </div>
+  <p><strong>Type :</strong> {{ organization.get_type_display|default:organization.type }}</p>
+  <p><strong>Identifiant légal :</strong> {{ organization.identifiant_legal }}</p>
+  <p><strong>Ville :</strong> {{ organization.ville }}</p>
+  <form method="post" enctype="multipart/form-data" class="professional-form">
+    {% csrf_token %}
+    {% for field in profile_form %}
+      <div class="professional-field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small class="professional-help">{{ field.help_text }}</small>{% endif %}</div>
+    {% endfor %}
+    <button class="professional-button" type="submit" name="save_profile">Enregistrer les coordonnées et le logo</button>
+  </form>
+</section>
+<section id="justificatifs" class="professional-card">
+  <h2>Justificatifs</h2>
+  <ul>
+    {% for document in documents %}
+      <li>{{ document.nom }} — ajouté le {{ document.ajoute_le|date:"d/m/Y" }} · <a href="{% url 'establishment_document' document.pk %}">Télécharger le PDF</a></li>
+    {% empty %}
+      <li>Aucun justificatif enregistré.</li>
+    {% endfor %}
+  </ul>
+  <form method="post" enctype="multipart/form-data" class="professional-form">
+    {% csrf_token %}
+    {% for field in document_form %}
+      <div class="professional-field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small class="professional-help">{{ field.help_text }}</small>{% endif %}</div>
+    {% endfor %}
+    <button class="professional-button" type="submit" name="upload_document">Ajouter un justificatif PDF</button>
+  </form>
+</section>
+{% endblock %}

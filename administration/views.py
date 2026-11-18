@@ -22,6 +22,8 @@ from .forms import (
 )
 from .policy import BUSINESS, ROLES, console_required, has_patient_data, protected, role_of
 from .services import audit, service_states
+from patients.models import ConsentProfessional
+from .services import assign_user_role
 
 class ConnexionView(LoginView):
     template_name = 'administration/connexion.html'
@@ -71,11 +73,6 @@ def utilisateurs(request):
     context.update(q=q, role=role, statut=statut, roles=ROLES)
     return render(request, 'administration/utilisateurs.html', context)
 
-def assign_role(user, role):
-    group = Group.objects.get(name=role)
-    user.groups.remove(*Group.objects.filter(name__in=ROLES[:3]))
-    user.groups.add(group)
-
 @console_required('manage_users')
 def utilisateur_form(request, pk=None):
     user = get_object_or_404(get_user_model(), pk=pk) if pk else None
@@ -89,7 +86,7 @@ def utilisateur_form(request, pk=None):
     if request.method == 'POST' and form.is_valid():
         with transaction.atomic():
             account = form.save()
-            assign_role(account, form.cleaned_data['role'])
+            assign_user_role(account, form.cleaned_data['role'])
             audit(request, 'Modification utilisateur' if user else 'Création utilisateur',
                 f'Compte {account.username} ; rôle {form.cleaned_data["role"]}.')
         messages.success(request, 'Le compte a été enregistré.')
@@ -108,8 +105,15 @@ def changer_statut_utilisateur(request, pk):
         action = request.POST.get('action')
         if action not in ['activer','desactiver']:
             return HttpResponseBadRequest('Action non reconnue.')
+        professional = ConsentProfessional.objects.filter(user=user).first()
+        if action == 'activer' and professional and professional.verification_status != ConsentProfessional.VerificationStatus.APPROVED:
+            messages.error(request, 'Vérifiez le profil professionnel avant d’activer ce compte.')
+            return redirect('administration:utilisateurs')
         user.is_active = action == 'activer'
         user.save(update_fields=['is_active'])
+        if professional:
+            professional.is_active = user.is_active
+            professional.save(update_fields=['is_active'])
         audit(request, 'Statut utilisateur', f'Compte {user.username} : {action}.')
     messages.success(request, 'Le statut du compte a été mis à jour.')
     return redirect('administration:utilisateurs')
@@ -239,6 +243,9 @@ def etablissement_statut(request, pk):
         else:
             org.statut,org.motif = target,motif
             org.save(update_fields=['statut','motif','modifie_le'])
+            if org.compte_responsable_id:
+                org.compte_responsable.is_active = target == 'approved'
+                org.compte_responsable.save(update_fields=['is_active'])
             audit(request,'Statut établissement',f'{org.nom} : {org.get_statut_display()}. {motif}',
                 'warning' if target in ['rejected','suspended'] else 'info')
             messages.success(request,'Le statut a été mis à jour.')

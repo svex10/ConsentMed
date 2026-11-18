@@ -1,11 +1,55 @@
 import ipaddress
 import logging
+from hashlib import sha256
 
+from django.contrib.auth.models import Group, Permission
 from django.db import DatabaseError, connection, transaction
-from .models import EvenementSecurite
+from django.utils import timezone
+
+from .models import EvenementSecurite, ProfessionnelEtablissement
 
 
 logger = logging.getLogger(__name__)
+
+
+def assign_user_role(user, role):
+    from .policy import BUSINESS, ROLES
+
+    if role not in ROLES[:3]:
+        raise ValueError("Seuls les rôles d’inscription patient, professionnel et établissement sont acceptés.")
+
+    group, created = Group.objects.get_or_create(name=role)
+    if created:
+        codes = [code for code, _, allowed_roles in BUSINESS if role in allowed_roles]
+        permissions = list(Permission.objects.filter(
+            content_type__app_label="administration",
+            content_type__model="habilitation",
+            codename__in=codes,
+        ))
+        if len(permissions) != len(codes):
+            raise RuntimeError("Les permissions d’administration ne sont pas initialisées. Exécutez les migrations.")
+        group.permissions.add(*permissions)
+
+    user.groups.remove(*Group.objects.filter(name__in=ROLES[:3]))
+    user.groups.add(group)
+
+
+def invitation_digest(token):
+    return sha256(token.encode('utf-8')).hexdigest()
+
+
+def valid_professional_invitation(token, *, lock=False):
+    if not token or len(token) > 100:
+        return None
+    invitations = ProfessionnelEtablissement.objects.filter(
+        invitation_hash=invitation_digest(token),
+        statut=ProfessionnelEtablissement.Statut.INVITE,
+        invitation_expire_le__gt=timezone.now(),
+    )
+    if lock:
+        invitations = invitations.select_for_update()
+    return invitations.select_related('etablissement', 'service').first()
+
 
 def audit(request, kind, detail, severity='info', actor=None):
     user = actor or getattr(request, 'user', None)

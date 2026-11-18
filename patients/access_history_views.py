@@ -1,7 +1,6 @@
 import csv
 
 from django import forms
-from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.http import HttpResponse, StreamingHttpResponse
 from django.shortcuts import render
@@ -10,7 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from .models import AccessLog, Consent, ConsentProfessional
-from .views import account_context
+from .views import account_context, patient_required
 
 
 CSV_LINE_CONTROLS = str.maketrans({"\r": " ", "\n": " ", "\t": " ", "\x00": ""})
@@ -77,7 +76,7 @@ def filtered_history(request):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def access_history(request):
     form, logs, parameters = filtered_history(request)
@@ -128,7 +127,7 @@ def csv_rows(logs, current_timezone):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def access_history_csv(request):
     form, logs, _ = filtered_history(request)

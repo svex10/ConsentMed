@@ -55,21 +55,24 @@ class PatientProfileForm(forms.ModelForm):
         return birth_date
 
     def clean_photo_upload(self):
-        upload = self.cleaned_data["photo_upload"]
-        if not upload:
-            return None
-        if upload.size > 5 * 1024 * 1024:
-            raise forms.ValidationError("La photo doit peser au maximum 5 Mo.")
+        return process_profile_photo(self.cleaned_data["photo_upload"])
 
-        try:
-            with Image.open(upload, formats=("JPEG", "PNG", "WEBP")) as image:
-                if image.width * image.height > 24_000_000:
-                    raise forms.ValidationError("Choisissez une photo de 24 mégapixels ou moins.")
-                oriented = ImageOps.exif_transpose(image).convert("RGBA")
-                thumbnail = ImageOps.fit(oriented, (192, 192), Image.Resampling.LANCZOS)
-                thumbnail.info.clear()
-                with BytesIO() as buffer:
-                    thumbnail.save(buffer, format="PNG")
-                    return buffer.getvalue()
-        except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as error:
-            raise forms.ValidationError("Choisissez une image JPG, PNG ou WebP valide.") from error
+
+def process_profile_photo(upload):
+    if not upload:
+        return None
+    if upload.size > 5 * 1024 * 1024:
+        raise forms.ValidationError("La photo doit peser au maximum 5 Mo.")
+
+    try:
+        with Image.open(upload, formats=("JPEG", "PNG", "WEBP")) as image:
+            if image.width * image.height > 24_000_000:
+                raise forms.ValidationError("Choisissez une photo de 24 mégapixels ou moins.")
+            oriented = ImageOps.exif_transpose(image).convert("RGBA")
+            thumbnail = ImageOps.fit(oriented, (192, 192), Image.Resampling.LANCZOS)
+            thumbnail.info.clear()
+            with BytesIO() as buffer:
+                thumbnail.save(buffer, format="PNG")
+                return buffer.getvalue()
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as error:
+        raise forms.ValidationError("Choisissez une image JPG, PNG ou WebP valide.") from error

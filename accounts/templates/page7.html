@@ -1,0 +1,21 @@
+{% extends "accounts/professional_base.html" %}
+{% block title %}Dossier autorisé{% endblock %}
+{% block content %}
+<h1>Dossier médical autorisé</h1>
+<p class="professional-intro">{{ consent.patient.get_full_name|default:consent.patient.email }} — consultation enregistrée dans l’historique des accès.</p>
+<section class="professional-alert">
+    Consentement {{ consent.get_purpose_display }} valable du {{ consent.starts_on|date:"d/m/Y" }} au {{ consent.ends_on|date:"d/m/Y" }}.
+</section>
+<div class="professional-grid">
+    {% for category in categories %}
+        <section class="professional-card">
+            <h2>{{ category.label }}</h2>
+            {% for document in category.documents %}
+                <p><strong>{{ document.title }}</strong> · {{ document.document_date|date:"d/m/Y" }}</p>
+                {% if document.summary %}<p>{{ document.summary }}</p>{% endif %}
+            {% empty %}<p>Aucun document dans cette catégorie.</p>{% endfor %}
+        </section>
+    {% endfor %}
+</div>
+<a href="{% url 'page6' %}">Retour aux autorisations</a>
+{% endblock %}

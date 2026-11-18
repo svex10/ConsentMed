@@ -1,0 +1,52 @@
+{% extends "accounts/establishment_base.html" %}
+{% block title %}Demandes d’accès — ConsentMed{% endblock %}
+{% block content %}
+<h1>Demandes d’accès</h1>
+<p class="professional-intro">Suivez les demandes adressées par les professionnels rattachés. Le patient reste seul décisionnaire de l’autorisation.</p>
+
+<section class="professional-card">
+  <form method="get" class="professional-filter">
+    <div class="professional-field"><label for="q">Recherche</label><input id="q" name="q" value="{{ query }}" placeholder="N° de demande, professionnel ou finalité"></div>
+    <div class="professional-field">
+      <label for="service">Service</label>
+      <select id="service" name="service"><option value="">Tous les services</option>{% for service in services %}<option value="{{ service.pk }}" {% if service_filter == service.pk|stringformat:"s" %}selected{% endif %}>{{ service.nom }}</option>{% endfor %}</select>
+    </div>
+    <div class="professional-field">
+      <label for="statut">Statut</label>
+      <select id="statut" name="statut"><option value="">Tous les statuts</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </div>
+    <button class="professional-button" type="submit">Filtrer</button>
+  </form>
+  <div class="professional-alert professional-alert--warning">Cette page est un suivi uniquement : l’établissement ne peut ni accepter ni refuser une demande à la place du patient.</div>
+  <div class="professional-table-wrap">
+    <table class="professional-table">
+      <thead><tr><th>Demande</th><th>Professionnel</th><th>Finalité</th><th>Catégories</th><th>Statut</th><th>Date</th></tr></thead>
+      <tbody>
+      {% for access_request in request_page %}
+        <tr>
+          <td>#R-{{ access_request.pk|stringformat:"04d" }}<br><span class="professional-muted">Patient non identifié</span></td>
+          <td>{{ access_request.professional.name }}<br><span class="professional-muted">{{ access_request.professional.specialty }}</span></td>
+          <td>{{ access_request.get_purpose_display }}</td>
+          <td>{% for label in access_request.category_labels %}<span class="professional-tag">{{ label }}</span>{% empty %}—{% endfor %}</td>
+          <td>
+            {% if access_request.status == "PENDING" %}<span class="professional-status professional-status--pending">{{ access_request.get_status_display }}</span>
+            {% elif access_request.status == "APPROVED" %}<span class="professional-status professional-status--ok">{{ access_request.get_status_display }}</span>
+            {% else %}<span class="professional-status professional-status--off">{{ access_request.get_status_display }}</span>{% endif %}
+          </td>
+          <td>{{ access_request.created_at|date:"d/m/Y H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">Aucune demande d’accès pour les filtres choisis.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if request_page.has_other_pages %}
+    <nav class="professional-pager" aria-label="Pagination">
+      {% if request_page.has_previous %}<a href="?q={{ query|urlencode }}&service={{ service_filter }}&statut={{ status_filter }}&page={{ request_page.previous_page_number }}">Précédent</a>{% endif %}
+      <span>Page {{ request_page.number }} sur {{ request_page.paginator.num_pages }}</span>
+      {% if request_page.has_next %}<a href="?q={{ query|urlencode }}&service={{ service_filter }}&statut={{ status_filter }}&page={{ request_page.next_page_number }}">Suivant</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

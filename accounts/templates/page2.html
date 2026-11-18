@@ -1,0 +1,33 @@
+{% extends "accounts/professional_base.html" %}
+{% block title %}Mon profil professionnel{% endblock %}
+{% block content %}
+<h1>Mon profil professionnel</h1>
+<p class="professional-intro">Modifiez vos coordonnées. Le numéro d’ordre et la vérification restent gérés par l’administration.</p>
+<section class="professional-card">
+    <form method="post" enctype="multipart/form-data" class="professional-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+    <div class="professional-profile-heading">
+        {% if profile.photo %}
+            <img class="professional-avatar professional-avatar--large" src="{% url 'professional_photo' %}" alt="">
+        {% else %}
+            <span class="professional-avatar professional-avatar--large" aria-hidden="true">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</span>
+        {% endif %}
+        <div class="professional-photo-field">
+            {{ form.photo_upload.label_tag }}
+            {{ form.photo_upload }}
+            {% if form.photo_upload.help_text %}<small class="professional-help">{{ form.photo_upload.help_text }}</small>{% endif %}
+            {{ form.photo_upload.errors }}
+        </div>
+    </div>
+    <p>Vérification : <span class="professional-status professional-status--ok">{{ profile.get_verification_status_display }}</span></p>
+    <p class="professional-muted">Numéro d’ordre : {{ profile.registration_number|default:"Non renseigné" }}</p>
+        {% for field in form %}
+            {% if field.name != "photo_upload" %}
+                <div class="professional-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+            {% endif %}
+        {% endfor %}
+        <button class="professional-button" type="submit">Enregistrer mon profil</button>
+    </form>
+</section>
+{% endblock %}

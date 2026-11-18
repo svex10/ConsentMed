@@ -209,7 +209,10 @@ def document_resource(document, subject, site_url, request):
 
 
 def build_export(request, types, scope, today):
-    patient = request.user
+    return build_export_for_patient(request, request.user, types, scope, today)
+
+
+def build_export_for_patient(request, patient, types, scope, today):
     site_url = request.build_absolute_uri(get_script_prefix())
     patient_id = patient_fhir_id(patient)
     patient_identifier = {"system": f"{site_url}fhir/patient-ids", "value": patient_id}

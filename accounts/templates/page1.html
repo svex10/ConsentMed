@@ -1,0 +1,35 @@
+{% extends "accounts/professional_base.html" %}
+{% block title %}Tableau de bord professionnel{% endblock %}
+{% block content %}
+<h1>Tableau de bord professionnel</h1>
+<p class="professional-intro">Bonjour {{ request.user.first_name|default:request.user.email }}, voici votre activité réelle.</p>
+<div class="professional-grid">
+    <section class="professional-card"><span class="professional-muted">Patients accessibles</span><div class="professional-stat">{{ statistics.patients_accessibles }}</div></section>
+    <section class="professional-card"><span class="professional-muted">Autorisations expirant sous 7 jours</span><div class="professional-stat">{{ statistics.expirent_bientot }}</div></section>
+    <section class="professional-card"><span class="professional-muted">Demandes en attente</span><div class="professional-stat">{{ statistics.demandes_en_attente }}</div></section>
+    <section class="professional-card"><span class="professional-muted">Consultations aujourd’hui</span><div class="professional-stat">{{ statistics.consultations_aujourdhui }}</div></section>
+</div>
+<div class="professional-actions"><a class="professional-button" href="{% url 'page3' %}">Envoyer une demande d’accès</a><a class="professional-button professional-button--secondary" href="{% url 'page6' %}">Voir mes autorisations</a></div>
+<section class="professional-card">
+    <h2>Derniers accès au dossier</h2>
+    <div class="professional-table-wrap"><table class="professional-table">
+        <thead><tr><th>Date</th><th>Patient</th><th>Donnée</th><th>Résultat</th></tr></thead>
+        <tbody>
+        {% for log in recent_logs %}
+            <tr><td>{{ log.accessed_at|date:"d/m/Y H:i" }}</td><td>{{ log.patient.get_full_name|default:log.patient.email }}</td><td>{{ log.data_label }}</td><td>{{ log.get_result_display }}</td></tr>
+        {% empty %}<tr><td colspan="4">Aucun accès enregistré.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+<section class="professional-card">
+    <h2>Autorisations bientôt expirées</h2>
+    <div class="professional-table-wrap"><table class="professional-table">
+        <thead><tr><th>Patient</th><th>Fin</th><th>Finalité</th><th></th></tr></thead>
+        <tbody>
+        {% for consent in expiring_consents %}
+            <tr><td>{{ consent.patient.get_full_name|default:consent.patient.email }}</td><td>{{ consent.ends_on|date:"d/m/Y" }}</td><td>{{ consent.get_purpose_display }}</td><td><a href="{% url 'page7' %}?consent={{ consent.pk }}">Consulter</a></td></tr>
+        {% empty %}<tr><td colspan="4">Aucune autorisation n’expire dans les 7 prochains jours.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}

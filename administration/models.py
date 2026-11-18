@@ -28,8 +28,17 @@ class Etablissement(models.Model):
     ville = models.CharField(max_length=100)
     adresse = models.CharField(max_length=240, blank=True)
     responsable = models.CharField(max_length=120)
+    fonction_responsable = models.CharField(max_length=120, blank=True)
     email = models.EmailField(blank=True)
     telephone = models.CharField(max_length=30, blank=True)
+    logo = models.BinaryField("Logo de l’établissement", null=True, blank=True, editable=False)
+    compte_responsable = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='etablissement_responsable',
+    )
     statut = models.CharField(max_length=20, choices=Statut.choices, default=Statut.EN_ATTENTE)
     motif = models.CharField(max_length=500, blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)
@@ -44,6 +53,137 @@ class Justificatif(models.Model):
     nom = models.CharField(max_length=150)
     fichier = models.FileField(upload_to=document_path, storage=private_storage)
     ajoute_le = models.DateTimeField(auto_now_add=True)
+
+
+class ServiceEtablissement(models.Model):
+    etablissement = models.ForeignKey(
+        Etablissement, on_delete=models.CASCADE, related_name='services',
+    )
+    nom = models.CharField(max_length=100)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ('nom', 'pk')
+        constraints = [
+            models.UniqueConstraint(
+                fields=('etablissement', 'nom'),
+                name='administration_service_name_unique',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.nom} — {self.etablissement.nom}'
+
+
+class ProfessionnelEtablissement(models.Model):
+    class Statut(models.TextChoices):
+        INVITE = 'invited', 'Invitation envoyée'
+        ACTIF = 'active', 'Actif'
+        SUSPENDU = 'suspended', 'Suspendu'
+        RETIRE = 'revoked', 'Retiré'
+
+    etablissement = models.ForeignKey(
+        Etablissement, on_delete=models.CASCADE, related_name='equipe',
+    )
+    professionnel = models.ForeignKey(
+        'patients.ConsentProfessional', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='etablissements',
+    )
+    service = models.ForeignKey(
+        ServiceEtablissement, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='professionnels',
+    )
+    nom = models.CharField(max_length=150)
+    email = models.EmailField()
+    specialite = models.CharField(max_length=100)
+    statut = models.CharField(
+        max_length=12, choices=Statut.choices, default=Statut.INVITE,
+    )
+    invitation_hash = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    invitation_expire_le = models.DateTimeField(null=True, blank=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    accepte_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ('nom', 'pk')
+        constraints = [
+            models.UniqueConstraint(
+                fields=('etablissement', 'email'),
+                name='administration_team_email_unique',
+            ),
+            models.UniqueConstraint(
+                fields=('etablissement', 'professionnel'),
+                condition=models.Q(professionnel__isnull=False),
+                name='administration_team_professional_unique',
+            ),
+        ]
+
+    @property
+    def est_actif(self):
+        return bool(
+            self.statut == self.Statut.ACTIF
+            and self.professionnel_id
+            and self.professionnel.is_active
+            and self.professionnel.verification_status
+            == self.professionnel.VerificationStatus.APPROVED
+            and self.professionnel.user_id
+            and self.professionnel.user.is_active
+        )
+
+    @property
+    def statut_affiche(self):
+        if self.statut == self.Statut.INVITE:
+            return self.Statut.INVITE.label
+        if self.statut == self.Statut.SUSPENDU:
+            return self.Statut.SUSPENDU.label
+        if self.statut == self.Statut.RETIRE:
+            return self.Statut.RETIRE.label
+        if self.est_actif:
+            return 'Actif'
+        return 'En attente de vérification'
+
+    def __str__(self):
+        return f'{self.nom} — {self.etablissement.nom}'
+
+
+class EchangeEtablissement(models.Model):
+    expediteur = models.ForeignKey(
+        Etablissement, on_delete=models.PROTECT, related_name='echanges_envoyes',
+    )
+    destinataire = models.ForeignKey(
+        Etablissement, on_delete=models.PROTECT, related_name='echanges_recus',
+    )
+    patient = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='echanges_etablissement',
+    )
+    professionnel = models.ForeignKey(
+        'patients.ConsentProfessional', on_delete=models.PROTECT,
+        related_name='echanges_etablissement',
+    )
+    consentement = models.ForeignKey(
+        'patients.Consent', on_delete=models.PROTECT, related_name='echanges_etablissement',
+    )
+    empreinte_consentement = models.CharField(max_length=64, default='', editable=False)
+    cree_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='echanges_etablissement_crees',
+    )
+    ressources = models.JSONField(default=list)
+    contenu_fhir = models.TextField()
+    cree_le = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ('-cree_le', '-pk')
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(expediteur=models.F('destinataire')),
+                name='administration_exchange_distinct_orgs',
+            ),
+        ]
+
+    def __str__(self):
+        return f'Échange #{self.pk} — {self.expediteur} vers {self.destinataire}'
+
 
 class EvenementSecurite(models.Model):
     class Gravite(models.TextChoices):

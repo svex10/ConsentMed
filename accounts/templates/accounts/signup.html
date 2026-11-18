@@ -28,8 +28,11 @@
       <span class="current">2 Vos informations</span>
     </div>
  
-    <form class="form-card wide" method="post" action="{% url 'signup' %}?role={{ role }}">
+    <form class="form-card wide" method="post" action="{% url 'signup' %}?role={{ role }}{% if invitation_token %}&amp;invitation={{ invitation_token|urlencode }}{% endif %}">
       {% csrf_token %}
+      {% if invitation %}
+        <div class="alert" role="status">Invitation de {{ invitation.etablissement.nom }} · service {{ invitation.service.nom }}. Utilisez l’adresse email invitée.</div>
+      {% endif %}
       {% if error %}
         <div class="alert" role="alert">{{ error }}</div>
       {% endif %}
@@ -64,26 +67,26 @@
       <p class="subtitle">Renseignez vos informations pour rejoindre ConsentMed.</p>
  
       <div class="grid-2">
-        <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" required></div>
-        <div class="field"><label for="prenom">Prénom</label><input id="prenom" name="prenom" required></div>
-        <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required autocomplete="email"></div>
-        <div class="field"><label for="tel">Téléphone</label><input type="tel" id="tel" name="telephone" placeholder="+212 6 00 00 00 00"></div>
+        <div class="field"><label for="nom">Nom</label><input id="nom" name="nom" value="{{ request.POST.nom }}" required></div>
+        <div class="field"><label for="prenom">Prénom</label><input id="prenom" name="prenom" value="{{ request.POST.prenom }}" required></div>
+        <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" value="{% if request.POST.email %}{{ request.POST.email }}{% elif invitation %}{{ invitation.email }}{% endif %}" required autocomplete="email"></div>
+        <div class="field"><label for="tel">Téléphone</label><input type="tel" id="tel" name="telephone" value="{{ request.POST.telephone }}" placeholder="+212 6 00 00 00 00"></div>
         <div class="field">
           <label for="profession">Profession</label>
-          <input id="profession" name="profession" list="dl-profession" placeholder="Choisir ou saisir…" autocomplete="off" required>
+          <input id="profession" name="profession" value="{{ request.POST.profession }}" list="dl-profession" placeholder="Choisir ou saisir…" autocomplete="off" required>
         </div>
         <div class="field">
           <label for="specialite">Spécialité</label>
-          <input id="specialite" name="specialite" list="dl-specialite" placeholder="Choisir ou saisir…" autocomplete="off" required>
+          <input id="specialite" name="specialite" value="{% if request.POST.specialite %}{{ request.POST.specialite }}{% elif invitation %}{{ invitation.specialite }}{% endif %}" list="dl-specialite" placeholder="Choisir ou saisir…" autocomplete="off" required>
         </div>
         <div class="field full">
           <label for="ordre">Numéro d’ordre professionnel</label>
-          <input id="ordre" name="numero_ordre" placeholder="MED-MA-00000" required>
+          <input id="ordre" name="numero_ordre" value="{{ request.POST.numero_ordre }}" placeholder="MED-MA-00000" required>
           <span class="hint">Il sera vérifié avant l’activation de votre compte.</span>
         </div>
         <div class="field full">
           <label for="etab">Établissement de rattachement (optionnel)</label>
-          <input id="etab" name="etablissement" list="dl-etablissement" placeholder="Choisir ou saisir…" autocomplete="off">
+          <input id="etab" name="etablissement" value="{% if request.POST.etablissement %}{{ request.POST.etablissement }}{% elif invitation %}{{ invitation.etablissement.nom }}{% endif %}" list="dl-etablissement" placeholder="Choisir ou saisir…" autocomplete="off">
         </div>
       </div>
  
@@ -93,32 +96,37 @@
       <p class="subtitle">Renseignez les informations de votre structure et de son responsable.</p>
  
       <div class="grid-2">
-        <div class="field full"><label for="raison">Nom de l’établissement</label><input id="raison" name="nom_etablissement" required></div>
+        <div class="field full"><label for="raison">Nom de l’établissement</label><input id="raison" name="nom_etablissement" value="{{ request.POST.nom_etablissement }}" required></div>
         <div class="field">
           <label for="type_etab">Type d’établissement</label>
-          <input id="type_etab" name="type_etablissement" list="dl-type-etab" placeholder="Choisir ou saisir…" autocomplete="off" required>
+          <select id="type_etab" name="type_etablissement" required>
+            <option value="">Choisir…</option>
+            {% for value, label in establishment_types %}
+              <option value="{{ value }}" {% if request.POST.type_etablissement == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
         </div>
         <div class="field">
           <label for="agrement">N° d’autorisation / ICE</label>
-          <input id="agrement" name="numero_autorisation" required>
+          <input id="agrement" name="numero_autorisation" value="{{ request.POST.numero_autorisation }}" required>
           <span class="hint">Numéro officiel, vérifié avant l’activation du compte.</span>
         </div>
         <div class="field">
           <label for="ville">Ville</label>
-          <input id="ville" name="ville" list="dl-ville" placeholder="Choisir ou saisir…" autocomplete="off" required>
+          <input id="ville" name="ville" value="{{ request.POST.ville }}" list="dl-ville" placeholder="Choisir ou saisir…" autocomplete="off" required>
         </div>
-        <div class="field"><label for="adresse">Adresse</label><input id="adresse" name="adresse" required></div>
-        <div class="field"><label for="email">Email de l’établissement</label><input type="email" id="email" name="email" required autocomplete="email"></div>
-        <div class="field"><label for="tel">Téléphone</label><input type="tel" id="tel" name="telephone" placeholder="+212 5 22 00 00 00" required></div>
+        <div class="field"><label for="adresse">Adresse</label><input id="adresse" name="adresse" value="{{ request.POST.adresse }}" required></div>
+        <div class="field"><label for="email">Email de l’établissement</label><input type="email" id="email" name="email" value="{{ request.POST.email }}" required autocomplete="email"></div>
+        <div class="field"><label for="tel">Téléphone</label><input type="tel" id="tel" name="telephone" value="{{ request.POST.telephone }}" placeholder="+212 5 22 00 00 00" required></div>
       </div>
  
       <div class="form-section">Responsable du compte</div>
       <div class="grid-2">
-        <div class="field"><label for="resp_nom">Nom</label><input id="resp_nom" name="responsable_nom" required></div>
-        <div class="field"><label for="resp_prenom">Prénom</label><input id="resp_prenom" name="responsable_prenom" required></div>
+        <div class="field"><label for="resp_nom">Nom</label><input id="resp_nom" name="responsable_nom" value="{{ request.POST.responsable_nom }}" required></div>
+        <div class="field"><label for="resp_prenom">Prénom</label><input id="resp_prenom" name="responsable_prenom" value="{{ request.POST.responsable_prenom }}" required></div>
         <div class="field full">
           <label for="resp_fonction">Fonction</label>
-          <input id="resp_fonction" name="responsable_fonction" list="dl-fonction" placeholder="Choisir ou saisir…" autocomplete="off" required>
+          <input id="resp_fonction" name="responsable_fonction" value="{{ request.POST.responsable_fonction }}" list="dl-fonction" placeholder="Choisir ou saisir…" autocomplete="off" required>
         </div>
       </div>
       {% endif %}

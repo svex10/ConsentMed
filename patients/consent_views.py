@@ -2,7 +2,6 @@ import json
 from uuid import UUID, uuid4
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Exists, Q
@@ -21,7 +20,7 @@ from .consent_forms import (
 )
 from .consent_integrity import compare_fingerprints
 from .models import AccessLog, AccessRequest, Consent, ConsentCategory, ConsentProfessional, MedicalDocument
-from .views import account_context
+from .views import account_context, patient_required
 
 
 SESSION_KEY = "patients_consent_form"
@@ -180,7 +179,7 @@ def prepare_access_request(request, request_pk):
 
 @sensitive_post_parameters()
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_http_methods(["GET", "HEAD", "POST"])
 @csrf_protect
 def consent_create(request, request_pk=None):
@@ -325,7 +324,7 @@ def consent_create(request, request_pk=None):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def consent_detail(request, pk):
     today = timezone.localdate()
@@ -436,7 +435,7 @@ def save_consent_edit(current_consent, consent, cleaned, categories_before):
 
 @sensitive_post_parameters()
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_http_methods(["GET", "HEAD", "POST"])
 def consent_edit(request, pk):
     today = timezone.localdate()
@@ -477,7 +476,7 @@ def consent_edit(request, pk):
 
 @sensitive_post_parameters()
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_http_methods(["GET", "HEAD", "POST"])
 @csrf_protect
 def consent_revoke(request, pk):

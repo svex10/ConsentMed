@@ -1,5 +1,4 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -8,11 +7,11 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_POST, require_safe
 
 from .models import AccessRequest
-from .views import account_context
+from .views import account_context, patient_required
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_safe
 def access_requests(request):
     pending = AccessRequest.objects.filter(
@@ -27,7 +26,7 @@ def access_requests(request):
 
 
 @never_cache
-@login_required(login_url="login")
+@patient_required
 @require_POST
 @csrf_protect
 def access_request_refuse(request, pk):

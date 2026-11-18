@@ -1,0 +1,26 @@
+{% extends "accounts/establishment_base.html" %}
+{% block title %}Créer un échange FHIR — ConsentMed{% endblock %}
+{% block content %}
+<h1>Créer un échange FHIR</h1>
+<p class="professional-intro">L’échange est interne à ConsentMed et limité à un consentement actif. Aucun envoi externe n’est effectué.</p>
+<section class="professional-card">
+  <div class="professional-alert professional-alert--warning">
+    Le patient reste décisionnaire de ses autorisations. L’identifiant saisi est privé : il n’apparaît pas dans l’adresse de la page. Le patient et le consentement seront inclus dans le bundle FHIR.
+  </div>
+  <form method="post" action="{% url 'etablissement:exchange_create' %}" class="professional-form">
+    {% csrf_token %}
+    {% for field in exchange_form %}
+      <div class="professional-field">
+        {{ field.label_tag }}{{ field }}
+        {% if field.name == "patient_code" %}<small class="professional-help">Saisissez le code privé communiqué par le patient.</small>{% endif %}
+        {% if field.name == "consentement" %}<small class="professional-help">Après avoir renseigné le code patient et le professionnel, chargez les consentements actifs avant de choisir celui à utiliser.</small>{% endif %}
+        {% if field.errors %}<ul class="professional-errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="professional-actions">
+      <button class="professional-button professional-button--secondary" type="submit" name="load_consents" value="1">Charger les consentements actifs</button>
+      {% if consent_loaded %}<button class="professional-button" type="submit" name="send_exchange" value="1">Créer l’échange sécurisé</button>{% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

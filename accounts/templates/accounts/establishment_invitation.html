@@ -1,0 +1,41 @@
+{% extends "accounts/base.html" %}
+{% block title %}Invitation professionnelle — ConsentMed{% endblock %}
+{% block content %}
+<main class="centered">
+  {% include "accounts/_logo.html" %}
+  <section class="form-card wide">
+    {% if accepted %}
+      <h1>Invitation déjà acceptée</h1>
+      <p class="subtitle">Votre rattachement à {{ invitation.etablissement.nom }} est enregistré.</p>
+      <p>Statut : {{ invitation.statut_affiche }}.</p>
+    {% else %}
+      <h1>Rejoindre {{ invitation.etablissement.nom }}</h1>
+      <p class="subtitle">
+        Invitation adressée à {{ invitation.email }} pour le service
+        {{ invitation.service.nom|default:"à définir" }}.
+      </p>
+      {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+      {% if user.is_authenticated %}
+        {% if error %}
+          <p>Déconnectez-vous, puis reconnectez-vous avec l’adresse invitée.</p>
+          <form method="post" action="{% url 'patients:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-block">Changer de compte</button>
+          </form>
+        {% else %}
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-block">Accepter l’invitation</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <p>Connectez-vous avec l’adresse invitée, ou créez un compte professionnel pour continuer.</p>
+        <div class="professional-actions">
+          <a class="professional-button" href="{{ login_url }}">Se connecter</a>
+          <a class="professional-button professional-button--secondary" href="{{ signup_url }}">Créer un compte professionnel</a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

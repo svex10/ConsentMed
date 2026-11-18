@@ -1,0 +1,52 @@
+{% extends "accounts/establishment_base.html" %}
+{% block title %}Tableau de bord établissement — ConsentMed{% endblock %}
+{% block content %}
+<h1>Tableau de bord</h1>
+<p class="professional-intro">Vue d’ensemble de l’activité de {{ organization.nom }}.</p>
+
+<section class="professional-grid" aria-label="Indicateurs de l’établissement">
+  <article class="professional-card">
+    <span class="professional-muted">Professionnels actifs</span>
+    <div class="professional-stat">{{ professional_count }}</div>
+  </article>
+  <article class="professional-card">
+    <span class="professional-muted">Services</span>
+    <div class="professional-stat">{{ service_count }}</div>
+  </article>
+  <article class="professional-card">
+    <span class="professional-muted">Demandes en attente</span>
+    <div class="professional-stat">{{ pending_request_count }}</div>
+  </article>
+  <article class="professional-card">
+    <span class="professional-muted">Échanges envoyés ce mois</span>
+    <div class="professional-stat">{{ monthly_exchange_count }}</div>
+  </article>
+</section>
+
+<section class="professional-card">
+  <h2>Activité sur 30 jours</h2>
+  <p class="professional-muted">Demandes d’accès reçues et échanges FHIR internes envoyés ou reçus.</p>
+  <div class="activity-chart" role="img" aria-label="Activité quotidienne sur les 30 derniers jours">
+    {% for day in activity_chart %}
+      <span class="activity-chart__bar" style="height: {{ day.height }}%" title="{{ day.date|date:'d/m' }} : {{ day.count }}"></span>
+    {% endfor %}
+  </div>
+  <div class="activity-chart__labels"><span>{{ activity_start|date:"d/m" }}</span><span>{{ activity_end|date:"d/m" }}</span></div>
+</section>
+
+<section class="professional-card">
+  <h2>Activité récente</h2>
+  <div class="professional-table-wrap">
+    <table class="professional-table">
+      <thead><tr><th>Date</th><th>Activité</th><th>Détail</th></tr></thead>
+      <tbody>
+      {% for item in recent_activity %}
+        <tr><td>{{ item.date|date:"d/m/Y H:i" }}</td><td>{{ item.label }}</td><td>{{ item.detail }}</td></tr>
+      {% empty %}
+        <tr><td colspan="3">Aucune activité récente.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
