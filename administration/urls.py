@@ -8,6 +8,7 @@ urlpatterns = [
     path('utilisateurs/',views.utilisateurs,name='utilisateurs'),
     path('utilisateurs/ajouter/',views.utilisateur_form,name='utilisateur_ajouter'),
     path('utilisateurs/<int:pk>/modifier/',views.utilisateur_form,name='utilisateur_modifier'),
+    path('utilisateurs/<int:pk>/professionnel/',views.professionnel_detail,name='professionnel_detail'),
     path('utilisateurs/<int:pk>/statut/',views.changer_statut_utilisateur,name='changer_statut_utilisateur'),
     path('utilisateurs/<int:pk>/supprimer/',views.supprimer_utilisateur,name='supprimer_utilisateur'),
     path('roles/',views.roles,name='roles'),

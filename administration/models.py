@@ -2,6 +2,7 @@ import uuid
 from django.conf import settings
 from django.db import models
 from django.core.files.storage import FileSystemStorage
+from django.utils import timezone
 
 
 class PrivateDocumentStorage(FileSystemStorage):
@@ -201,6 +202,27 @@ class EvenementSecurite(models.Model):
         ordering = ['-cree_le', '-pk']
     def __str__(self):
         return f'{self.type} — {self.acteur_nom}'
+
+
+class EvenementTechnique(models.Model):
+    cree_le = models.DateTimeField(default=timezone.now, db_index=True)
+    endpoint = models.CharField(max_length=150, db_index=True)
+    methode = models.CharField(max_length=10)
+    code_http = models.PositiveSmallIntegerField()
+    duree_ms = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ('-cree_le', '-pk')
+        indexes = [
+            models.Index(
+                fields=('cree_le', 'code_http'),
+                name='administration_technical_idx',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.methode} {self.endpoint} — {self.code_http}'
+
 
 class Habilitation(models.Model):
     """Support des permissions : aucune donnée clinique stockée ici."""

@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 from .models import Etablissement, Justificatif, EvenementSecurite
 from .forms import (
     ConsoleAuthenticationForm, CreationUtilisateurForm, ModificationUtilisateurForm,
-    EtablissementForm, JustificatifForm, FiltreJournalForm,
+    EtablissementForm, JustificatifForm, FiltreJournalForm, ProfessionnelAdminForm,
 )
 from .policy import BUSINESS, ROLES, console_required, has_patient_data, protected, role_of
 from .services import audit, service_states
@@ -40,12 +40,36 @@ def page_context(request, query, per_page=10):
     return {'page_obj': page, 'querystring': params.urlencode(),
         'page_numbers': list(page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1))}
 
+
+def _ensure_professional_profile(user):
+    profile, created = ConsentProfessional.objects.get_or_create(
+        user=user,
+        defaults={
+            'name': ' '.join(part for part in (user.first_name, user.last_name) if part)
+            or user.get_username(),
+            'verification_status': ConsentProfessional.VerificationStatus.PENDING,
+            'is_active': False,
+        },
+    )
+    if created or profile.verification_status != ConsentProfessional.VerificationStatus.APPROVED:
+        profile.is_active = False
+        profile.save(update_fields=('is_active',))
+        if user.is_active:
+            user.is_active = False
+            user.save(update_fields=('is_active',))
+    return profile
+
+
 @console_required()
 def supervision(request):
     now = timezone.now()
     logs = EvenementSecurite.objects.all()
-    from .dashboard import access_curve, consent_summary
-    graphiques = {**access_curve(logs), **consent_summary()}
+    from .dashboard import access_curve, consent_summary, technical_activity_summary
+    graphiques = {
+        **access_curve(logs),
+        **consent_summary(),
+        **technical_activity_summary(),
+    }
     return render(request, 'administration/supervision.html', {
         'utilisateurs_total': get_user_model().objects.count(),
         'etablissements_total': Etablissement.objects.count(),
@@ -57,20 +81,44 @@ def supervision(request):
 
 @console_required('manage_users')
 def utilisateurs(request):
-    query = get_user_model().objects.all().prefetch_related('groups').order_by('username')
+    query = get_user_model().objects.all().select_related(
+        'professional_profile',
+    ).prefetch_related('groups').order_by('username')
     q = request.GET.get('q','').strip()[:150]
     role = request.GET.get('role','')
     statut = request.GET.get('statut','')
     if q:
-        query = query.filter(Q(username__icontains=q)|Q(first_name__icontains=q)|Q(last_name__icontains=q)|Q(email__icontains=q))
+        query = query.filter(
+            Q(username__icontains=q)
+            | Q(first_name__icontains=q)
+            | Q(last_name__icontains=q)
+            | Q(email__icontains=q)
+            | Q(professional_profile__name__icontains=q)
+            | Q(professional_profile__profession__icontains=q)
+            | Q(professional_profile__specialty__icontains=q)
+            | Q(professional_profile__organization__icontains=q)
+            | Q(professional_profile__registration_number__icontains=q)
+        )
     if role in ROLES:
         query = query.filter(Q(groups__name=role) | Q(is_superuser=True) | Q(is_staff=True)) if role == 'Administrateur' else query.filter(groups__name=role, is_superuser=False, is_staff=False)
     if statut in ['actif','inactif']:
         query = query.filter(is_active=statut=='actif')
+    verification = request.GET.get('verification', '')
+    if verification not in ConsentProfessional.VerificationStatus.values:
+        verification = ''
+    if verification:
+        query = query.filter(professional_profile__verification_status=verification)
     context = page_context(request, query.distinct())
     for user in context['page_obj']:
         user.role_label, user.protege = role_of(user), protected(user)
-    context.update(q=q, role=role, statut=statut, roles=ROLES)
+    context.update(
+        q=q,
+        role=role,
+        statut=statut,
+        roles=ROLES,
+        verification=verification,
+        verification_choices=ConsentProfessional.VerificationStatus.choices,
+    )
     return render(request, 'administration/utilisateurs.html', context)
 
 @console_required('manage_users')
@@ -87,13 +135,136 @@ def utilisateur_form(request, pk=None):
         with transaction.atomic():
             account = form.save()
             assign_user_role(account, form.cleaned_data['role'])
+            professional_profile = None
+            if form.cleaned_data['role'] == 'Professionnel':
+                professional_profile = _ensure_professional_profile(account)
             audit(request, 'Modification utilisateur' if user else 'Création utilisateur',
                 f'Compte {account.username} ; rôle {form.cleaned_data["role"]}.')
-        messages.success(request, 'Le compte a été enregistré.')
+        if (
+            professional_profile
+            and professional_profile.verification_status
+            != ConsentProfessional.VerificationStatus.APPROVED
+        ):
+            messages.success(
+                request,
+                'Le compte a été enregistré. Le profil professionnel reste inactif jusqu’à sa validation.',
+            )
+        else:
+            messages.success(request, 'Le compte a été enregistré.')
         return redirect('administration:utilisateurs')
     return render(request, 'administration/formulaire.html', {'form':form,
         'titre':'Modifier un utilisateur' if user else 'Ajouter un utilisateur', 'retour':'administration:utilisateurs',
         'description':'Les comptes administrateurs sont protégés. Aucun mot de passe n’est journalisé.'})
+
+
+@console_required('manage_users')
+def professionnel_detail(request, pk):
+    profile = get_object_or_404(
+        ConsentProfessional.objects.select_related('user'),
+        user_id=pk,
+    )
+    if protected(profile.user):
+        raise PermissionDenied
+
+    action = request.POST.get('action', '') if request.method == 'POST' else ''
+    form = ProfessionnelAdminForm(
+        request.POST if action == 'save_profile' else None,
+        instance=profile,
+    )
+    if request.method == 'POST':
+        if action == 'save_profile':
+            if form.is_valid():
+                with transaction.atomic():
+                    locked_profile = get_object_or_404(
+                        ConsentProfessional.objects.select_for_update().select_related('user'),
+                        pk=profile.pk,
+                    )
+                    if protected(locked_profile.user):
+                        raise PermissionDenied
+                    for field in form.fields:
+                        setattr(locked_profile, field, form.cleaned_data[field])
+                    locked_profile.save(update_fields=tuple(form.fields))
+                    audit(
+                        request,
+                        'Modification du profil professionnel',
+                        f'Profil professionnel #{locked_profile.pk} modifié.',
+                    )
+                messages.success(request, 'Le profil professionnel a été enregistré.')
+                return redirect('administration:professionnel_detail', pk=pk)
+        else:
+            transitions = {
+                'approve': {
+                    ConsentProfessional.VerificationStatus.PENDING:
+                        ConsentProfessional.VerificationStatus.APPROVED,
+                },
+                'reject': {
+                    ConsentProfessional.VerificationStatus.PENDING:
+                        ConsentProfessional.VerificationStatus.REJECTED,
+                    ConsentProfessional.VerificationStatus.APPROVED:
+                        ConsentProfessional.VerificationStatus.REJECTED,
+                },
+                'reopen': {
+                    ConsentProfessional.VerificationStatus.REJECTED:
+                        ConsentProfessional.VerificationStatus.PENDING,
+                },
+            }
+            if action not in transitions:
+                return HttpResponseBadRequest('Action de vérification non reconnue.')
+            motif = request.POST.get('motif', '').strip()[:500]
+            if action == 'reject' and not motif:
+                messages.error(request, 'Un motif est obligatoire pour refuser ou retirer une vérification.')
+            else:
+                with transaction.atomic():
+                    locked_profile = get_object_or_404(
+                        ConsentProfessional.objects.select_for_update().select_related('user'),
+                        pk=profile.pk,
+                    )
+                    if protected(locked_profile.user):
+                        raise PermissionDenied
+                    target = transitions[action].get(locked_profile.verification_status)
+                    if target is None:
+                        messages.error(request, 'Cette décision ne correspond plus au statut du profil.')
+                    elif (
+                        target == ConsentProfessional.VerificationStatus.APPROVED
+                        and not locked_profile.user.groups.filter(name='Professionnel').exists()
+                    ):
+                        messages.error(
+                            request,
+                            'Attribuez d’abord le rôle Professionnel à ce compte.',
+                        )
+                    else:
+                        locked_profile.verification_status = target
+                        locked_profile.is_active = target == ConsentProfessional.VerificationStatus.APPROVED
+                        locked_profile.save(update_fields=('verification_status', 'is_active'))
+                        if locked_profile.user_id:
+                            locked_profile.user.is_active = locked_profile.is_active
+                            locked_profile.user.save(update_fields=('is_active',))
+                        event_type = {
+                            'approve': 'Validation du professionnel',
+                            'reject': 'Refus du professionnel',
+                            'reopen': 'Réexamen du professionnel',
+                        }[action]
+                        detail = (
+                            f'{locked_profile.name} : {locked_profile.get_verification_status_display()}.'
+                        )
+                        if motif:
+                            detail = f'{detail} Motif : {motif}'
+                        audit(
+                            request,
+                            event_type,
+                            detail,
+                            'warning' if action == 'reject' else 'info',
+                        )
+                        messages.success(request, 'Le statut de vérification a été mis à jour.')
+                        return redirect('administration:professionnel_detail', pk=pk)
+
+    return render(request, 'administration/professionnel_detail.html', {
+        'form': form,
+        'profile': profile,
+        'account': profile.user,
+        'motif': request.POST.get('motif', '') if request.method == 'POST' else '',
+    })
+
 
 @console_required('manage_users')
 @require_POST

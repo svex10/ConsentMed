@@ -106,8 +106,8 @@ class EstablishmentPartDTests(TestCase):
         service_page = self.client.get(reverse('etablissement:services'))
         self.assertContains(service_page, 'Cardiologie')
         request_page = self.client.get(reverse('etablissement:access_requests'))
-        self.assertContains(request_page, f'#R-{AccessRequest.objects.get().pk:04d}')
-        self.assertContains(request_page, 'Patient non identifié')
+        self.assertContains(request_page, professional.name)
+        self.assertContains(request_page, 'PAT-')
         self.assertNotContains(request_page, 'patient-pending@example.com')
 
     def test_service_creation_duplicate_and_safe_deletion(self):
@@ -237,8 +237,8 @@ class EstablishmentPartDTests(TestCase):
         )
 
         response = self.client.get(reverse('etablissement:access_requests'))
-        self.assertContains(response, f'#R-{linked_request.pk:04d}')
-        self.assertNotContains(response, f'#R-{outsider_request.pk:04d}')
+        self.assertContains(response, linked.name)
+        self.assertNotContains(response, outside.name)
 
     def test_internal_exchange_contains_only_selected_consent_data_and_is_scoped(self):
         service = ServiceEtablissement.objects.create(
@@ -311,10 +311,36 @@ class EstablishmentPartDTests(TestCase):
         self.assertRedirects(created, reverse('etablissement:exchanges'))
         exchange = EchangeEtablissement.objects.get()
         bundle = json.loads(exchange.contenu_fhir)
-        resources = [entry['resource'] for entry in bundle['entry']]
+        entries = bundle['entry']
+        resources = [entry['resource'] for entry in entries]
+        self.assertEqual(bundle['resourceType'], 'Bundle')
+        self.assertEqual(bundle['type'], 'collection')
+        full_urls = [entry['fullUrl'] for entry in entries]
+        self.assertEqual(len(full_urls), len(set(full_urls)))
+        resources_by_url = {
+            entry['fullUrl']: entry['resource']
+            for entry in entries
+        }
+        for resource in resources:
+            subject_reference = resource.get('subject', {}).get('reference')
+            if subject_reference:
+                self.assertIn(subject_reference, resources_by_url)
+                self.assertEqual(
+                    resources_by_url[subject_reference]['resourceType'],
+                    'Patient',
+                )
         self.assertEqual(
             {resource['resourceType'] for resource in resources},
             {'Patient', 'Consent', 'Observation'},
+        )
+        consent_resource = next(
+            resource for resource in resources
+            if resource['resourceType'] == 'Consent'
+        )
+        self.assertEqual(consent_resource['status'], 'active')
+        self.assertEqual(
+            consent_resource['provision']['provision'][0]['type'],
+            'permit',
         )
         self.assertTrue(any(
             resource.get('code', {}).get('text') == 'Hémoglobine'
@@ -365,7 +391,9 @@ class EstablishmentPartDTests(TestCase):
         received = self.client.get(
             reverse('etablissement:exchanges'), {'direction': 'recus'},
         )
-        self.assertContains(received, exchange.professionnel.name)
+        self.assertContains(received, self.organization.nom)
+        detail = self.client.get(reverse('etablissement:exchange_detail', args=[exchange.pk]))
+        self.assertContains(detail, exchange.professionnel.name)
         download = self.client.get(reverse('etablissement:exchange_download', args=[exchange.pk]))
         self.assertEqual(download.status_code, 200)
         self.assertEqual(download['Content-Type'], 'application/fhir+json; charset=utf-8')
@@ -386,7 +414,7 @@ class EstablishmentPartDTests(TestCase):
         received = self.client.get(
             reverse('etablissement:exchanges'), {'direction': 'recus'},
         )
-        self.assertContains(received, 'Consentement modifié, expiré ou révoqué')
+        self.assertContains(received, 'Consentement révoqué ou modifié')
 
     def test_exchange_without_active_consent_is_not_created(self):
         service = ServiceEtablissement.objects.create(
@@ -417,3 +445,37 @@ class EstablishmentPartDTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Aucun consentement actif')
         self.assertFalse(EchangeEtablissement.objects.exists())
+
+    def test_exchange_listing_respects_page_parameter(self):
+        patient = get_user_model().objects.create_user(
+            username='pagination-patient@example.com',
+            email='pagination-patient@example.com',
+        )
+        _, professional = self.create_professional()
+        today = timezone.localdate()
+        consent = Consent.objects.create(
+            patient=patient,
+            professional=professional,
+            purpose=Consent.Purpose.CARE,
+            starts_on=today,
+            ends_on=today,
+            status=Consent.Status.ACTIVE,
+        )
+        for _ in range(13):
+            EchangeEtablissement.objects.create(
+                expediteur=self.organization,
+                destinataire=self.partner,
+                patient=patient,
+                professionnel=professional,
+                consentement=consent,
+                contenu_fhir='{}',
+            )
+
+        response = self.client.get(
+            reverse('etablissement:exchanges'),
+            {'direction': 'envoyes', 'page': '2'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['exchange_page'].number, 2)
+        self.assertEqual(len(response.context['exchange_page'].object_list), 1)

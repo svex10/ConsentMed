@@ -1,52 +1,72 @@
 {% extends "accounts/establishment_base.html" %}
 {% block title %}Tableau de bord établissement — ConsentMed{% endblock %}
 {% block content %}
-<h1>Tableau de bord</h1>
-<p class="professional-intro">Vue d’ensemble de l’activité de {{ organization.nom }}.</p>
+<header class="establishment-heading">
+  <h1>Tableau de bord établissement</h1>
+  <p>{{ organization.nom }} · Vue d’ensemble de votre activité</p>
+</header>
 
-<section class="professional-grid" aria-label="Indicateurs de l’établissement">
-  <article class="professional-card">
-    <span class="professional-muted">Professionnels actifs</span>
-    <div class="professional-stat">{{ professional_count }}</div>
+<section class="establishment-dashboard-stats" aria-label="Indicateurs de l’établissement">
+  <article class="establishment-card establishment-stat">
+    <span class="establishment-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg></span>
+    <span><span class="establishment-stat-label">Professionnels</span><strong class="establishment-stat-value">{{ professional_count }}</strong></span>
   </article>
-  <article class="professional-card">
-    <span class="professional-muted">Services</span>
-    <div class="professional-stat">{{ service_count }}</div>
+  <article class="establishment-card establishment-stat">
+    <span class="establishment-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+    <span><span class="establishment-stat-label">Services</span><strong class="establishment-stat-value">{{ service_count }}</strong></span>
   </article>
-  <article class="professional-card">
-    <span class="professional-muted">Demandes en attente</span>
-    <div class="professional-stat">{{ pending_request_count }}</div>
+  <article class="establishment-card establishment-stat">
+    <span class="establishment-stat-icon establishment-stat-icon--orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>
+    <span><span class="establishment-stat-label">Demandes en attente</span><strong class="establishment-stat-value">{{ pending_request_count }}</strong></span>
   </article>
-  <article class="professional-card">
-    <span class="professional-muted">Échanges envoyés ce mois</span>
-    <div class="professional-stat">{{ monthly_exchange_count }}</div>
+  <article class="establishment-card establishment-stat">
+    <span class="establishment-stat-icon establishment-stat-icon--green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h15l-4-4m5 4-4 4M20 17H5l4 4m-5-4 4-4"/></svg></span>
+    <span><span class="establishment-stat-label">Échanges ce mois</span><strong class="establishment-stat-value">{{ monthly_exchange_count }}</strong></span>
   </article>
 </section>
 
-<section class="professional-card">
-  <h2>Activité sur 30 jours</h2>
-  <p class="professional-muted">Demandes d’accès reçues et échanges FHIR internes envoyés ou reçus.</p>
-  <div class="activity-chart" role="img" aria-label="Activité quotidienne sur les 30 derniers jours">
-    {% for day in activity_chart %}
-      <span class="activity-chart__bar" style="height: {{ day.height }}%" title="{{ day.date|date:'d/m' }} : {{ day.count }}"></span>
-    {% endfor %}
-  </div>
-  <div class="activity-chart__labels"><span>{{ activity_start|date:"d/m" }}</span><span>{{ activity_end|date:"d/m" }}</span></div>
-</section>
-
-<section class="professional-card">
-  <h2>Activité récente</h2>
-  <div class="professional-table-wrap">
-    <table class="professional-table">
-      <thead><tr><th>Date</th><th>Activité</th><th>Détail</th></tr></thead>
-      <tbody>
-      {% for item in recent_activity %}
-        <tr><td>{{ item.date|date:"d/m/Y H:i" }}</td><td>{{ item.label }}</td><td>{{ item.detail }}</td></tr>
-      {% empty %}
-        <tr><td colspan="3">Aucune activité récente.</td></tr>
+<section class="establishment-dashboard-grid">
+  <article class="establishment-card">
+    <div class="establishment-chart-head">
+      <h2>Activité des 30 derniers jours</h2>
+      <span class="establishment-chart-range">{{ activity_start|date:"d M" }} → {{ activity_end|date:"d M" }}</span>
+    </div>
+    <div class="establishment-chart" role="img" aria-label="Nombre d’échanges et de demandes par semaine sur les 30 derniers jours">
+      {% for week in activity_chart %}
+        <div class="establishment-chart-group">
+          <span class="establishment-chart-bar establishment-chart-bar--exchange" style="height:{{ week.exchange_height }}%" title="{{ week.exchanges }} échange(s)"></span>
+          <span class="establishment-chart-bar establishment-chart-bar--request" style="height:{{ week.request_height }}%" title="{{ week.requests }} demande(s)"></span>
+          <span class="establishment-chart-date">{{ week.label }}</span>
+        </div>
       {% endfor %}
-      </tbody>
-    </table>
-  </div>
+    </div>
+    <div class="establishment-chart-legend">
+      <span><i class="establishment-legend-dot establishment-chart-bar--exchange"></i>Échanges</span>
+      <span><i class="establishment-legend-dot establishment-chart-bar--request"></i>Demandes</span>
+    </div>
+  </article>
+
+  <article class="establishment-card establishment-dashboard-recent">
+    <h2>Activité récente</h2>
+    <div class="establishment-recent">
+      {% for item in recent_activity %}
+        <div class="establishment-recent-item">
+          {% if item.kind == "exchange" %}
+            <svg class="establishment-recent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h15l-4-4m5 4-4 4M20 17H5l4 4m-5-4 4-4"/></svg>
+          {% elif item.kind == "professional" %}
+            <svg class="establishment-recent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M18 8v6m-3-3h6"/></svg>
+          {% else %}
+            <svg class="establishment-recent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 9 4v5c0 5-3.5 8-9 10-5.5-2-9-5-9-10V7l9-4Z"/><path d="m8 12 2.5 2.5L16 9"/></svg>
+          {% endif %}
+          <span class="establishment-recent-title">{{ item.label }}</span>
+          <span class="establishment-recent-action">{{ item.action }}</span>
+          <span class="establishment-recent-time">{{ item.date|date:"d/m/Y · H:i" }}</span>
+        </div>
+      {% empty %}
+        <p class="establishment-empty">Aucune activité récente.</p>
+      {% endfor %}
+    </div>
+    <a class="establishment-button" href="{% url 'etablissement:access_requests' %}">Gérer les demandes d’accès</a>
+  </article>
 </section>
 {% endblock %}

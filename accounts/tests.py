@@ -64,6 +64,37 @@ class PatientAccountFlowTests(TestCase):
         self.assertRedirects(response, reverse("patients:dashboard"))
         self.assertTrue(self.client.session.get_expire_at_browser_close())
 
+    def test_admin_login_redirects_to_administration_console(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username="admin@example.com",
+            email="admin@example.com",
+            password="Un-Mot-De-Passe-7!",
+        )
+
+        response = self.client.post(reverse("login"), {
+            "email": admin_user.email,
+            "password": "Un-Mot-De-Passe-7!",
+        })
+
+        self.assertRedirects(response, reverse("administration:supervision"))
+
+    def test_authenticated_admin_home_redirects_to_console(self):
+        admin_user = get_user_model().objects.create_superuser(
+            username="admin@example.com",
+            email="admin@example.com",
+            password="Un-Mot-De-Passe-7!",
+        )
+        self.client.force_login(admin_user)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertRedirects(response, reverse("administration:supervision"))
+
+    def test_public_home_remains_available_to_anonymous_visitors(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+
     def test_invalid_password_confirmation_does_not_create_account(self):
         data = {**self.signup_data, "password2": "Different-Pass-8!"}
 
@@ -361,9 +392,9 @@ class EstablishmentWorkspaceTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, self.organization.nom)
-        self.assertContains(response, "Professionnels actifs")
+        self.assertContains(response, "Professionnels")
         self.assertContains(response, 'action="/patient/deconnexion/"')
-        self.assertContains(response, ">Déconnexion</button>")
+        self.assertContains(response, "</svg>Déconnexion")
 
     def test_non_establishment_role_cannot_open_establishment_workspace(self):
         patient = get_user_model().objects.create_user(

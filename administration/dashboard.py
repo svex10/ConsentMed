@@ -3,8 +3,8 @@ from datetime import timedelta
 from math import ceil
 import logging
 from django.conf import settings
-from django.db.models import Count
-from django.db.models.functions import TruncDate
+from django.db.models import Avg, Count, Q
+from django.db.models.functions import TruncDate, TruncHour
 from django.utils import timezone
 from django.utils.module_loading import import_string
 
@@ -75,4 +75,60 @@ def access_curve(logs, today=None):
         'courbe_dates':[{'x':f'{points[i][0]:.2f}','date':days[i]} for i in [0,7,14,21,29]],
         'courbe_jours':[{'date':d,'valeur':v} for d,v in zip(days,values)],
         'periode_debut':days[0],'periode_fin':today,
+    }
+
+
+def technical_activity_summary(now=None):
+    from .models import EvenementTechnique
+
+    now = now or timezone.now()
+    period_start = now - timedelta(hours=24)
+    events = EvenementTechnique.objects.filter(cree_le__gte=period_start, cree_le__lte=now)
+    counts = events.aggregate(
+        requests=Count('pk'),
+        client_errors=Count(
+            'pk',
+            filter=Q(code_http__gte=400, code_http__lt=500),
+        ),
+        server_errors=Count('pk', filter=Q(code_http__gte=500)),
+        slow_requests=Count('pk', filter=Q(duree_ms__gte=1000)),
+        average_duration=Avg('duree_ms'),
+    )
+
+    current_hour = timezone.localtime(now).replace(minute=0, second=0, microsecond=0)
+    hours = [current_hour - timedelta(hours=offset) for offset in range(23, -1, -1)]
+    hourly_counts = {
+        timezone.localtime(row['hour']).replace(minute=0, second=0, microsecond=0): row
+        for row in events.annotate(hour=TruncHour('cree_le')).values('hour').annotate(
+            requests=Count('pk'),
+            server_errors=Count('pk', filter=Q(code_http__gte=500)),
+        )
+    }
+    peak = max((hourly_counts.get(hour, {}).get('requests', 0) for hour in hours), default=0) or 1
+    hourly_activity = []
+    for index, hour in enumerate(hours):
+        row = hourly_counts.get(hour, {})
+        requests = row.get('requests', 0)
+        errors = row.get('server_errors', 0)
+        hourly_activity.append({
+            'title': timezone.localtime(hour).strftime('%d/%m %Hh'),
+            'label': hour.strftime('%Hh') if index % 4 == 0 or index == len(hours) - 1 else '',
+            'requests': requests,
+            'server_errors': errors,
+            'request_height': round(requests * 100 / peak) if requests else 0,
+            'error_height': round(errors * 100 / peak) if errors else 0,
+        })
+
+    return {
+        'technical_requests': counts['requests'],
+        'technical_client_errors': counts['client_errors'],
+        'technical_server_errors': counts['server_errors'],
+        'technical_slow_requests': counts['slow_requests'],
+        'technical_average_ms': round(counts['average_duration'] or 0),
+        'technical_start': period_start,
+        'technical_end': now,
+        'technical_hours': hourly_activity,
+        'technical_recent_errors': events.filter(code_http__gte=400).order_by(
+            '-cree_le', '-pk',
+        )[:8],
     }

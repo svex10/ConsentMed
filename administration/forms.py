@@ -36,6 +36,16 @@ class ModificationUtilisateurForm(forms.ModelForm):
         model = get_user_model()
         fields = ['first_name','last_name','email']
 
+
+class ProfessionnelAdminForm(forms.ModelForm):
+    class Meta:
+        model = ConsentProfessional
+        fields = (
+            'name', 'profession', 'specialty', 'organization', 'phone',
+            'registration_number',
+        )
+
+
 class EtablissementForm(forms.ModelForm):
     class Meta:
         model = Etablissement

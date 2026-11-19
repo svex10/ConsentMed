@@ -1,0 +1,86 @@
+{% extends 'administration/base.html' %}
+{% block title %}Profil professionnel{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'administration:utilisateurs' %}">← Retour aux utilisateurs</a>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow blue">Vérification professionnelle</p>
+    <h1>{{ profile.name }}</h1>
+    <p class="subtitle">{{ account.email|default:account.username }}</p>
+  </div>
+  <span class="pill {% if profile.verification_status == 'APPROVED' %}success{% elif profile.verification_status == 'REJECTED' %}danger{% else %}warning{% endif %}">
+    {{ profile.get_verification_status_display }}
+  </span>
+</div>
+<div class="two-columns">
+  <section class="panel">
+    <h2>Informations professionnelles</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save_profile">
+      {{ form.non_field_errors }}
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="field">
+            {{ field.label_tag }}{{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="form-actions">
+        <button class="btn primary" type="submit">Enregistrer le profil</button>
+      </div>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Décision d’habilitation</h2>
+    <dl class="details">
+      <dt>Compte</dt>
+      <dd>{% if account.is_active %}Actif{% else %}Désactivé{% endif %}</dd>
+      <dt>Annuaire</dt>
+      <dd>{% if profile.is_active %}Disponible{% else %}Non disponible{% endif %}</dd>
+      <dt>Numéro d’ordre</dt>
+      <dd>{{ profile.registration_number|default:'Non renseigné' }}</dd>
+    </dl>
+    {% if profile.verification_status == 'APPROVED' %}
+      <p class="muted">Le profil est vérifié. L’accès dépend aussi de l’activation du compte.</p>
+    {% else %}
+      <p class="muted">L’accès professionnel reste désactivé tant que le profil n’est pas validé.</p>
+    {% endif %}
+    {% if profile.verification_status == 'PENDING' %}
+      <div class="actions">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="approve">
+          <button class="btn primary" type="submit">Valider le professionnel</button>
+        </form>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="reject">
+          <div class="field">
+            <label for="motif">Motif du refus (obligatoire)</label>
+            <textarea id="motif" name="motif" maxlength="500" rows="3" required>{{ motif }}</textarea>
+          </div>
+          <button class="btn destructive" type="submit">Refuser le profil</button>
+        </form>
+      </div>
+    {% elif profile.verification_status == 'APPROVED' %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reject">
+        <div class="field">
+          <label for="motif">Motif du retrait de vérification (obligatoire)</label>
+          <textarea id="motif" name="motif" maxlength="500" rows="3" required>{{ motif }}</textarea>
+        </div>
+        <button class="btn destructive" type="submit">Retirer la vérification</button>
+      </form>
+    {% else %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reopen">
+        <button class="btn primary" type="submit">Rouvrir pour réexamen</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

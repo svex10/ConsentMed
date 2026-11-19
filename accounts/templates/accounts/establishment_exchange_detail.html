@@ -1,0 +1,27 @@
+{% extends "accounts/establishment_base.html" %}
+{% block title %}Détail de l’échange — ConsentMed{% endblock %}
+{% block content %}
+<header class="establishment-heading">
+  <h1>Détail de l’échange FHIR</h1>
+  <p>Consultez les informations partagées et téléchargez le bundle autorisé.</p>
+</header>
+<section class="establishment-card establishment-exchange-detail">
+  <div class="establishment-profile-header">
+    <h2>{{ exchange.expediteur.nom }} → {{ exchange.destinataire.nom }}</h2>
+    <span class="establishment-chip">Consentement actif</span>
+  </div>
+  <dl class="establishment-detail-list">
+    <div><dt>Date de l’échange</dt><dd>{{ exchange.cree_le|date:"d/m/Y H:i" }}</dd></div>
+    <div><dt>Référence patient</dt><dd>{{ patient_reference }}</dd></div>
+    <div><dt>Professionnel</dt><dd>{{ exchange.professionnel.name }}</dd></div>
+    <div><dt>Consentement</dt><dd>#C-{{ exchange.consentement_id|stringformat:"04d" }}</dd></div>
+    <div><dt>Sens</dt><dd>{% if is_sender %}Envoyé par votre établissement{% else %}Reçu par votre établissement{% endif %}</dd></div>
+  </dl>
+  <h3>Ressources autorisées</h3>
+  <div class="establishment-tags establishment-detail-tags">{% for resource in exchange.ressources %}<span class="establishment-tag">{{ resource }}</span>{% endfor %}</div>
+  <div class="establishment-profile-actions">
+    <a class="establishment-button establishment-button--outline" href="{% url 'etablissement:exchanges' %}?direction={% if is_sender %}envoyes{% else %}recus{% endif %}">Retour aux échanges</a>
+    <a class="establishment-button" href="{% url 'etablissement:exchange_download' exchange.pk %}">Télécharger le bundle FHIR</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,43 +1,95 @@
 {% extends "accounts/establishment_base.html" %}
-{% block title %}Échanges FHIR — ConsentMed{% endblock %}
+{% block title %}Échanges inter-établissements — ConsentMed{% endblock %}
 {% block content %}
-<h1>Échanges internes</h1>
-<p class="professional-intro">Les données restent dans ConsentMed et ne sont transmises à aucun système externe.</p>
-<div class="professional-actions">
-  <a class="professional-button {% if direction == 'envoyes' %}professional-button--secondary{% endif %}" href="{% url 'etablissement:exchanges' %}?direction=envoyes">Envoyés</a>
-  <a class="professional-button {% if direction == 'recus' %}professional-button--secondary{% endif %}" href="{% url 'etablissement:exchanges' %}?direction=recus">Reçus</a>
-  <a class="professional-button" href="{% url 'etablissement:new_exchange' %}">Créer un échange FHIR</a>
-</div>
-<section class="professional-card">
-  <h2>Échanges {{ direction }}</h2>
-  <div class="professional-table-wrap">
-    <table class="professional-table">
-      <thead><tr><th>Date</th><th>Établissement</th><th>Professionnel</th><th>Consentement</th><th>Ressources</th><th>Fichier</th></tr></thead>
-      <tbody>
-      {% for exchange in exchange_page %}
-        <tr>
-          <td>{{ exchange.cree_le|date:"d/m/Y H:i" }}</td>
-          <td>{% if direction == "envoyes" %}{{ exchange.destinataire.nom }}{% else %}{{ exchange.expediteur.nom }}{% endif %}</td>
-          <td>{{ exchange.professionnel.name }}</td>
-          <td>#C-{{ exchange.consentement_id|stringformat:"04d" }}</td>
-          <td>{% for resource in exchange.ressources %}<span class="professional-tag">{{ resource }}</span>{% endfor %}</td>
-          <td>
-            {% if exchange.consent_active %}<a href="{% url 'etablissement:exchange_download' exchange.pk %}">Télécharger le FHIR</a>
-            {% else %}<span class="professional-muted">Consentement modifié, expiré ou révoqué</span>{% endif %}
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="6">Aucun échange {{ direction }} pour le moment.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% if exchange_page.has_other_pages %}
-    <nav class="professional-pager" aria-label="Pagination">
-      {% if exchange_page.has_previous %}<a href="?direction={{ direction }}&page={{ exchange_page.previous_page_number }}">Précédent</a>{% endif %}
-      <span>Page {{ exchange_page.number }} sur {{ exchange_page.paginator.num_pages }}</span>
-      {% if exchange_page.has_next %}<a href="?direction={{ direction }}&page={{ exchange_page.next_page_number }}">Suivant</a>{% endif %}
+<header class="establishment-heading">
+  <h1>Échanges inter-établissements</h1>
+  <p>Partagez les ressources autorisées avec vos établissements partenaires.</p>
+</header>
+
+<section class="establishment-exchange-layout">
+  <div class="establishment-exchange-list">
+    <nav class="establishment-tabs" aria-label="Type d’échanges">
+      <a class="establishment-tab" href="{% url 'etablissement:exchanges' %}?direction=envoyes" {% if direction == "envoyes" %}aria-current="page"{% endif %}>Envoyés <span class="establishment-tab-count">{{ sent_count }}</span></a>
+      <a class="establishment-tab" href="{% url 'etablissement:exchanges' %}?direction=recus" {% if direction == "recus" %}aria-current="page"{% endif %}>Reçus <span class="establishment-tab-count">{{ received_count }}</span></a>
+      {% if direction == "envoyes" %}<a class="establishment-button establishment-new-exchange-link" href="{% url 'etablissement:new_exchange' %}#exchange-panel">Nouvel échange</a>{% endif %}
     </nav>
+
+    <article class="establishment-card">
+      <div class="establishment-table-wrap">
+        <table class="establishment-table">
+          <thead>
+            {% if direction == "envoyes" %}<tr><th>Établissement partenaire</th><th>Ressources FHIR</th><th>Date</th><th>Statut</th></tr>
+            {% else %}<tr><th>Établissement partenaire</th><th>Ressources FHIR</th><th>Date</th><th>Statut</th><th>Action</th></tr>{% endif %}
+          </thead>
+          <tbody>
+          {% for exchange in exchange_page %}
+            <tr>
+              <td>{% if direction == "envoyes" %}{{ exchange.destinataire.nom }}{% else %}{{ exchange.expediteur.nom }}{% endif %}</td>
+              <td><div class="establishment-tags">{% for resource in exchange.ressources %}<span class="establishment-tag">{{ resource }}</span>{% endfor %}</div></td>
+              <td>{{ exchange.cree_le|date:"d/m/Y" }}</td>
+              <td>
+                {% if exchange.consent_active %}<span class="establishment-chip">{% if direction == "envoyes" %}Envoyé{% else %}Reçu{% endif %}</span>
+                {% else %}<span class="establishment-chip establishment-chip--error">Indisponible</span>{% endif %}
+              </td>
+              {% if direction == "recus" %}
+                <td>{% if exchange.consent_active %}<a class="establishment-button establishment-button--outline establishment-view-exchange" href="{% url 'etablissement:exchange_detail' exchange.pk %}">Voir</a>{% else %}<span class="establishment-muted">Consentement révoqué ou modifié</span>{% endif %}</td>
+              {% endif %}
+            </tr>
+          {% empty %}
+            <tr><td class="establishment-empty" colspan="{% if direction == 'recus' %}5{% else %}4{% endif %}">Aucun échange {{ direction }} pour le moment.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="establishment-pagination">
+        <span>{{ exchange_page.start_index }}–{{ exchange_page.end_index }} sur {{ exchange_page.paginator.count }} échanges {{ direction }}</span>
+        {% if exchange_page.has_previous %}<a href="?direction={{ direction }}&page={{ exchange_page.previous_page_number }}" aria-label="Page précédente">‹</a>{% else %}<span aria-hidden="true">‹</span>{% endif %}
+        <span class="current">{{ exchange_page.number }}</span>
+        {% if exchange_page.has_next %}<a href="?direction={{ direction }}&page={{ exchange_page.next_page_number }}" aria-label="Page suivante">›</a>{% else %}<span aria-hidden="true">›</span>{% endif %}
+      </div>
+    </article>
+    <div class="establishment-exchange-note">
+      <strong>✓ &nbsp;Chaque échange respecte les autorisations du patient.</strong>
+      <span> Seules les ressources consenties sont incluses. Aucun système externe n’est contacté.</span>
+    </div>
+  </div>
+
+  {% if direction == "envoyes" and exchange_form %}
+  <aside class="establishment-card establishment-exchange-panel" id="exchange-panel">
+    <h2>Nouvel échange</h2>
+    {% if exchange_form.errors %}<div class="establishment-alert" role="alert">Vérifiez les informations de l’échange.</div>{% endif %}
+    <form method="post" action="{% url 'etablissement:exchange_create' %}" class="establishment-form">
+      {% csrf_token %}
+      <div class="establishment-field">
+        {{ exchange_form.destinataire.label_tag }}{{ exchange_form.destinataire }}
+        {% for error in exchange_form.destinataire.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="establishment-field">
+        {{ exchange_form.patient_code.label_tag }}{{ exchange_form.patient_code }}
+        <span class="establishment-help">Code privé communiqué par le patient. Il n’apparaît pas dans l’URL.</span>
+        {% for error in exchange_form.patient_code.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="establishment-field">
+        {{ exchange_form.professionnel.label_tag }}{{ exchange_form.professionnel }}
+        {% for error in exchange_form.professionnel.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="establishment-field">
+        {{ exchange_form.ressources.label_tag }}{{ exchange_form.ressources }}
+        {% for error in exchange_form.ressources.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="establishment-field">
+        {{ exchange_form.consentement.label_tag }}{{ exchange_form.consentement }}
+        <span class="establishment-help">Les consentements affichés sont actifs et associés à ce patient et au professionnel sélectionné.</span>
+        {% for error in exchange_form.consentement.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+      <span class="establishment-chip">Consentement vérifié avant partage</span>
+      <span class="establishment-help">Le patient et le consentement sont toujours inclus dans le bundle FHIR.</span>
+      <div class="establishment-form-actions">
+        <button class="establishment-button establishment-button--outline" type="submit" name="load_consents" value="1">Vérifier l’autorisation</button>
+        {% if consent_loaded %}<button class="establishment-button" type="submit" name="send_exchange" value="1">Envoyer l’échange</button>{% endif %}
+      </div>
+    </form>
+  </aside>
   {% endif %}
 </section>
 {% endblock %}

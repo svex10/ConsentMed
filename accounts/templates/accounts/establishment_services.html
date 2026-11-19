@@ -1,44 +1,65 @@
 {% extends "accounts/establishment_base.html" %}
 {% block title %}Services — ConsentMed{% endblock %}
 {% block content %}
-<h1>Services</h1>
-<p class="professional-intro">Organisez les équipes de {{ organization.nom }} et affectez les professionnels à un service.</p>
+<header class="establishment-heading">
+  <h1>Gestion des services</h1>
+  <p>Organisez les équipes de votre établissement.</p>
+</header>
 
-<section class="professional-card">
-  <h2>Créer un service</h2>
-  <form method="post" action="{% url 'etablissement:service_create' %}" class="professional-form">
-    {% csrf_token %}
-    {% for field in service_form %}
-      <div class="professional-field">{{ field.label_tag }}{{ field }}{% if field.errors %}<ul class="professional-errorlist">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}</div>
-    {% endfor %}
-    <button class="professional-button" type="submit">Ajouter le service</button>
-  </form>
-</section>
-
-<section class="professional-card">
-  <h2>Services de l’établissement</h2>
-  <div class="professional-table-wrap">
-    <table class="professional-table">
-      <thead><tr><th>Service</th><th>Professionnels rattachés</th><th>Actions</th></tr></thead>
-      <tbody>
-      {% for service in services %}
-        <tr>
-          <td>{{ service.nom }}</td>
-          <td>{{ service.membre_count }}</td>
-          <td>
-            <a href="{% url 'etablissement:professionnels' %}?service={{ service.pk }}">Voir l’équipe</a>
-            {% if not service.membre_count %}
-              <form method="post" action="{% url 'etablissement:service_delete' service.pk %}" class="inline-action">
-                {% csrf_token %}<button class="text-action text-action--danger" type="submit">Supprimer</button>
-              </form>
-            {% endif %}
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="3">Aucun service n’a encore été créé.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
+<section class="establishment-service-layout">
+  <div>
+    <article class="establishment-card">
+      <h2>Services</h2>
+      <nav class="establishment-service-list" aria-label="Services de l’établissement">
+        {% for service in services %}
+          <a class="establishment-service-link" href="{% url 'etablissement:services' %}?service={{ service.pk }}" {% if selected_service.pk == service.pk %}aria-current="page"{% endif %}>
+            <span>{{ service.nom }}</span><span class="establishment-count">{{ service.membre_count }}</span>
+          </a>
+        {% empty %}
+          <p class="establishment-muted">Aucun service créé.</p>
+        {% endfor %}
+      </nav>
+    </article>
+    <article class="establishment-card establishment-new-service">
+      <h2>Nouveau service</h2>
+      <form method="post" action="{% url 'etablissement:service_create' %}" class="establishment-form">
+        {% csrf_token %}
+        <div class="establishment-field">
+          {{ service_form.nom.label_tag }}{{ service_form.nom }}
+          {% for error in service_form.nom.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+        </div>
+        <button class="establishment-button" type="submit">Créer le service</button>
+      </form>
+    </article>
   </div>
+
+  <article class="establishment-card establishment-service-team">
+    {% if selected_service %}
+      <div class="establishment-service-title">
+        <h2>{{ selected_service.nom }}</h2>
+        <span class="establishment-count">{{ selected_service.membre_count }} professionnels</span>
+      </div>
+      {% for member in service_members %}
+        <div class="establishment-service-member">
+          <span class="establishment-initials" aria-hidden="true">{{ member.nom|first|upper }}</span>
+          <span><span class="establishment-person">{{ member.nom }}</span><span class="establishment-person-sub">{{ member.specialite }}</span></span>
+          <span class="establishment-service-member-status">
+            {% if member.statut_affiche == "Actif" %}<span class="establishment-chip">Actif</span>
+            {% elif member.statut_affiche == "Suspendu" %}<span class="establishment-chip establishment-chip--error">Suspendu</span>
+            {% else %}<span class="establishment-chip establishment-chip--pending">{{ member.statut_affiche }}</span>{% endif %}
+          </span>
+        </div>
+      {% empty %}
+        <p class="establishment-empty">Aucun professionnel n’est encore affecté à ce service.</p>
+      {% endfor %}
+      <div class="establishment-pagination">
+        <span>1–{{ service_members|length }} sur {{ service_members|length }} professionnels</span>
+        <a href="{% url 'etablissement:professionnels' %}?service={{ selected_service.pk }}">Gérer l’équipe</a>
+      </div>
+    {% else %}
+      <h2>Professionnels du service</h2>
+      <p class="establishment-empty">Créez ou sélectionnez un service pour afficher son équipe.</p>
+    {% endif %}
+  </article>
 </section>
 {% endblock %}

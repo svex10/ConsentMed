@@ -1,46 +1,90 @@
 {% extends "accounts/establishment_base.html" %}
 {% block title %}Profil établissement — ConsentMed{% endblock %}
 {% block content %}
-<h1>Profil de l’établissement</h1>
-<p class="professional-intro">Mettez à jour les coordonnées, le logo et les justificatifs de votre structure.</p>
-<section id="informations" class="professional-card">
-  <div class="professional-profile-heading">
-    {% if organization.logo %}
-      <img class="professional-avatar professional-avatar--large" src="{% url 'establishment_logo' %}" alt="">
-    {% else %}
-      <span class="professional-avatar professional-avatar--large" aria-hidden="true">{{ organization.nom|first|upper }}</span>
-    {% endif %}
-    <div>
-      <h2>{{ organization.nom }}</h2>
-      <span class="professional-status professional-status--ok">{{ organization.get_statut_display }}</span>
-    </div>
+<header class="establishment-heading">
+  <h1>Profil de l’établissement</h1>
+  <p>Les informations de votre structure et de son responsable.</p>
+</header>
+
+<section class="establishment-card">
+  <div class="establishment-profile-header">
+    <h2>Informations de l’établissement</h2>
+    <span class="establishment-chip">{{ organization.get_statut_display }}</span>
   </div>
-  <p><strong>Type :</strong> {{ organization.get_type_display|default:organization.type }}</p>
-  <p><strong>Identifiant légal :</strong> {{ organization.identifiant_legal }}</p>
-  <p><strong>Ville :</strong> {{ organization.ville }}</p>
-  <form method="post" enctype="multipart/form-data" class="professional-form">
+  <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    {% for field in profile_form %}
-      <div class="professional-field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small class="professional-help">{{ field.help_text }}</small>{% endif %}</div>
-    {% endfor %}
-    <button class="professional-button" type="submit" name="save_profile">Enregistrer les coordonnées et le logo</button>
+    <div class="establishment-profile-grid">
+      <div class="establishment-field"><label for="profile-nom">Nom</label><input id="profile-nom" value="{{ organization.nom }}" readonly></div>
+      <div class="establishment-field"><label for="profile-type">Type</label><input id="profile-type" value="{{ organization.get_type_display|default:organization.type }}" readonly></div>
+      <div class="establishment-field"><label for="profile-identifiant">Identifiant légal</label><input id="profile-identifiant" value="{{ organization.identifiant_legal }}" readonly></div>
+      <div class="establishment-field">
+        {{ profile_form.adresse.label_tag }}{{ profile_form.adresse }}
+        {% for error in profile_form.adresse.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="establishment-field">
+        {{ profile_form.telephone.label_tag }}{{ profile_form.telephone }}
+        {% for error in profile_form.telephone.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="establishment-field">
+        {{ profile_form.email.label_tag }}{{ profile_form.email }}
+        {% for error in profile_form.email.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="establishment-field">
+        {{ profile_form.responsable.label_tag }}{{ profile_form.responsable }}
+        {% for error in profile_form.responsable.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+      <div class="establishment-field">
+        <label for="{{ profile_form.logo_upload.id_for_label }}">Logo de l’établissement</label>
+        <div class="establishment-logo-control">
+          {% if organization.logo %}
+            <img class="establishment-logo-preview" src="{% url 'establishment_logo' %}" alt="Logo de {{ organization.nom }}">
+          {% else %}
+            <span class="establishment-logo-preview" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M19 5h10v14h14v10H29v14H19V29H5V19h14V5Z"/></svg></span>
+          {% endif %}
+          <div class="establishment-field">
+            {{ profile_form.logo_upload }}
+            {% if profile_form.logo_upload.help_text %}<span class="establishment-help">{{ profile_form.logo_upload.help_text }}</span>{% endif %}
+            {% for error in profile_form.logo_upload.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+          </div>
+        </div>
+      </div>
+      <div class="establishment-field">
+        {{ profile_form.fonction_responsable.label_tag }}{{ profile_form.fonction_responsable }}
+        {% for error in profile_form.fonction_responsable.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+      </div>
+    </div>
+    <div class="establishment-profile-actions">
+      <a class="establishment-button establishment-button--outline" href="{% url 'establishment_profile' %}">Annuler</a>
+      <button class="establishment-button" type="submit" name="save_profile">Enregistrer les modifications</button>
+    </div>
   </form>
 </section>
-<section id="justificatifs" class="professional-card">
+
+<section id="justificatifs" class="establishment-card establishment-documents">
   <h2>Justificatifs</h2>
-  <ul>
-    {% for document in documents %}
-      <li>{{ document.nom }} — ajouté le {{ document.ajoute_le|date:"d/m/Y" }} · <a href="{% url 'establishment_document' document.pk %}">Télécharger le PDF</a></li>
-    {% empty %}
-      <li>Aucun justificatif enregistré.</li>
-    {% endfor %}
-  </ul>
-  <form method="post" enctype="multipart/form-data" class="professional-form">
+  <div class="establishment-table-wrap">
+    <table class="establishment-table">
+      <thead><tr><th>Document</th><th>Ajouté le</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for document in documents %}
+        <tr><td>{{ document.nom }}</td><td>{{ document.ajoute_le|date:"d/m/Y" }}</td><td><a href="{% url 'establishment_document' document.pk %}">Télécharger le PDF</a></td></tr>
+      {% empty %}
+        <tr><td class="establishment-empty" colspan="3">Aucun justificatif enregistré.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <form method="post" enctype="multipart/form-data" class="establishment-form establishment-document-form">
     {% csrf_token %}
-    {% for field in document_form %}
-      <div class="professional-field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small class="professional-help">{{ field.help_text }}</small>{% endif %}</div>
-    {% endfor %}
-    <button class="professional-button" type="submit" name="upload_document">Ajouter un justificatif PDF</button>
+    <div class="establishment-field">
+      {{ document_form.nom.label_tag }}{{ document_form.nom }}
+      {% for error in document_form.nom.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+    </div>
+    <div class="establishment-field">
+      {{ document_form.fichier.label_tag }}{{ document_form.fichier }}
+      {% for error in document_form.fichier.errors %}<span class="establishment-error">{{ error }}</span>{% endfor %}
+    </div>
+    <button class="establishment-button establishment-button--outline" type="submit" name="upload_document">Ajouter un justificatif PDF</button>
   </form>
 </section>
 {% endblock %}

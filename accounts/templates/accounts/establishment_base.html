@@ -4,52 +4,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Espace établissement{% endblock %} — ConsentMed</title>
-    <link rel="stylesheet" href="{% static 'accounts/professional.css' %}">
+    <title>{% block title %}Espace établissement — ConsentMed{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'accounts/establishment.css' %}">
 </head>
 <body>
-<a class="professional-skip-link" href="#contenu">Aller au contenu</a>
-<div class="professional-layout">
-    <aside class="professional-sidebar">
-        <a class="professional-brand" href="{% url 'establishment_dashboard' %}">ConsentMed</a>
-        <nav aria-label="Navigation établissement">
-            <a href="{% url 'establishment_dashboard' %}">Tableau de bord</a>
-            <a href="{% url 'establishment_profile' %}">Profil et justificatifs</a>
+<a class="establishment-skip" href="#contenu">Aller au contenu</a>
+<div class="establishment-shell">
+    <header class="establishment-topbar">
+        <div class="establishment-brand-row">
+            <button class="establishment-mobile-toggle" type="button" aria-expanded="false" aria-controls="establishment-sidebar" aria-label="Ouvrir la navigation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <a class="establishment-brand" href="{% url 'establishment_dashboard' %}">
+                <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2.8 27.5 7v8.4c0 7.3-4.8 11.6-11.5 14.2C9.3 27 4.5 22.7 4.5 15.4V7L16 2.8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m10.5 15.6 3.5 3.5 7.7-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>ConsentMed</span>
+            </a>
+            <span class="establishment-breadcrumb">ConsentMed&nbsp; / &nbsp;Établissement de santé</span>
+        </div>
+        <div class="establishment-user">
+            <svg class="establishment-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/><path d="M20 3v4m-2-2h4"/></svg>
+            <span class="establishment-user-avatar" aria-hidden="true">{{ organization.responsable|first|upper }}</span>
+            <span><span class="establishment-user-name">{{ organization.responsable }}</span><span class="establishment-user-role">Responsable établissement</span></span>
+        </div>
+    </header>
+
+    <aside class="establishment-sidebar" id="establishment-sidebar">
+        <div class="establishment-sidebar-label">Espace établissement de santé</div>
+        <nav class="establishment-nav" aria-label="Navigation établissement">
+            <a href="{% url 'establishment_dashboard' %}" {% if request.resolver_match.url_name == "establishment_dashboard" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>Tableau de bord
+            </a>
+            <a href="{% url 'establishment_profile' %}" {% if request.resolver_match.url_name == "establishment_profile" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2v2H9zm4 0h2v2h-2zm-4 4h2v2H9zm4 0h2v2h-2zm-4 4h2v2H9zm4 0h2v2h-2z"/></svg>Profil
+            </a>
             {% if perms.administration.manage_care_teams %}
-                <a href="{% url 'etablissement:professionnels' %}">Professionnels</a>
-                <a href="{% url 'etablissement:services' %}">Services</a>
-                <a href="{% url 'etablissement:access_requests' %}">Demandes d’accès</a>
+            <a href="{% url 'etablissement:professionnels' %}" {% if request.resolver_match.url_name == "professionnels" or request.resolver_match.url_name == "invite_professional" or request.resolver_match.url_name == "member_action" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg>Professionnels
+            </a>
+            <a href="{% url 'etablissement:services' %}" {% if request.resolver_match.url_name == "services" or request.resolver_match.url_name == "service_create" or request.resolver_match.url_name == "service_delete" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Services
+            </a>
+            <a href="{% url 'etablissement:access_requests' %}" {% if request.resolver_match.url_name == "access_requests" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Demandes d’accès
+            </a>
             {% endif %}
             {% if perms.administration.exchange_fhir %}
-                <a href="{% url 'etablissement:exchanges' %}">Échanges FHIR</a>
+            <a href="{% url 'etablissement:exchanges' %}" {% if request.resolver_match.url_name == "exchanges" or request.resolver_match.url_name == "new_exchange" or request.resolver_match.url_name == "exchange_create" or request.resolver_match.url_name == "exchange_detail" or request.resolver_match.url_name == "exchange_download" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h15l-4-4m5 4-4 4M20 17H5l4 4m-5-4 4-4"/></svg>Échanges
+            </a>
             {% endif %}
         </nav>
-        <form class="professional-logout" method="post" action="{% url 'patients:logout' %}">
+        <form class="establishment-logout" method="post" action="{% url 'patients:logout' %}">
             {% csrf_token %}
-            <button type="submit">Déconnexion</button>
+            <button type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Déconnexion
+            </button>
         </form>
     </aside>
-    <div class="professional-main">
-        <header class="professional-topbar">
-            {% if organization.logo %}
-                <img class="professional-avatar" src="{% url 'establishment_logo' %}" alt="">
-            {% else %}
-                <span class="professional-avatar" aria-hidden="true">{{ organization.nom|first|upper }}</span>
-            {% endif %}
-            <div>
-                <strong>{{ organization.nom }}</strong>
-                <small>Responsable : {{ organization.responsable }}</small>
-            </div>
-        </header>
-        <main id="contenu" class="professional-content" tabindex="-1">
+
+    <main id="contenu" class="establishment-main" tabindex="-1">
+        <div class="establishment-content">
             {% if messages %}
-                <div class="professional-messages" role="status">
-                    {% for message in messages %}<p class="professional-message">{{ message }}</p>{% endfor %}
+                <div class="establishment-messages" role="status">
+                    {% for message in messages %}<p class="establishment-alert">{{ message }}</p>{% endfor %}
                 </div>
             {% endif %}
             {% block content %}{% endblock %}
-        </main>
-    </div>
+        </div>
+    </main>
+    <footer class="establishment-footer"><span>ConsentMed&nbsp; / &nbsp;Espace établissement</span><span>Accès réservé aux comptes habilités</span><span>Partie D</span></footer>
 </div>
+<script>
+  const menuButton = document.querySelector('.establishment-mobile-toggle');
+  const menu = document.getElementById('establishment-sidebar');
+  if (menuButton && menu) {
+    menuButton.addEventListener('click', function () {
+      const open = menu.classList.toggle('is-open');
+      menuButton.setAttribute('aria-expanded', String(open));
+    });
+  }
+</script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

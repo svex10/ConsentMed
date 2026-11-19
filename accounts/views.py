@@ -30,6 +30,11 @@ from .forms import (
 )
 
 def home(request):
+    if (
+        request.user.is_authenticated
+        and request.user.has_perm("administration.access_console")
+    ):
+        return redirect("administration:supervision")
     return render(request, 'accounts/home.html')
 
 @sensitive_post_parameters()
@@ -50,6 +55,8 @@ def login_view(request):
                 require_https=request.is_secure(),
             ):
                 return redirect(next_url)
+            if user.has_perm("administration.access_console"):
+                return redirect("administration:supervision")
             if PatientProfile.objects.filter(user=user).exists():
                 return redirect("patients:dashboard")
             if user.groups.filter(name="Professionnel").exists():

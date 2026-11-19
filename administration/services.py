@@ -1,7 +1,10 @@
 import ipaddress
 import logging
+import os
+from pathlib import Path
 from hashlib import sha256
 
+from django.conf import settings
 from django.contrib.auth.models import Group, Permission
 from django.db import DatabaseError, connection, transaction
 from django.utils import timezone
@@ -75,6 +78,7 @@ def audit_access(request, kind, detail, severity='info', actor=None):
 
 def service_states():
     from time import perf_counter
+
     start = perf_counter()
     try:
         with connection.cursor() as cursor:
@@ -82,7 +86,29 @@ def service_states():
             cursor.fetchone()
         state = 'Opérationnel'
         elapsed = f'{(perf_counter()-start)*1000:.1f} ms'
-    except Exception:
+    except DatabaseError:
+        logger.exception('Sonde de base de données indisponible.')
         state, elapsed = 'Indisponible', '—'
     db = 'PostgreSQL' if connection.vendor == 'postgresql' else 'SQLite · développement'
-    return [(db, state, elapsed), ('Blockchain', 'À connecter', '—'), ('Serveur FHIR', 'À connecter', '—')]
+
+    start = perf_counter()
+    storage_path = Path(settings.PRIVATE_DOCUMENT_ROOT)
+    try:
+        if storage_path.exists():
+            storage_ready = storage_path.is_dir() and os.access(storage_path, os.W_OK)
+            storage_state = 'Opérationnel' if storage_ready else 'Indisponible'
+        else:
+            parent = storage_path.parent
+            storage_ready = parent.is_dir() and os.access(parent, os.W_OK)
+            storage_state = 'Prêt à initialiser' if storage_ready else 'Indisponible'
+    except OSError:
+        logger.exception('Sonde du stockage privé indisponible.')
+        storage_state = 'Indisponible'
+    storage_elapsed = f'{(perf_counter()-start)*1000:.1f} ms'
+
+    return [
+        (db, state, elapsed),
+        ('Stockage privé', storage_state, storage_elapsed),
+        ('Blockchain', 'À connecter', '—'),
+        ('Serveur FHIR', 'À connecter', '—'),
+    ]

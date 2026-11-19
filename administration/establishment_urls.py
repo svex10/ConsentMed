@@ -15,5 +15,6 @@ urlpatterns = [
     path('echanges/', establishment_views.echanges, name='exchanges'),
     path('echanges/nouveau/', establishment_views.nouvel_echange, name='new_exchange'),
     path('echanges/creer/', establishment_views.creer_echange, name='exchange_create'),
+    path('echanges/<int:pk>/', establishment_views.detail_echange, name='exchange_detail'),
     path('echanges/<int:pk>/telecharger/', establishment_views.telecharger_echange, name='exchange_download'),
 ]

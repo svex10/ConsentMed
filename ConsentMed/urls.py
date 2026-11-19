@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 from django.urls import reverse_lazy
+from django.views.generic import RedirectView
 from accounts import views
 from accounts import professional_views
 from administration import establishment_views
@@ -25,7 +26,11 @@ from administration import establishment_views
 urlpatterns = [
     path("administration/", include("administration.urls")),
     path('patient/', include('patients.urls')),
-    path('admin/', admin.site.urls),
+    path('admin/', RedirectView.as_view(
+        pattern_name='administration:supervision',
+        permanent=False,
+    ), name='admin_platform'),
+    path('django-admin/', admin.site.urls),
     path('', views.home, name='home'),
     path('login/', views.login_view, name='login'),
     path('signup/', views.signup_view, name='signup'),

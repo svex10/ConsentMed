@@ -19,7 +19,7 @@ from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
-from patients.fhir_export import build_export_for_patient
+from patients.fhir_export import build_export_for_patient, patient_fhir_id
 from patients.models import (
     AccessLog,
     AccessRequest,
@@ -91,41 +91,64 @@ def tableau_de_bord(request):
     monthly_exchanges = exchanges.filter(cree_le__date__gte=start)
     pending_count = requests.filter(status=AccessRequest.Status.PENDING).count()
 
-    daily = {start + timedelta(days=offset): 0 for offset in range(30)}
-    for row in requests.filter(created_at__date__gte=start).only('created_at'):
-        day = timezone.localtime(row.created_at).date()
-        if day in daily:
-            daily[day] += 1
-    for row in monthly_exchanges.only('cree_le'):
-        day = timezone.localtime(row.cree_le).date()
-        if day in daily:
-            daily[day] += 1
-    activity_chart = [
-        {'date': day, 'count': count}
-        for day, count in daily.items()
-    ]
-    max_activity = max((item['count'] for item in activity_chart), default=0) or 1
+    activity_chart = []
+    for week_index in range(5):
+        week_start = start + timedelta(days=week_index * 7)
+        week_end = min(week_start + timedelta(days=6), today)
+        activity_chart.append({
+            'label': week_end.strftime('%d %b'),
+            'requests': requests.filter(
+                created_at__date__gte=week_start,
+                created_at__date__lte=week_end,
+            ).count(),
+            'exchanges': monthly_exchanges.filter(
+                cree_le__date__gte=week_start,
+                cree_le__date__lte=week_end,
+            ).count(),
+        })
+    max_activity = max(
+        (max(item['requests'], item['exchanges']) for item in activity_chart),
+        default=0,
+    ) or 1
     for item in activity_chart:
-        item['height'] = max(4, round(item['count'] * 100 / max_activity)) if item['count'] else 2
+        item['request_height'] = max(3, round(item['requests'] * 100 / max_activity)) if item['requests'] else 2
+        item['exchange_height'] = max(3, round(item['exchanges'] * 100 / max_activity)) if item['exchanges'] else 2
 
     recent = []
     for access in AccessLog.objects.filter(
         professional_id__in=member_ids,
+        result=AccessLog.Result.ALLOWED,
     ).select_related('professional').only(
         'accessed_at', 'professional_name', 'data_label', 'professional__name',
     )[:10]:
         recent.append({
             'date': access.accessed_at,
-            'label': f'{access.professional_name} — accès autorisé',
+            'label': access.professional_name,
+            'action': 'a consulté un dossier autorisé.',
             'detail': access.data_label,
+            'kind': 'access',
         })
     for exchange in exchanges.select_related('expediteur', 'destinataire')[:10]:
         direction = 'envoyé à' if exchange.expediteur_id == etablissement.pk else 'reçu de'
         other = exchange.destinataire if direction == 'envoyé à' else exchange.expediteur
         recent.append({
             'date': exchange.cree_le,
-            'label': f'Échange FHIR {direction} {other.nom}',
-            'detail': 'Échange interne ConsentMed',
+            'label': other.nom,
+            'action': 'a reçu un échange FHIR.' if direction == 'reçu de' else 'a envoyé un échange FHIR.',
+            'detail': '',
+            'kind': 'exchange',
+        })
+    for member in ProfessionnelEtablissement.objects.filter(
+        etablissement=etablissement,
+        statut=ProfessionnelEtablissement.Statut.ACTIF,
+        accepte_le__isnull=False,
+    ).select_related('service')[:10]:
+        recent.append({
+            'date': member.accepte_le,
+            'label': member.nom,
+            'action': f'a rejoint le service {member.service.nom}.' if member.service_id else 'a rejoint votre établissement.',
+            'detail': '',
+            'kind': 'professional',
         })
     recent.sort(key=lambda item: item['date'], reverse=True)
 
@@ -136,8 +159,8 @@ def tableau_de_bord(request):
         'pending_request_count': pending_count,
         'monthly_exchange_count': monthly_exchanges.filter(expediteur=etablissement).count(),
         'activity_chart': activity_chart,
-        'activity_start': activity_chart[0]['date'],
-        'activity_end': activity_chart[-1]['date'],
+        'activity_start': start,
+        'activity_end': today,
         'recent_activity': recent[:8],
     })
 
@@ -179,6 +202,7 @@ def professionnels(request):
         'organization': etablissement,
         'member_page': member_page,
         'services': ServiceEtablissement.objects.filter(etablissement=etablissement),
+        'invite_form': InvitationProfessionnelForm(etablissement=etablissement),
         'query': query,
         'service_filter': service_id,
         'status_filter': status,
@@ -315,9 +339,21 @@ def services(request):
             filter=~Q(professionnels__statut=ProfessionnelEtablissement.Statut.RETIRE),
         ),
     )
+    selected_id = request.GET.get('service', '')
+    selected_service = service_rows.filter(pk=selected_id).first() if selected_id.isdigit() else service_rows.first()
+    members = ProfessionnelEtablissement.objects.none()
+    if selected_service:
+        members = ProfessionnelEtablissement.objects.filter(
+            etablissement=etablissement,
+            service=selected_service,
+        ).exclude(
+            statut=ProfessionnelEtablissement.Statut.RETIRE,
+        ).select_related('professionnel', 'service')
     return render(request, 'accounts/establishment_services.html', {
         'organization': etablissement,
         'services': service_rows,
+        'selected_service': selected_service,
+        'service_members': members,
         'service_form': form,
     })
 
@@ -346,6 +382,8 @@ def creer_service(request):
             'professionnels',
             filter=~Q(professionnels__statut=ProfessionnelEtablissement.Statut.RETIRE),
         )),
+        'selected_service': None,
+        'service_members': ProfessionnelEtablissement.objects.none(),
         'service_form': form,
     }, status=400)
 
@@ -374,7 +412,8 @@ def demandes_acces(request):
     requests = AccessRequest.objects.filter(
         professional__etablissements__etablissement=etablissement,
         professional__etablissements__professionnel__isnull=False,
-    ).select_related('professional').prefetch_related('categories').distinct()
+    ).select_related('professional', 'patient').prefetch_related('categories').distinct()
+    pending_count = requests.filter(status=AccessRequest.Status.PENDING).count()
     status = request.GET.get('statut', '')
     service_id = request.GET.get('service', '')
     query = request.GET.get('q', '').strip()
@@ -383,7 +422,9 @@ def demandes_acces(request):
     if service_id.isdigit():
         requests = requests.filter(professional__etablissements__service_id=int(service_id))
     if query:
-        if query.startswith('#') and query[1:].isdigit():
+        if query.upper().startswith('PAT-') and query[4:].isdigit():
+            requests = requests.filter(patient_id=int(query[4:]))
+        elif query.startswith('#') and query[1:].isdigit():
             requests = requests.filter(pk=int(query[1:]))
         elif query.isdigit():
             requests = requests.filter(pk=int(query))
@@ -402,16 +443,43 @@ def demandes_acces(request):
             MedicalDocument.Category(category.category).label
             for category in access_request.categories.all()
         ]
+        access_request.patient_reference = patient_fhir_id(access_request.patient)
+        access_request.service = access_request.professional.etablissements.filter(
+            etablissement=etablissement,
+        ).values_list('service__nom', flat=True).first()
     page = Paginator(requests, 12).get_page(request.GET.get('page'))
     return render(request, 'accounts/establishment_requests.html', {
         'organization': etablissement,
         'request_page': page,
         'services': ServiceEtablissement.objects.filter(etablissement=etablissement),
         'status_choices': AccessRequest.Status.choices,
+        'pending_count': pending_count,
         'status_filter': status,
         'service_filter': service_id,
         'query': query,
     })
+
+
+def _exchange_consent_is_current(exchange, today):
+    categories = [
+        item.category for item in exchange.consentement.categories.all()
+    ]
+    active = Consent.objects.filter(
+        pk=exchange.consentement_id,
+        patient=exchange.patient,
+        professional=exchange.professionnel,
+        status=Consent.Status.ACTIVE,
+        starts_on__lte=today,
+        ends_on__gte=today,
+    ).with_effective_status(today).filter(
+        effective_status=Consent.Status.ACTIVE,
+    ).exists()
+    fingerprint = exchange.consentement.calculate_integrity_hash(categories)
+    return bool(
+        active
+        and exchange.empreinte_consentement
+        and constant_time_compare(exchange.empreinte_consentement, fingerprint)
+    )
 
 
 @require_safe
@@ -419,6 +487,19 @@ def demandes_acces(request):
 def echanges(request):
     etablissement = request.etablissement
     direction = request.GET.get('direction', 'envoyes')
+    direction = 'recus' if direction == 'recus' else 'envoyes'
+    return render(request, 'accounts/establishment_exchanges.html', {
+        **_exchange_listing_context(
+            etablissement,
+            direction,
+            page_number=request.GET.get('page'),
+        ),
+    })
+
+
+def _exchange_listing_context(
+    etablissement, direction, *, exchange_form=None, consent_loaded=False, page_number=None,
+):
     received = direction == 'recus'
     base = (
         EchangeEtablissement.objects.filter(destinataire=etablissement)
@@ -430,7 +511,7 @@ def echanges(request):
         .prefetch_related('consentement__categories'),
         12,
     )
-    page = paginator.get_page(request.GET.get('page'))
+    page = paginator.get_page(page_number)
     page_exchanges = list(page.object_list)
     today = timezone.localdate()
     active_consent_ids = set(
@@ -440,37 +521,52 @@ def echanges(request):
         .values_list('pk', flat=True)
     )
     for exchange in page_exchanges:
-        categories = [
-            item.category for item in exchange.consentement.categories.all()
-        ]
-        current_fingerprint = exchange.consentement.calculate_integrity_hash(categories)
+        categories = [item.category for item in exchange.consentement.categories.all()]
+        fingerprint = exchange.consentement.calculate_integrity_hash(categories)
         exchange.consent_active = bool(
             exchange.consentement_id in active_consent_ids
             and exchange.empreinte_consentement
-            and constant_time_compare(
-                exchange.empreinte_consentement, current_fingerprint,
-            )
+            and constant_time_compare(exchange.empreinte_consentement, fingerprint)
         )
     page.object_list = page_exchanges
-    return render(request, 'accounts/establishment_exchanges.html', {
+    if exchange_form is None and not received:
+        exchange_form = EchangeEtablissementForm(etablissement=etablissement)
+    return {
         'organization': etablissement,
         'exchange_page': page,
-        'direction': 'recus' if received else 'envoyes',
-    })
+        'direction': direction,
+        'exchange_form': exchange_form,
+        'consent_loaded': consent_loaded,
+        'sent_count': EchangeEtablissement.objects.filter(expediteur=etablissement).count(),
+        'received_count': EchangeEtablissement.objects.filter(destinataire=etablissement).count(),
+    }
 
 
 @require_safe
 @etablissement_requis('exchange_fhir')
 def nouvel_echange(request):
-    form = EchangeEtablissementForm(etablissement=request.etablissement)
-    response = render(request, 'accounts/establishment_exchange_new.html', {
+    return redirect('etablissement:exchanges')
+
+
+@require_safe
+@etablissement_requis('exchange_fhir')
+def detail_echange(request, pk):
+    exchange = get_object_or_404(
+        EchangeEtablissement.objects.filter(
+            Q(expediteur=request.etablissement) | Q(destinataire=request.etablissement),
+        ).select_related(
+            'expediteur', 'destinataire', 'professionnel', 'consentement', 'patient',
+        ).prefetch_related('consentement__categories'),
+        pk=pk,
+    )
+    if not _exchange_consent_is_current(exchange, timezone.localdate()):
+        raise Http404
+    return render(request, 'accounts/establishment_exchange_detail.html', {
         'organization': request.etablissement,
-        'exchange_form': form,
-        'consent_loaded': False,
+        'exchange': exchange,
+        'patient_reference': patient_fhir_id(exchange.patient),
+        'is_sender': exchange.expediteur_id == request.etablissement.pk,
     })
-    response['Referrer-Policy'] = 'no-referrer'
-    response['Cache-Control'] = 'private, no-store'
-    return response
 
 
 @require_POST
@@ -479,10 +575,14 @@ def creer_echange(request):
     etablissement = request.etablissement
     form = EchangeEtablissementForm(request.POST, etablissement=etablissement)
     if not form.is_valid():
-        response = render(request, 'accounts/establishment_exchange_new.html', {
-            'organization': etablissement,
-            'exchange_form': form,
-            'consent_loaded': form.fields['consentement'].queryset.exists(),
+        consent_loaded = form.fields['consentement'].queryset.exists()
+        response = render(request, 'accounts/establishment_exchanges.html', {
+            **_exchange_listing_context(
+                etablissement,
+                'envoyes',
+                exchange_form=form,
+                consent_loaded=consent_loaded,
+            ),
         }, status=400)
         response['Referrer-Policy'] = 'no-referrer'
         response['Cache-Control'] = 'private, no-store'
@@ -492,20 +592,26 @@ def creer_echange(request):
         consent_loaded = form.fields['consentement'].queryset.exists()
         if not consent_loaded:
             form.add_error('consentement', 'Aucun consentement actif trouvé pour ce patient et ce professionnel.')
-        response = render(request, 'accounts/establishment_exchange_new.html', {
-            'organization': etablissement,
-            'exchange_form': form,
-            'consent_loaded': consent_loaded,
+        response = render(request, 'accounts/establishment_exchanges.html', {
+            **_exchange_listing_context(
+                etablissement,
+                'envoyes',
+                exchange_form=form,
+                consent_loaded=consent_loaded,
+            ),
         })
         response['Referrer-Policy'] = 'no-referrer'
         response['Cache-Control'] = 'private, no-store'
         return response
     if form.cleaned_data['consentement'] is None:
         form.add_error('consentement', 'Chargez puis sélectionnez un consentement actif.')
-        response = render(request, 'accounts/establishment_exchange_new.html', {
-            'organization': etablissement,
-            'exchange_form': form,
-            'consent_loaded': True,
+        response = render(request, 'accounts/establishment_exchanges.html', {
+            **_exchange_listing_context(
+                etablissement,
+                'envoyes',
+                exchange_form=form,
+                consent_loaded=True,
+            ),
         }, status=400)
         response['Referrer-Policy'] = 'no-referrer'
         response['Cache-Control'] = 'private, no-store'
@@ -606,24 +712,7 @@ def telecharger_echange(request, pk):
         ).select_related('consentement').prefetch_related('consentement__categories'),
         pk=pk,
     )
-    today = timezone.localdate()
-    categories = [
-        item.category for item in exchange.consentement.categories.all()
-    ]
-    consent_active = Consent.objects.filter(
-        pk=exchange.consentement_id,
-        patient=exchange.patient,
-        professional=exchange.professionnel,
-        status=Consent.Status.ACTIVE,
-        starts_on__lte=today,
-        ends_on__gte=today,
-    ).with_effective_status(today).filter(
-        effective_status=Consent.Status.ACTIVE,
-    ).exists()
-    consent_fingerprint = exchange.consentement.calculate_integrity_hash(categories)
-    if not consent_active or not exchange.empreinte_consentement or not constant_time_compare(
-        exchange.empreinte_consentement, consent_fingerprint,
-    ):
+    if not _exchange_consent_is_current(exchange, timezone.localdate()):
         raise Http404
     audit(
         request,
