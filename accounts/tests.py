@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.files.storage import FileSystemStorage
 from django.core import mail
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
@@ -94,6 +94,35 @@ class PatientAccountFlowTests(TestCase):
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
+
+    def test_custom_403_and_404_pages_are_rendered(self):
+        not_found = self.client.get("/route-inexistante/")
+        self.assertContains(not_found, "Page introuvable", status_code=404)
+
+        patient = get_user_model().objects.create_user(
+            username="forbidden-patient@example.com",
+            email="forbidden-patient@example.com",
+            password="Un-Mot-De-Passe-7!",
+        )
+        self.client.force_login(patient)
+        forbidden = self.client.get(reverse("establishment_profile"))
+        self.assertContains(forbidden, "Accès refusé", status_code=403)
+
+    def test_csrf_rejection_displays_custom_forbidden_page(self):
+        user = get_user_model().objects.create_user(
+            username="csrf-patient@example.com",
+            email="csrf-patient@example.com",
+            password="Un-Mot-De-Passe-7!",
+        )
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(user)
+
+        response = client.post(
+            reverse("patients:logout"),
+            HTTP_ORIGIN="null",
+        )
+
+        self.assertContains(response, "Accès refusé", status_code=403)
 
     def test_invalid_password_confirmation_does_not_create_account(self):
         data = {**self.signup_data, "password2": "Different-Pass-8!"}
@@ -364,7 +393,7 @@ class ProfessionalMockupTests(TestCase):
         ).exists())
 
 
-class EstablishmentWorkspaceTests(TestCase):
+class EstablishmentWorkspaceTests(TransactionTestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(
             username="manager@example.com",

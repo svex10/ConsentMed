@@ -1,5 +1,6 @@
 import json
 import secrets
+import uuid
 from datetime import UTC
 from hashlib import sha256
 
@@ -178,6 +179,7 @@ class Consent(models.Model):
     patient = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="consents",
     )
+    blockchain_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
     professional = models.ForeignKey(
         ConsentProfessional, on_delete=models.PROTECT, null=True, blank=True,
         related_name="consents",
@@ -288,6 +290,43 @@ class ConsentCategory(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=("consent", "category"), name="patients_consent_unique_category",
+            ),
+        ]
+
+
+class BlockchainProofEvent(models.Model):
+    class Action(models.TextChoices):
+        CREATED = "CREATED", "Création"
+        UPDATED = "UPDATED", "Modification"
+        REVOKED = "REVOKED", "Révocation"
+
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "En attente"
+        CONFIRMED = "CONFIRMED", "Confirmée"
+
+    event_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    consent = models.ForeignKey(
+        Consent, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="blockchain_events",
+    )
+    consent_blockchain_id = models.UUIDField(db_index=True)
+    action = models.CharField(max_length=8, choices=Action.choices)
+    digest = models.CharField(max_length=64)
+    occurred_at = models.DateTimeField()
+    status = models.CharField(
+        max_length=9, choices=Status.choices, default=Status.PENDING,
+    )
+    transaction_id = models.CharField(max_length=128, blank=True)
+    attempts = models.PositiveIntegerField(default=0)
+    last_attempt_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        ordering = ("created_at", "pk")
+        indexes = [
+            models.Index(
+                fields=("consent_blockchain_id", "status", "created_at"),
+                name="patients_chain_pending_idx",
             ),
         ]
 

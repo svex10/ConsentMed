@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from django.core.files.storage import FileSystemStorage
 from django.http import HttpResponse
-from django.test import TestCase, Client, RequestFactory, override_settings
+from django.test import TestCase, TransactionTestCase, Client, RequestFactory, override_settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import call_command
@@ -17,17 +17,14 @@ from .models import Etablissement, Justificatif, EvenementSecurite, EvenementTec
 from .services import assign_user_role, audit
 from patients.models import ConsentProfessional
 
-class ConsoleTests(TestCase):
-    @classmethod
-    def setUpTestData(cls):
+class ConsoleTests(TransactionTestCase):
+    def setUp(self):
         call_command('initialiser_administration', verbosity=0)
         User = get_user_model()
-        cls.admin = User.objects.create_superuser('admin','admin@example.com','Unique-Admin-Pass-923!')
-        cls.patient = User.objects.create_user('patient','patient@example.com','Unique-Patient-Pass-923!')
-        cls.patient.groups.add(Group.objects.get(name='Patient'))
-        cls.org = Etablissement.objects.create(nom='Clinique Test', type='Clinique',identifiant_legal='TEST-001',ville='Rabat',responsable='Test')
-
-    def setUp(self):
+        self.admin = User.objects.create_superuser('admin','admin@example.com','Unique-Admin-Pass-923!')
+        self.patient = User.objects.create_user('patient','patient@example.com','Unique-Patient-Pass-923!')
+        self.patient.groups.add(Group.objects.get(name='Patient'))
+        self.org = Etablissement.objects.create(nom='Clinique Test', type='Clinique',identifiant_legal='TEST-001',ville='Rabat',responsable='Test')
         self.client.force_login(self.admin)
 
     def url(self,name,**kwargs):

@@ -1,0 +1,177 @@
+from unittest.mock import patch
+
+from django.contrib.auth import get_user_model
+from django.test import TransactionTestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from .blockchain import (
+    FabricGatewayError, queue_consent_event, verify_consent_on_ledger,
+)
+from .consent_views import save_consent, save_consent_edit
+from .models import (
+    BlockchainProofEvent, Consent, ConsentCategory, ConsentProfessional,
+    MedicalDocument, PatientProfile,
+)
+
+
+class BlockchainProofTests(TransactionTestCase):
+    def setUp(self):
+        self.patient = get_user_model().objects.create_user(
+            username="blockchain-patient@example.com",
+            email="blockchain-patient@example.com",
+            password="Un-Mot-De-Passe-7!",
+        )
+        PatientProfile.objects.create(user=self.patient)
+        today = timezone.localdate()
+        self.consent = Consent.objects.create(
+            patient=self.patient,
+            professional_name="Professionnel de démonstration",
+            purpose=Consent.Purpose.CARE,
+            starts_on=today,
+            ends_on=today,
+            status=Consent.Status.ACTIVE,
+            integrity_hash="a" * 64,
+        )
+        ConsentCategory.objects.create(
+            consent=self.consent,
+            category=MedicalDocument.Category.LABORATORY,
+        )
+
+    @override_settings(
+        CONSENTMED_FABRIC_GATEWAY_URL="http://fabric-gateway.test",
+        CONSENTMED_FABRIC_API_TOKEN="test-token",
+    )
+    @patch("patients.blockchain._request")
+    def test_creation_event_is_published_without_consent_details(self, request):
+        request.return_value = {"transactionId": "tx-created"}
+
+        event = queue_consent_event(
+            self.consent,
+            BlockchainProofEvent.Action.CREATED,
+            self.consent.integrity_hash,
+            self.consent.created_at,
+        )
+        event.refresh_from_db()
+
+        self.assertEqual(event.status, BlockchainProofEvent.Status.CONFIRMED)
+        self.assertEqual(event.transaction_id, "tx-created")
+        payload = request.call_args.kwargs["payload"]
+        self.assertEqual(
+            set(payload),
+            {"eventId", "consentId", "action", "digest", "occurredAt"},
+        )
+        self.assertNotIn(self.patient.email, str(payload))
+
+    @override_settings(
+        CONSENTMED_FABRIC_GATEWAY_URL="http://fabric-gateway.test",
+        CONSENTMED_FABRIC_API_TOKEN="test-token",
+    )
+    @patch("patients.blockchain._request", side_effect=FabricGatewayError("offline"))
+    def test_gateway_failure_leaves_proof_pending_for_retry(self, request):
+        with self.assertLogs("patients.blockchain", level="ERROR"):
+            event = queue_consent_event(
+                self.consent,
+                BlockchainProofEvent.Action.CREATED,
+                self.consent.integrity_hash,
+                self.consent.created_at,
+            )
+        event.refresh_from_db()
+
+        self.assertEqual(event.status, BlockchainProofEvent.Status.PENDING)
+        self.assertEqual(event.attempts, 1)
+        self.assertEqual(request.call_count, 1)
+
+    @override_settings(
+        CONSENTMED_FABRIC_GATEWAY_URL="http://fabric-gateway.test",
+        CONSENTMED_FABRIC_API_TOKEN="test-token",
+    )
+    @patch("patients.blockchain._request")
+    def test_ledger_verification_compares_status_and_digest(self, request):
+        request.return_value = {
+            "consentId": str(self.consent.blockchain_id),
+            "consentHash": self.consent.integrity_hash,
+            "status": "ACTIVE",
+            "lastTransactionId": "tx-created",
+        }
+
+        result = verify_consent_on_ledger(self.consent)
+
+        self.assertEqual(result["state"], "verified")
+        self.assertTrue(result["matches"])
+        self.assertEqual(result["transaction_id"], "tx-created")
+
+        request.return_value["consentHash"] = "b" * 64
+        result = verify_consent_on_ledger(self.consent)
+        self.assertEqual(result["state"], "mismatch")
+        self.assertFalse(result["matches"])
+
+    def test_consent_creation_and_edit_enqueue_distinct_proofs(self):
+        professional = ConsentProfessional.objects.create(
+            name="Professionnel de démonstration",
+        )
+        today = timezone.localdate()
+        save_consent(
+            self.patient,
+            {
+                "token": "9e435dac-2308-44b2-90e6-d8470a9eb004",
+                "answers": {
+                    "categories": [MedicalDocument.Category.LABORATORY],
+                    "purpose": Consent.Purpose.CARE,
+                    "purpose_details": "",
+                },
+            },
+            professional,
+            {"starts_on": today, "ends_on": today},
+        )
+        created_consent = Consent.objects.get(creation_token=
+            "9e435dac-2308-44b2-90e6-d8470a9eb004")
+        created_event = BlockchainProofEvent.objects.get(
+            consent=created_consent,
+            action=BlockchainProofEvent.Action.CREATED,
+        )
+        self.assertEqual(created_event.digest, created_consent.integrity_hash)
+        self.assertEqual(created_event.status, BlockchainProofEvent.Status.PENDING)
+
+        updated_consent = Consent.objects.get(pk=self.consent.pk)
+        result = save_consent_edit(
+            Consent.objects.filter(pk=updated_consent.pk),
+            updated_consent,
+            {
+                "categories": [MedicalDocument.Category.LABORATORY],
+                "purpose": updated_consent.purpose,
+                "purpose_details": "Précision mise à jour",
+                "starts_on": updated_consent.starts_on,
+                "ends_on": updated_consent.ends_on,
+                "professional": None,
+            },
+            [MedicalDocument.Category.LABORATORY],
+        )
+
+        self.assertEqual(result, "saved")
+        edit_event = BlockchainProofEvent.objects.get(
+            consent=updated_consent,
+            action=BlockchainProofEvent.Action.UPDATED,
+        )
+        self.assertEqual(edit_event.digest, updated_consent.integrity_hash)
+
+    def test_consent_revocation_enqueues_revocation_proof(self):
+        self.client.force_login(self.patient)
+        revoke_url = reverse("patients:consent_revoke", args=(self.consent.pk,))
+        page = self.client.get(revoke_url)
+
+        response = self.client.post(revoke_url, {
+            "revoke_signature": page.context["revoke_signature"],
+            "reason": "Fin de la prise en charge",
+        })
+
+        self.assertRedirects(
+            response, reverse("patients:consent_detail", args=(self.consent.pk,)),
+        )
+        self.consent.refresh_from_db()
+        event = BlockchainProofEvent.objects.get(
+            consent=self.consent,
+            action=BlockchainProofEvent.Action.REVOKED,
+        )
+        self.assertEqual(self.consent.status, Consent.Status.REVOKED)
+        self.assertEqual(event.digest, self.consent.revocation_hash)

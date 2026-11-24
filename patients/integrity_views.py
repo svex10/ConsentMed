@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
+from .blockchain import verify_consent_on_ledger
 from .consent_integrity import DEMO_LABELS, compare_fingerprints
 from .models import Consent
 from .views import account_context, patient_required
@@ -50,6 +51,7 @@ def integrity(request):
         consent = form.cleaned_data["consentement"]
 
     comparison = None
+    blockchain_verification = None
     if consent is not None:
         # Relire les champs et les catégories dans la même requête SQL.
         snapshot = list(
@@ -63,6 +65,7 @@ def integrity(request):
         consent = snapshot[0]
         categories = [row.category_code for row in snapshot if row.category_code is not None]
         comparison = compare_fingerprints(consent, categories)
+        blockchain_verification = verify_consent_on_ledger(consent)
 
     return render(request, "patients/integrity.html", {
         **account_context(request.user),
@@ -70,4 +73,5 @@ def integrity(request):
         "form": form,
         "consent": consent,
         "comparison": comparison,
+        "blockchain_verification": blockchain_verification,
     })

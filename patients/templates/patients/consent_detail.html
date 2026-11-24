@@ -166,7 +166,17 @@
             <dl class="consent-detail-values consent-detail-proof-values">
                 <div>
                     <dt>Blockchain</dt>
-                    <dd>En cours d’intégration</dd>
+                    <dd>
+                        {% if latest_blockchain_event %}
+                            {{ latest_blockchain_event.get_status_display }}
+                            · {{ latest_blockchain_event.get_action_display }}
+                            {% if latest_blockchain_event.transaction_id %}
+                                <br><code>{{ latest_blockchain_event.transaction_id }}</code>
+                            {% endif %}
+                        {% else %}
+                            Aucune preuve enregistrée
+                        {% endif %}
+                    </dd>
                 </div>
                 <div>
                     <dt>Création</dt>

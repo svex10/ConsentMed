@@ -92,8 +92,14 @@
 
             <div class="integrity-footer">
                 <div>
-                    {% if not comparison.simulated %}
-                        <p>Blockchain en cours d’intégration.</p>
+                    {% if blockchain_verification.state == "verified" %}
+                        <p class="integrity-notice integrity-notice--match">La preuve correspond au consentement enregistré dans Hyperledger Fabric.</p>
+                    {% elif blockchain_verification.state == "mismatch" or blockchain_verification.state == "not_found" %}
+                        <p class="integrity-notice integrity-notice--different">La preuve Blockchain est absente ou ne correspond pas au consentement.</p>
+                    {% elif blockchain_verification.state == "unavailable" %}
+                        <p class="integrity-notice">La vérification Blockchain est momentanément indisponible.</p>
+                    {% elif blockchain_verification.state == "not_configured" %}
+                        <p class="integrity-notice">Hyperledger Fabric n’est pas encore configuré.</p>
                     {% endif %}
                     {% with version_date=consent.modified_at|default:consent.created_at %}
                         <p>Version du <time datetime="{{ version_date|date:'c' }}">{{ version_date|date:"d/m/Y à H:i" }}</time></p>

@@ -1,0 +1,29 @@
+services:
+  fabric-gateway:
+    build:
+      context: ./gateway
+    environment:
+      CONSENTMED_FABRIC_API_TOKEN: ${CONSENTMED_FABRIC_API_TOKEN:?Run start-fabric-gateway.ps1 first}
+      FABRIC_MSP_ID: Org1MSP
+      FABRIC_CHANNEL_NAME: mychannel
+      FABRIC_CHAINCODE_NAME: consent
+      FABRIC_PEER_ENDPOINT: peer0.org1.example.com:7051
+      FABRIC_TLS_SERVER_NAME: peer0.org1.example.com
+      FABRIC_TLS_CERTIFICATE: /crypto/peers/peer0.org1.example.com/tls/ca.crt
+      FABRIC_SIGN_CERTIFICATE: /crypto/users/User1@org1.example.com/msp/signcerts/cert.pem
+      FABRIC_PRIVATE_KEY_DIR: /crypto/users/User1@org1.example.com/msp/keystore
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      - type: bind
+        source: ${FABRIC_ORG1_CRYPTO_PATH:?Set by start-fabric-gateway.ps1}
+        target: /crypto
+        read_only: true
+    networks:
+      - fabric
+    restart: unless-stopped
+
+networks:
+  fabric:
+    name: fabric_test
+    external: true

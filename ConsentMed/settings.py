@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -24,9 +26,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-%=d9kfbar6yw*q0c39^wjggwq5^u5^kd+!+-)32fqgxoc^m)1r'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+DEBUG = os.environ.get('DJANGO_DEBUG', 'false').strip().lower() in {
+    '1', 'true', 'yes',
+}
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        'DJANGO_ALLOWED_HOSTS',
+        '127.0.0.1,localhost,testserver',
+    ).split(',')
+    if host.strip()
+]
+CSRF_FAILURE_VIEW = 'accounts.views.csrf_failure'
+CONSENTMED_FABRIC_GATEWAY_URL = os.environ.get(
+    'CONSENTMED_FABRIC_GATEWAY_URL', '',
+).strip()
+CONSENTMED_FABRIC_API_TOKEN = os.environ.get(
+    'CONSENTMED_FABRIC_API_TOKEN', '',
+).strip()
 
 
 # Application definition
@@ -78,12 +95,39 @@ WSGI_APPLICATION = 'ConsentMed.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+DATABASE_ENGINE = os.environ.get('CONSENTMED_DB_ENGINE', 'sqlite').strip().lower()
+if DATABASE_ENGINE == 'postgresql':
+    required_database_settings = ('POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD')
+    missing_database_settings = [
+        name for name in required_database_settings if not os.environ.get(name)
+    ]
+    if missing_database_settings:
+        raise ImproperlyConfigured(
+            'PostgreSQL requires environment variables: '
+            + ', '.join(missing_database_settings)
+        )
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ['POSTGRES_DB'],
+            'USER': os.environ['POSTGRES_USER'],
+            'PASSWORD': os.environ['POSTGRES_PASSWORD'],
+            'HOST': os.environ.get('POSTGRES_HOST', '127.0.0.1'),
+            'PORT': os.environ.get('POSTGRES_PORT', '5433'),
+            'OPTIONS': {'connect_timeout': 5},
+        }
     }
-}
+elif DATABASE_ENGINE == 'sqlite':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+else:
+    raise ImproperlyConfigured(
+        'CONSENTMED_DB_ENGINE must be either "sqlite" or "postgresql".'
+    )
 
 
 # Password validation

@@ -9,6 +9,8 @@ from django.contrib.auth.models import Group, Permission
 from django.db import DatabaseError, connection, transaction
 from django.utils import timezone
 
+from patients.blockchain import fabric_gateway_state
+
 from .models import EvenementSecurite, ProfessionnelEtablissement
 
 
@@ -50,7 +52,7 @@ def valid_professional_invitation(token, *, lock=False):
         invitation_expire_le__gt=timezone.now(),
     )
     if lock:
-        invitations = invitations.select_for_update()
+        invitations = invitations.select_for_update(of=('self',))
     return invitations.select_related('etablissement', 'service').first()
 
 
@@ -106,9 +108,11 @@ def service_states():
         storage_state = 'Indisponible'
     storage_elapsed = f'{(perf_counter()-start)*1000:.1f} ms'
 
+    blockchain_state, blockchain_elapsed = fabric_gateway_state()
+
     return [
         (db, state, elapsed),
         ('Stockage privé', storage_state, storage_elapsed),
-        ('Blockchain', 'À connecter', '—'),
+        ('Hyperledger Fabric', blockchain_state, blockchain_elapsed),
         ('Serveur FHIR', 'À connecter', '—'),
     ]

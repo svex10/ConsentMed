@@ -86,3 +86,6 @@ urlpatterns = [
     path('professionnel/historique/', professional_views.page8, name='page8'),
     path('maquettes/', include('patient_maquettes.urls')),
 ]
+
+handler403 = 'accounts.views.error_403'
+handler404 = 'accounts.views.error_404'

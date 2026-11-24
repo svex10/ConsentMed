@@ -176,7 +176,7 @@ def professionnel_detail(request, pk):
             if form.is_valid():
                 with transaction.atomic():
                     locked_profile = get_object_or_404(
-                        ConsentProfessional.objects.select_for_update().select_related('user'),
+                        ConsentProfessional.objects.select_for_update(of=('self',)).select_related('user'),
                         pk=profile.pk,
                     )
                     if protected(locked_profile.user):
@@ -216,7 +216,7 @@ def professionnel_detail(request, pk):
             else:
                 with transaction.atomic():
                     locked_profile = get_object_or_404(
-                        ConsentProfessional.objects.select_for_update().select_related('user'),
+                        ConsentProfessional.objects.select_for_update(of=('self',)).select_related('user'),
                         pk=profile.pk,
                     )
                     if protected(locked_profile.user):

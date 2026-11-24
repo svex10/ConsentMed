@@ -14,12 +14,16 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods, require_safe
 
+from .blockchain import queue_consent_event
 from .consent_forms import (
     CategoriesForm, ConfirmationForm, ConsentEditForm, ConsentRevokeForm,
     PeriodForm, ProfessionalForm, PurposeForm,
 )
 from .consent_integrity import compare_fingerprints
-from .models import AccessLog, AccessRequest, Consent, ConsentCategory, ConsentProfessional, MedicalDocument
+from .models import (
+    AccessLog, AccessRequest, BlockchainProofEvent, Consent, ConsentCategory,
+    ConsentProfessional, MedicalDocument,
+)
 from .views import account_context, patient_required
 
 
@@ -152,6 +156,10 @@ def save_consent(patient, flow, professional, dates, access_request=None):
             ])
             consent.integrity_hash = consent.calculate_integrity_hash(categories)
             consent.save(update_fields=["integrity_hash"])
+            queue_consent_event(
+                consent, BlockchainProofEvent.Action.CREATED,
+                consent.integrity_hash, consent.created_at,
+            )
     except IntegrityError:
         if not submitted_consent_exists(patient, flow["token"], access_request):
             raise
@@ -345,6 +353,9 @@ def consent_detail(request, pk):
     can_revoke = status in REVOCABLE_CONSENT_STATES
     revoke_form = ConsentRevokeForm() if can_revoke else None
     revoke_signature = consent_version_signature(consent, category_codes, "revoke") if can_revoke else None
+    blockchain_events = list(
+        consent.blockchain_events.order_by("-created_at", "-pk")[:10]
+    )
     phase = {
         states.DRAFT: 1,
         states.SCHEDULED: 2,
@@ -371,6 +382,8 @@ def consent_detail(request, pk):
         "can_revoke": can_revoke,
         "revoke_form": revoke_form,
         "revoke_signature": revoke_signature,
+        "blockchain_events": blockchain_events,
+        "latest_blockchain_event": blockchain_events[0] if blockchain_events else None,
         "days_remaining": (consent.ends_on - today).days + 1 if status == states.ACTIVE else None,
         "days_until_start": (consent.starts_on - today).days if status == states.SCHEDULED else None,
         "access_logs": AccessLog.objects.filter(patient=request.user, consent=consent)[:6],
@@ -429,6 +442,10 @@ def save_consent_edit(current_consent, consent, cleaned, categories_before):
             ConsentCategory(consent=consent, category=category)
             for category in categories if category not in existing_categories
         ])
+        queue_consent_event(
+            consent, BlockchainProofEvent.Action.UPDATED,
+            consent.integrity_hash, consent.modified_at,
+        )
 
     return "saved"
 
@@ -507,17 +524,23 @@ def consent_revoke(request, pk):
             consent.revocation_reason = revoke_form.cleaned_data["reason"]
             revocation_hash = consent.calculate_revocation_hash(category_codes)
             # Une seule écriture confirme la révocation de la version affichée.
-            updated = owned_consent.filter(
-                status=states.ACTIVE,
-                ends_on__gte=timezone.localdate(revoked_at),
-                modified_at=consent.modified_at,
-                integrity_hash=consent.integrity_hash,
-            ).update(
-                status=states.REVOKED,
-                revoked_at=revoked_at,
-                revocation_reason=consent.revocation_reason,
-                revocation_hash=revocation_hash,
-            )
+            with transaction.atomic():
+                updated = owned_consent.filter(
+                    status=states.ACTIVE,
+                    ends_on__gte=timezone.localdate(revoked_at),
+                    modified_at=consent.modified_at,
+                    integrity_hash=consent.integrity_hash,
+                ).update(
+                    status=states.REVOKED,
+                    revoked_at=revoked_at,
+                    revocation_reason=consent.revocation_reason,
+                    revocation_hash=revocation_hash,
+                )
+                if updated:
+                    queue_consent_event(
+                        consent, BlockchainProofEvent.Action.REVOKED,
+                        revocation_hash, revoked_at,
+                    )
             if updated:
                 messages.success(request, "Le consentement a été révoqué.")
             else:

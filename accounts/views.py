@@ -382,11 +382,14 @@ def establishment_document(request, pk):
     return response
 
 
-def error_403(request):
-    return render(request, 'accounts/403.html')
+def error_403(request, exception=None):
+    return render(request, 'accounts/403.html', status=403)
 
-def error_404(request):
-    return render(request, 'accounts/404.html')
+def error_404(request, exception=None):
+    return render(request, 'accounts/404.html', status=404)
+
+def csrf_failure(request, reason=''):
+    return render(request, 'accounts/403.html', status=403)
 
 def session_expired(request):
     return render(request, 'accounts/session_expired.html')
