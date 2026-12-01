@@ -38,8 +38,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\blockchain\start-test
 ```
 
 For later starts, omit `-DeployChaincode`; deploy the chaincode again only when
-you intentionally upgrade it. For an upgrade, increment the version and
-sequence, for example:
+you intentionally upgrade it. When Docker has stopped the existing Fabric
+containers, the script restarts the existing network and preserves its channel
+and ledger instead of trying to create the channel again. For an upgrade,
+increment the version and sequence, for example:
 
 ```cmd
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\blockchain\start-test-network.ps1" -DeployChaincode -ChaincodeVersion "1.1" -ChaincodeSequence 2

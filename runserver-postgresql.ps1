@@ -47,4 +47,4 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Les migrations PostgreSQL ont échoué.'
 }
 
-python manage.py runserver
+python manage.py runserver --insecure

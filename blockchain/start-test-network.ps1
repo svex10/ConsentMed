@@ -31,9 +31,24 @@ if ($LASTEXITCODE -ne 0) {
     throw 'Impossible de vérifier l’état des conteneurs Docker.'
 }
 $networkRunning = ($runningContainers -contains 'peer0.org1.example.com') -and ($runningContainers -contains 'peer0.org2.example.com') -and ($runningContainers -contains 'orderer.example.com')
+$existingVolumes = @(docker volume ls --format '{{.Name}}')
+if ($LASTEXITCODE -ne 0) {
+    throw 'Impossible de vérifier les volumes Docker du réseau Fabric.'
+}
+$ledgerExists = (
+    (Test-Path -LiteralPath (Join-Path $testNetworkPath 'organizations\peerOrganizations')) -and
+    ($existingVolumes -contains 'compose_peer0.org1.example.com') -and
+    ($existingVolumes -contains 'compose_peer0.org2.example.com') -and
+    ($existingVolumes -contains 'compose_orderer.example.com')
+)
 $command = "cd $wslSamplesDirectory && if ! command -v jq >/dev/null 2>&1; then echo 'jq est requis pour configurer les anchor peers Fabric.' >&2; exit 1; fi && find . -type f \( -name '*.sh' -o -name '*.config' \) -exec sed -i 's/\r$//' {} + && cd test-network"
 if (-not $networkRunning) {
-    $command += ' && ./network.sh up createChannel -ca'
+    if ($ledgerExists) {
+        $command += ' && ./network.sh up'
+    }
+    else {
+        $command += ' && ./network.sh up createChannel -ca'
+    }
 }
 if ($DeployChaincode) {
     $command += " && if ! command -v go >/dev/null 2>&1; then echo 'Go est requis pour déployer le chaincode Fabric.' >&2; exit 1; fi"
