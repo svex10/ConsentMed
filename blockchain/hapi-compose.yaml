@@ -1,0 +1,30 @@
+services:
+  hapi-data-init:
+    image: busybox:1.37.0
+    user: "0:0"
+    command:
+      - sh
+      - -c
+      - mkdir -p /data/hapi && chown -R 65532:65532 /data/hapi
+    volumes:
+      - consentmed_hapi_data:/data/hapi
+    restart: "no"
+
+  hapi-fhir:
+    image: hapiproject/hapi:v8.12.0-2
+    container_name: consentmed-hapi-fhir
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/hapi/consentmed;DB_CLOSE_ON_EXIT=FALSE
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: ""
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - consentmed_hapi_data:/data/hapi
+    depends_on:
+      hapi-data-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  consentmed_hapi_data:

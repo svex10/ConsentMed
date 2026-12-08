@@ -47,7 +47,7 @@ def _request(path, *, method="GET", payload=None, timeout=5):
     try:
         with urlopen(request, timeout=timeout) as response:
             result = json.loads(response.read().decode("utf-8"))
-            if not isinstance(result, dict):
+            if not isinstance(result, (dict, list)):
                 raise FabricGatewayError(
                     "Hyperledger Fabric gateway returned an invalid response.",
                 )
@@ -177,6 +177,27 @@ def verify_consent_on_ledger(consent):
         "matches": matches,
         "transaction_id": proof.get("lastTransactionId", ""),
     }
+
+
+def ledger_history(consent):
+    if not gateway_configured():
+        return {"state": "not_configured", "entries": []}
+
+    encoded_id = quote(str(consent.blockchain_id), safe="")
+    try:
+        entries = _request(f"/v1/consents/{encoded_id}/history")
+    except FabricGatewayError as exc:
+        if exc.status_code == 404:
+            return {"state": "not_found", "entries": []}
+        logger.exception(
+            "Could not read consent history %s from Hyperledger Fabric.",
+            consent.blockchain_id,
+        )
+        return {"state": "unavailable", "entries": []}
+
+    if not isinstance(entries, list):
+        return {"state": "unavailable", "entries": []}
+    return {"state": "verified", "entries": entries}
 
 
 def fabric_gateway_state():

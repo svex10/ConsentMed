@@ -6,7 +6,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .blockchain import (
-    FabricGatewayError, queue_consent_event, verify_consent_on_ledger,
+    FabricGatewayError, ledger_history, queue_consent_event,
+    verify_consent_on_ledger,
 )
 from .consent_views import save_consent, save_consent_edit
 from .models import (
@@ -106,6 +107,71 @@ class BlockchainProofTests(TransactionTestCase):
         self.assertEqual(result["state"], "mismatch")
         self.assertFalse(result["matches"])
 
+    @override_settings(
+        CONSENTMED_FABRIC_GATEWAY_URL="http://fabric-gateway.test",
+        CONSENTMED_FABRIC_API_TOKEN="test-token",
+    )
+    @patch("patients.blockchain._request")
+    def test_ledger_history_reads_gateway_entries(self, request):
+        request.return_value = [{
+            "transactionId": "tx-created",
+            "timestamp": "2026-12-05T12:00:00Z",
+            "record": {
+                "consentId": str(self.consent.blockchain_id),
+                "consentHash": "a" * 64,
+                "status": "ACTIVE",
+            },
+        }]
+
+        result = ledger_history(self.consent)
+
+        self.assertEqual(result["state"], "verified")
+        self.assertEqual(result["entries"][0]["transactionId"], "tx-created")
+
+    @override_settings(
+        CONSENTMED_FABRIC_GATEWAY_URL="http://fabric-gateway.test",
+        CONSENTMED_FABRIC_API_TOKEN="test-token",
+    )
+    @patch(
+        "patients.integrity_views.ledger_history",
+        return_value={
+            "state": "verified",
+            "entries": [{
+                "transactionId": "tx-ledger-created",
+                "timestamp": "2026-12-05T12:00:00Z",
+                "record": {
+                    "consentId": "opaque-consent-id",
+                    "consentHash": "a" * 64,
+                    "status": "ACTIVE",
+                    "lastEventId": "opaque-event-id",
+                },
+            }],
+        },
+    )
+    @patch(
+        "patients.integrity_views.verify_consent_on_ledger",
+        return_value={"state": "verified", "matches": True},
+    )
+    def test_integrity_page_displays_history_read_from_fabric(
+        self, verify, history,
+    ):
+        self.client.force_login(self.patient)
+
+        response = self.client.get(
+            reverse("patients:integrity"),
+            {"consentement": self.consent.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Historique inscrit dans Hyperledger Fabric")
+        self.assertContains(response, "tx-ledger-created")
+        self.assertContains(response, self.consent.integrity_hash)
+        history.assert_called_once()
+
+    @override_settings(
+        CONSENTMED_FABRIC_GATEWAY_URL="",
+        CONSENTMED_FABRIC_API_TOKEN="",
+    )
     def test_consent_creation_and_edit_enqueue_distinct_proofs(self):
         professional = ConsentProfessional.objects.create(
             name="Professionnel de démonstration",
@@ -155,6 +221,10 @@ class BlockchainProofTests(TransactionTestCase):
         )
         self.assertEqual(edit_event.digest, updated_consent.integrity_hash)
 
+    @override_settings(
+        CONSENTMED_FABRIC_GATEWAY_URL="",
+        CONSENTMED_FABRIC_API_TOKEN="",
+    )
     def test_consent_revocation_enqueues_revocation_proof(self):
         self.client.force_login(self.patient)
         revoke_url = reverse("patients:consent_revoke", args=(self.consent.pk,))

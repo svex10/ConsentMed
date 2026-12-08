@@ -23,7 +23,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-%=d9kfbar6yw*q0c39^wjggwq5^u5^kd+!+-)32fqgxoc^m)1r'
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
+if not SECRET_KEY:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be configured outside the source repository."
+    )
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'false').strip().lower() in {
@@ -44,6 +48,12 @@ CONSENTMED_FABRIC_GATEWAY_URL = os.environ.get(
 CONSENTMED_FABRIC_API_TOKEN = os.environ.get(
     'CONSENTMED_FABRIC_API_TOKEN', '',
 ).strip()
+CONSENTMED_BLOCKCHAIN_EXPLORER_URL = os.environ.get(
+    'CONSENTMED_BLOCKCHAIN_EXPLORER_URL', 'http://127.0.0.1:8092',
+).strip().rstrip('/')
+CONSENTMED_FHIR_SERVER_URL = os.environ.get(
+    "CONSENTMED_FHIR_SERVER_URL", "",
+).strip().rstrip("/")
 
 
 # Application definition
@@ -56,6 +66,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
     'accounts',
     'patients',
     'patient_maquettes',

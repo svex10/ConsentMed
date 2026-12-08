@@ -26,6 +26,8 @@ dossier du projet :
 Le script vérifie la configuration, applique les migrations en attente et
 garde le serveur de développement actif jusqu’à `Ctrl+C`. Il sert aussi les
 fichiers statiques pour l’aperçu local, même si `DEBUG` est désactivé.
+Il génère une clé Django aléatoire la première fois et la conserve dans ce
+fichier local, jamais dans le dépôt.
 
 Ne versionne pas les mots de passe. Sans `CONSENTMED_DB_ENGINE=postgresql`,
 Django utilise SQLite. La base SQLite d’origine reste disponible comme

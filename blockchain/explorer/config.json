@@ -1,0 +1,9 @@
+{
+  "network-configs": {
+    "consentmed-network": {
+      "name": "ConsentMed Fabric",
+      "profile": "./connection-profile/consentmed.json"
+    }
+  },
+  "license": "Apache-2.0"
+}

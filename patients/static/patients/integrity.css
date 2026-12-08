@@ -217,6 +217,92 @@
     .integrity-form {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.integrity-proof-history {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--patient-border);
+}
+
+.integrity-proof-history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.integrity-proof-history-heading h2 {
+    margin: 0;
+}
+
+.integrity-proof-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.integrity-proof-entry {
+    display: grid;
+    grid-template-columns: minmax(160px, 0.35fr) minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px;
+    border: 1px solid var(--patient-border);
+    border-radius: 8px;
+}
+
+.integrity-proof-entry h3,
+.integrity-proof-entry p {
+    margin: 0;
+}
+
+.integrity-proof-entry p {
+    margin-top: 5px;
+    color: var(--patient-muted);
+    font-size: 12px;
+}
+
+.integrity-proof-entry dl,
+.integrity-proof-entry dl div {
+    min-width: 0;
+    margin: 0;
+}
+
+.integrity-proof-entry dl {
+    display: grid;
+    gap: 8px;
+}
+
+.integrity-proof-entry dt {
+    color: var(--patient-muted);
+    font-size: 12px;
+}
+
+.integrity-proof-entry dd {
+    margin: 3px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.integrity-proof-entry code {
+    font-size: 12px;
+}
+
+.integrity-proof-entry dd a {
+    display: inline-block;
+    margin-left: 8px;
+    color: var(--patient-blue);
+}
+
+@media (max-width: 760px) {
+    .integrity-proof-history-heading,
+    .integrity-proof-entry {
+        grid-template-columns: 1fr;
+        align-items: start;
+    }
+
+    .integrity-proof-history-heading {
+        display: grid;
+    }
 
     .integrity-fingerprint {
         grid-template-columns: minmax(0, 1fr);

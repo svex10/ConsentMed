@@ -23,6 +23,19 @@ foreach ($line in Get-Content -LiteralPath $envFile) {
         [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process')
     }
 }
+if (-not $env:DJANGO_SECRET_KEY) {
+    $secretBytes = New-Object byte[] 64
+    $random = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $random.GetBytes($secretBytes)
+    }
+    finally {
+        $random.Dispose()
+    }
+    $env:DJANGO_SECRET_KEY = [Convert]::ToBase64String($secretBytes)
+    Add-Content -LiteralPath $envFile `
+        -Value "DJANGO_SECRET_KEY=$($env:DJANGO_SECRET_KEY)" -Encoding Ascii
+}
 $fabricEnvFile = Join-Path $env:LOCALAPPDATA 'ConsentMed\fabric.env'
 if (Test-Path -LiteralPath $fabricEnvFile) {
     foreach ($line in Get-Content -LiteralPath $fabricEnvFile) {
@@ -36,6 +49,9 @@ $env:CONSENTMED_DB_ENGINE = 'postgresql'
 $env:POSTGRES_HOST = '127.0.0.1'
 $env:POSTGRES_PORT = '5433'
 $env:DJANGO_DEBUG = 'false'
+if (-not $env:CONSENTMED_FHIR_SERVER_URL) {
+    $env:CONSENTMED_FHIR_SERVER_URL = 'http://127.0.0.1:8081/fhir'
+}
 
 python manage.py check
 if ($LASTEXITCODE -ne 0) {

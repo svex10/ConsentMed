@@ -10,7 +10,8 @@
 
 {% block content %}
     <h1>Export FHIR</h1>
-    <p class="patient-intro">Choisissez les données de votre dossier à télécharger au format FHIR.</p>
+    <p class="patient-intro">Choisissez les données de votre dossier à télécharger ou envoyer au serveur HAPI FHIR local.</p>
+    <p class="fhir-server-status">Serveur HAPI FHIR : {{ fhir_server_state }}</p>
 
     <div class="fhir-export-grid">
         <form class="fhir-export-card" id="fhir-export-form" method="get" action="{% url 'patients:fhir_export' %}">
@@ -57,6 +58,18 @@
                     <button class="patient-button patient-button--outline" id="fhir-copy" type="button" hidden>Copier</button>
                     <span class="fhir-resource-count">{{ resource_count }} ressource{{ resource_count|pluralize }} dans l’export</span>
                 </div>
+                <form method="post" action="{% url 'patients:fhir_publish' %}">
+                    {% csrf_token %}
+                    {% for resource in form.ressources.value %}
+                        <input type="hidden" name="ressources" value="{{ resource }}">
+                    {% endfor %}
+                    {% if consent_scope %}
+                        <input type="hidden" name="consentement" value="{{ consent_scope.pk }}">
+                    {% endif %}
+                    <button class="patient-button patient-button--outline" type="submit">
+                        Envoyer les ressources sélectionnées à HAPI FHIR
+                    </button>
+                </form>
             {% elif form.errors %}
                 <p class="fhir-preview-empty">Vérifiez votre sélection et mettez à jour l’aperçu.</p>
             {% else %}

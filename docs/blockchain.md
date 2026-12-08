@@ -15,6 +15,8 @@ pending instead of claiming that it has been confirmed.
 This local network is for development and demonstration only. It uses the
 Fabric sample network and its development identities; it is not a production
 consortium or a production key-management setup.
+Use fictitious demonstration data only. See [the local FHIR prototype guide](fhir.md)
+for the HAPI FHIR service and its limitations.
 
 ## Prerequisites
 
@@ -89,3 +91,19 @@ python manage.py publish_blockchain_events
 
 Stop the sample network from WSL with `network.sh down`. Keep the gateway token
 file and the generated Fabric identities private.
+
+## Hyperledger Explorer
+
+The local project includes a Hyperledger Explorer configuration for the
+`mychannel` test network. Start it after the Fabric peers and orderer:
+
+```cmd
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\blockchain\start-explorer.ps1"
+```
+
+Explorer is available at `http://127.0.0.1:8092/`. The startup script generates
+and prints a local Explorer password; it is retained under
+`%LOCALAPPDATA%\ConsentMed\explorer` and is not stored in Git. The ConsentMed
+integrity page displays the history read from Fabric separately from the local
+publication status and links each ledger transaction to Explorer. It shows
+hashes and transaction IDs, not patient names or medical records.

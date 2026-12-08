@@ -1,0 +1,63 @@
+services:
+  explorerdb:
+    image: ghcr.io/hyperledger-labs/explorer-db@sha256:797c605e130f9f8b197bc717dadcf8d19a09fc9ec5f8a5273121e3d5540ebdaf
+    container_name: consentmed-explorer-db
+    environment:
+      DATABASE_DATABASE: fabricexplorer
+      DATABASE_USERNAME: hppoc
+      DATABASE_PASSWORD: password
+    healthcheck:
+      test: "pg_isready -h localhost -p 5432 -q -U postgres"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - consentmed_explorer_pgdata:/var/lib/postgresql/data
+    networks:
+      - fabric
+
+  explorer:
+    image: ghcr.io/hyperledger-labs/explorer@sha256:a52b1439dee979f2f5b64eb45c68ba4615ea3293d7c7778eff5b300197a925c4
+    container_name: consentmed-explorer
+    environment:
+      DATABASE_HOST: consentmed-explorer-db
+      DATABASE_DATABASE: fabricexplorer
+      DATABASE_USERNAME: hppoc
+      DATABASE_PASSWD: password
+      LOG_LEVEL_APP: info
+      LOG_LEVEL_DB: info
+      LOG_LEVEL_CONSOLE: debug
+      LOG_CONSOLE_STDOUT: "true"
+      DISCOVERY_AS_LOCALHOST: "false"
+      PORT: 8080
+    volumes:
+      - type: bind
+        source: ${CONSENTMED_EXPLORER_CONFIG_FILE:?Set by start-explorer.ps1}
+        target: /opt/explorer/app/platform/fabric/config.json
+        read_only: true
+      - type: bind
+        source: ${CONSENTMED_EXPLORER_PROFILE_DIR:?Set by start-explorer.ps1}
+        target: /opt/explorer/app/platform/fabric/connection-profile
+        read_only: true
+      - type: bind
+        source: ${FABRIC_ORGANIZATIONS_PATH:?Set by start-explorer.ps1}
+        target: /tmp/crypto
+        read_only: true
+      - consentmed_explorer_wallet:/opt/explorer/wallet
+    ports:
+      - "127.0.0.1:8092:8080"
+    depends_on:
+      explorerdb:
+        condition: service_healthy
+    networks:
+      - fabric
+    restart: unless-stopped
+
+volumes:
+  consentmed_explorer_pgdata:
+  consentmed_explorer_wallet:
+
+networks:
+  fabric:
+    name: fabric_test
+    external: true

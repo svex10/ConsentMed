@@ -1,47 +1,16 @@
-from django import forms
+from urllib.parse import urlencode
+
+from django.contrib import messages
 from django.http import HttpResponse, HttpResponseBadRequest
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_safe
-
-from .fhir_export import RESOURCE_CHOICES, build_export, patient_fhir_id
-from .models import Consent
+from django.views.decorators.http import require_POST, require_safe
+from .fhir_export import build_export, patient_fhir_id
+from .fhir_forms import FhirExportForm
+from .fhir_server import FhirServerError, fhir_server_state, publish_collection
 from .views import account_context, patient_required
-
-
-class ConsentScopeField(forms.ModelChoiceField):
-    def label_from_instance(self, consent):
-        return f"#C-{consent.pk:04d} · {consent.professional_name}"
-
-
-class FhirExportForm(forms.Form):
-    ressources = forms.MultipleChoiceField(
-        choices=RESOURCE_CHOICES,
-        widget=forms.CheckboxSelectMultiple,
-        label="Ressources à exporter",
-        error_messages={
-            "required": "Sélectionnez au moins un type de ressource.",
-            "invalid_choice": "Choisissez parmi les types de ressources proposés.",
-        },
-    )
-    consentement = ConsentScopeField(
-        queryset=Consent.objects.none(),
-        label="Limiter à un consentement actif",
-        empty_label="Mon dossier complet",
-        required=False,
-        error_messages={"invalid_choice": "Sélectionnez un consentement actif de votre compte."},
-    )
-
-    def __init__(self, data, *, patient, today):
-        super().__init__(data)
-        self.fields["consentement"].queryset = (
-            Consent.objects.filter(patient=patient)
-            .with_effective_status(today)
-            .filter(effective_status=Consent.Status.ACTIVE)
-            .only("professional_name", "starts_on", "ends_on")
-        )
 
 
 @never_cache
@@ -51,7 +20,12 @@ def fhir_export(request):
     today = timezone.localdate()
     default_types = {"ressources": ["Patient", "Observation"]}
     form = FhirExportForm(request.GET or default_types, patient=request.user, today=today)
-    context = {**account_context(request.user), "form": form, "patient_id": patient_fhir_id(request.user)}
+    context = {
+        **account_context(request.user),
+        "form": form,
+        "patient_id": patient_fhir_id(request.user),
+        "fhir_server_state": fhir_server_state()[0],
+    }
     if form.is_valid():
         types = form.cleaned_data["ressources"]
         scope = form.cleaned_data["consentement"]
@@ -66,6 +40,40 @@ def fhir_export(request):
     response = render(request, "patients/fhir_export.html", context)
     response["Referrer-Policy"] = "no-referrer"
     return response
+
+
+@never_cache
+@patient_required
+@require_POST
+def fhir_publish(request):
+    today = timezone.localdate()
+    form = FhirExportForm(request.POST, patient=request.user, today=today)
+    if not form.is_valid():
+        messages.error(request, "Vérifiez les ressources et le consentement sélectionnés.")
+        return redirect("patients:fhir_export")
+
+    types = form.cleaned_data["ressources"]
+    scope = form.cleaned_data["consentement"]
+    payload, resource_count = build_export(request, types, scope, today)
+    if not resource_count:
+        messages.error(request, "Aucune ressource autorisée ne correspond à cette sélection.")
+        return redirect("patients:fhir_export")
+
+    try:
+        published_count = publish_collection(payload)
+    except FhirServerError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(
+            request,
+            f"{published_count} ressource(s) FHIR envoyée(s) au serveur HAPI local.",
+        )
+
+    query = [("ressources", resource_type) for resource_type in types]
+    if scope is not None:
+        query.append(("consentement", scope.pk))
+    url = reverse("patients:fhir_export")
+    return redirect(f"{url}?{urlencode(query)}")
 
 
 @never_cache

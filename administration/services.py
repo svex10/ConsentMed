@@ -10,6 +10,7 @@ from django.db import DatabaseError, connection, transaction
 from django.utils import timezone
 
 from patients.blockchain import fabric_gateway_state
+from patients.fhir_server import fhir_server_state
 
 from .models import EvenementSecurite, ProfessionnelEtablissement
 
@@ -109,10 +110,11 @@ def service_states():
     storage_elapsed = f'{(perf_counter()-start)*1000:.1f} ms'
 
     blockchain_state, blockchain_elapsed = fabric_gateway_state()
+    fhir_state, fhir_elapsed = fhir_server_state()
 
     return [
         (db, state, elapsed),
         ('Stockage privé', storage_state, storage_elapsed),
         ('Hyperledger Fabric', blockchain_state, blockchain_elapsed),
-        ('Serveur FHIR', 'À connecter', '—'),
+        ('Serveur HAPI FHIR', fhir_state, fhir_elapsed),
     ]

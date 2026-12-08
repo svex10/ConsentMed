@@ -109,6 +109,104 @@
                 <a class="patient-button patient-button--primary"
                    href="{% url 'patients:integrity' %}?consentement={{ consent.pk }}">Relancer la vérification</a>
             </div>
+
+            <section class="integrity-proof-history" aria-labelledby="proof-history-title">
+                <div class="integrity-proof-history-heading">
+                    <h2 id="proof-history-title">Historique des preuves</h2>
+                    <a class="patient-button patient-button--outline"
+                       href="{{ blockchain_explorer_url }}" target="_blank" rel="noopener">
+                        Ouvrir l’explorateur Blockchain
+                    </a>
+                </div>
+                <h3>Historique inscrit dans Hyperledger Fabric</h3>
+                {% if ledger_proofs %}
+                    <div class="integrity-proof-list">
+                        {% for event in ledger_proofs %}
+                            <article class="integrity-proof-entry">
+                                <div>
+                                    <h3>{{ event.action_label }}</h3>
+                                    {% if event.timestamp %}
+                                        <p><time datetime="{{ event.timestamp|date:'c' }}">{{ event.timestamp|date:"d/m/Y à H:i:s" }}</time></p>
+                                    {% else %}
+                                        <p>Date de transaction indisponible</p>
+                                    {% endif %}
+                                    {% if event.status == "REVOKED" %}
+                                        <p>Statut dans Fabric : révoqué</p>
+                                    {% else %}
+                                        <p>Statut dans Fabric : actif</p>
+                                    {% endif %}
+                                </div>
+                                <dl>
+                                    {% if event.previous_digest %}
+                                        <div>
+                                            <dt>Empreinte précédente</dt>
+                                            <dd><code>{{ event.previous_digest }}</code></dd>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <dt>Empreinte inscrite dans le registre</dt>
+                                        <dd><code>{{ event.digest }}</code></dd>
+                                    </div>
+                                    <div>
+                                        <dt>Transaction Fabric</dt>
+                                        <dd>
+                                            <code>{{ event.transaction_id }}</code>
+                                            {% if event.transaction_id %}
+                                                <a href="{{ blockchain_explorer_url }}/#/transaction/{{ event.transaction_id }}"
+                                                   target="_blank" rel="noopener">Voir dans l’explorateur</a>
+                                            {% endif %}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% elif blockchain_history.state == "not_configured" %}
+                    <p class="integrity-notice">La connexion à Hyperledger Fabric n’est pas configurée.</p>
+                {% elif blockchain_history.state == "unavailable" %}
+                    <p class="integrity-notice">L’historique du registre Fabric est momentanément indisponible.</p>
+                {% else %}
+                    <p class="integrity-notice">Aucune preuve inscrite dans le registre Fabric pour ce consentement.</p>
+                {% endif %}
+
+                <h3>Suivi des événements dans ConsentMed</h3>
+                {% if proof_events %}
+                    <div class="integrity-proof-list">
+                        {% for event in proof_events %}
+                            <article class="integrity-proof-entry">
+                                <div>
+                                    <h3>{{ event.action_label }}</h3>
+                                    <p>{{ event.status_label }} · {{ event.occurred_at|date:"d/m/Y à H:i:s" }}</p>
+                                </div>
+                                <dl>
+                                    {% if event.previous_digest %}
+                                        <div>
+                                            <dt>Empreinte précédente</dt>
+                                            <dd><code>{{ event.previous_digest }}</code></dd>
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <dt>Empreinte enregistrée</dt>
+                                        <dd><code>{{ event.digest }}</code></dd>
+                                    </div>
+                                    {% if event.transaction_id %}
+                                        <div>
+                                            <dt>Transaction</dt>
+                                            <dd>
+                                                <code>{{ event.transaction_id }}</code>
+                                                <a href="{{ blockchain_explorer_url }}/#/transaction/{{ event.transaction_id }}"
+                                                   target="_blank" rel="noopener">Voir dans l’explorateur</a>
+                                            </dd>
+                                        </div>
+                                    {% endif %}
+                                </dl>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="integrity-notice">Aucune preuve enregistrée localement pour ce consentement.</p>
+                {% endif %}
+            </section>
         </section>
     {% endif %}
 {% endblock %}
