@@ -1,7 +1,7 @@
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.test import TransactionTestCase, override_settings
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -128,6 +128,7 @@ class BlockchainProofTests(TransactionTestCase):
         self.assertEqual(result["state"], "verified")
         self.assertEqual(result["entries"][0]["transactionId"], "tx-created")
 
+
     @override_settings(
         CONSENTMED_FABRIC_GATEWAY_URL="http://fabric-gateway.test",
         CONSENTMED_FABRIC_API_TOKEN="test-token",
@@ -166,6 +167,8 @@ class BlockchainProofTests(TransactionTestCase):
         self.assertContains(response, "Historique inscrit dans Hyperledger Fabric")
         self.assertContains(response, "tx-ledger-created")
         self.assertContains(response, self.consent.integrity_hash)
+        self.assertNotContains(response, "Ouvrir l’explorateur Blockchain")
+        self.assertNotContains(response, "Voir dans l’explorateur")
         history.assert_called_once()
 
     @override_settings(
@@ -245,3 +248,68 @@ class BlockchainProofTests(TransactionTestCase):
         )
         self.assertEqual(self.consent.status, Consent.Status.REVOKED)
         self.assertEqual(event.digest, self.consent.revocation_hash)
+
+
+class BlockchainTransactionsPageTests(TestCase):
+    def setUp(self):
+        user_model = get_user_model()
+        self.patient = user_model.objects.create_user(
+            username="transactions-patient@example.com",
+            password="Un-Mot-De-Passe-7!",
+        )
+        PatientProfile.objects.create(user=self.patient)
+        other_patient = user_model.objects.create_user(
+            username="transactions-other@example.com",
+            password="Un-Mot-De-Passe-7!",
+        )
+        PatientProfile.objects.create(user=other_patient)
+        today = timezone.localdate()
+        self.consent = Consent.objects.create(
+            patient=self.patient,
+            professional_name="Professionnel de démonstration",
+            purpose=Consent.Purpose.CARE,
+            starts_on=today,
+            ends_on=today,
+            status=Consent.Status.ACTIVE,
+            integrity_hash="a" * 64,
+        )
+        other_consent = Consent.objects.create(
+            patient=other_patient,
+            professional_name="Autre professionnel",
+            purpose=Consent.Purpose.CARE,
+            starts_on=today,
+            ends_on=today,
+            status=Consent.Status.ACTIVE,
+            integrity_hash="b" * 64,
+        )
+        self.event = BlockchainProofEvent.objects.create(
+            consent=self.consent,
+            consent_blockchain_id=self.consent.blockchain_id,
+            action=BlockchainProofEvent.Action.CREATED,
+            digest="a" * 64,
+            occurred_at=timezone.now(),
+            status=BlockchainProofEvent.Status.CONFIRMED,
+            transaction_id="tx-patient-proof",
+        )
+        BlockchainProofEvent.objects.create(
+            consent=other_consent,
+            consent_blockchain_id=other_consent.blockchain_id,
+            action=BlockchainProofEvent.Action.CREATED,
+            digest="b" * 64,
+            occurred_at=timezone.now(),
+            status=BlockchainProofEvent.Status.CONFIRMED,
+            transaction_id="tx-other-patient-proof",
+        )
+
+    def test_patient_sees_only_transactions_for_their_own_consents(self):
+        url = reverse("patients:blockchain_transactions")
+        self.assertEqual(self.client.get(url).status_code, 302)
+
+        self.client.force_login(self.patient)
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "tx-patient-proof")
+        self.assertContains(response, self.event.digest)
+        self.assertNotContains(response, "tx-other-patient-proof")
+        self.assertNotContains(response, "Autre professionnel")

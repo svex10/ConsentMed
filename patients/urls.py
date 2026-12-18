@@ -2,8 +2,8 @@ from django.contrib.auth.views import LogoutView
 from django.urls import path
 
 from . import (
-    access_history_views, access_request_views, consent_views, fhir_api,
-    fhir_views, integrity_views, views,
+    access_history_views, access_request_views, blockchain_transaction_views,
+    consent_views, fhir_api, fhir_views, integrity_views, views,
 )
 
 app_name = "patients"
@@ -26,6 +26,11 @@ urlpatterns = [
     path("demandes-acces/<int:pk>/refuser/", access_request_views.access_request_refuse, name="access_request_refuse"),
     path("historique-acces/", access_history_views.access_history, name="access_history"),
     path("historique-acces/export.csv", access_history_views.access_history_csv, name="access_history_csv"),
+    path(
+        "transactions-blockchain/",
+        blockchain_transaction_views.blockchain_transactions,
+        name="blockchain_transactions",
+    ),
     path("integrite/", integrity_views.integrity, name="integrity"),
     path("export-fhir/", fhir_views.fhir_export, name="fhir_export"),
     path("export-fhir/export.json", fhir_views.fhir_download, name="fhir_download"),

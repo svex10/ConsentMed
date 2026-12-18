@@ -1,4 +1,3 @@
-from django.conf import settings
 from django import forms
 from django.db.models import F
 from django.http import Http404
@@ -140,8 +139,4 @@ def integrity(request):
         "blockchain_history": blockchain_history,
         "ledger_proofs": ledger_proofs,
         "proof_events": proof_events,
-        "blockchain_explorer_url": getattr(
-            settings, "CONSENTMED_BLOCKCHAIN_EXPLORER_URL",
-            "http://127.0.0.1:8092",
-        ).rstrip("/"),
     })

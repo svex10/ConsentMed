@@ -104,6 +104,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\blockchain\start-expl
 Explorer is available at `http://127.0.0.1:8092/`. The startup script generates
 and prints a local Explorer password; it is retained under
 `%LOCALAPPDATA%\ConsentMed\explorer` and is not stored in Git. The ConsentMed
-integrity page displays the history read from Fabric separately from the local
-publication status and links each ledger transaction to Explorer. It shows
-hashes and transaction IDs, not patient names or medical records.
+patient integrity page displays the history read from Fabric separately from
+the local publication status, including hashes and transaction IDs. Explorer
+is a separate technical interface and is not linked from the patient page; it
+requires its own Explorer credentials.

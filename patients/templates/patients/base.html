@@ -4,6 +4,7 @@
 {% url 'patients:consents' as consents_url %}
 {% url 'patients:access_requests' as requests_url %}
 {% url 'patients:access_history' as history_url %}
+{% url 'patients:blockchain_transactions' as blockchain_transactions_url %}
 {% url 'patients:integrity' as integrity_url %}
 {% url 'patients:fhir_export' as export_url %}
 {% url 'patients:consent_create' as create_consent_url %}
@@ -67,6 +68,12 @@
                     <a {% if history_url %}href="{{ history_url }}"{% else %}aria-disabled="true"{% endif %}{% if request.resolver_match.url_name == "access_history" %} aria-current="page"{% endif %}>
                         <span class="patient-icon patient-icon--clock" aria-hidden="true"></span>
                         Historique des accès
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ blockchain_transactions_url }}"{% if request.resolver_match.url_name == "blockchain_transactions" %} aria-current="page"{% endif %}>
+                        <span class="patient-icon patient-icon--clock" aria-hidden="true"></span>
+                        Mes transactions Blockchain
                     </a>
                 </li>
                 <li>

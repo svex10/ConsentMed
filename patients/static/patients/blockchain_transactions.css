@@ -1,0 +1,14 @@
+.blockchain-transactions-table code {
+    display: inline-block;
+    max-width: 290px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+
+.blockchain-transactions-table td small {
+    display: block;
+    margin-top: 3px;
+    color: var(--patient-muted);
+    font-size: 11px;
+}

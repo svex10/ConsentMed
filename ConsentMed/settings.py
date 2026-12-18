@@ -48,9 +48,6 @@ CONSENTMED_FABRIC_GATEWAY_URL = os.environ.get(
 CONSENTMED_FABRIC_API_TOKEN = os.environ.get(
     'CONSENTMED_FABRIC_API_TOKEN', '',
 ).strip()
-CONSENTMED_BLOCKCHAIN_EXPLORER_URL = os.environ.get(
-    'CONSENTMED_BLOCKCHAIN_EXPLORER_URL', 'http://127.0.0.1:8092',
-).strip().rstrip('/')
 CONSENTMED_FHIR_SERVER_URL = os.environ.get(
     "CONSENTMED_FHIR_SERVER_URL", "",
 ).strip().rstrip("/")

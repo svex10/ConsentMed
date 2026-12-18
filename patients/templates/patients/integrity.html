@@ -111,13 +111,7 @@
             </div>
 
             <section class="integrity-proof-history" aria-labelledby="proof-history-title">
-                <div class="integrity-proof-history-heading">
-                    <h2 id="proof-history-title">Historique des preuves</h2>
-                    <a class="patient-button patient-button--outline"
-                       href="{{ blockchain_explorer_url }}" target="_blank" rel="noopener">
-                        Ouvrir l’explorateur Blockchain
-                    </a>
-                </div>
+                <h2 id="proof-history-title">Historique des preuves</h2>
                 <h3>Historique inscrit dans Hyperledger Fabric</h3>
                 {% if ledger_proofs %}
                     <div class="integrity-proof-list">
@@ -151,10 +145,6 @@
                                         <dt>Transaction Fabric</dt>
                                         <dd>
                                             <code>{{ event.transaction_id }}</code>
-                                            {% if event.transaction_id %}
-                                                <a href="{{ blockchain_explorer_url }}/#/transaction/{{ event.transaction_id }}"
-                                                   target="_blank" rel="noopener">Voir dans l’explorateur</a>
-                                            {% endif %}
                                         </dd>
                                     </div>
                                 </dl>
@@ -194,8 +184,6 @@
                                             <dt>Transaction</dt>
                                             <dd>
                                                 <code>{{ event.transaction_id }}</code>
-                                                <a href="{{ blockchain_explorer_url }}/#/transaction/{{ event.transaction_id }}"
-                                                   target="_blank" rel="noopener">Voir dans l’explorateur</a>
                                             </dd>
                                         </div>
                                     {% endif %}

@@ -1,0 +1,100 @@
+{% extends "patients/base.html" %}
+{% load static %}
+
+{% block title %}Mes transactions Blockchain{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'patients/consents.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/access_history.css' %}">
+    <link rel="stylesheet" href="{% static 'patients/blockchain_transactions.css' %}">
+{% endblock %}
+
+{% block content %}
+    <h1>Mes transactions Blockchain</h1>
+    <p class="patient-intro">
+        Retrouvez les preuves Fabric associées à vos consentements. Les transactions
+        confirmées affichent leur identifiant; les preuves en attente n’ont pas encore
+        été inscrites dans le registre.
+    </p>
+
+    {% if transactions_page.object_list %}
+        <div class="patient-table-scroll access-history-table blockchain-transactions-table" role="region"
+             aria-label="Transactions Blockchain de vos consentements" tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Consentement</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col">Empreinte</th>
+                        <th scope="col">ID de transaction Fabric</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in transactions_page %}
+                        <tr>
+                            <td>
+                                <time datetime="{{ event.occurred_at|date:'c' }}">
+                                    {{ event.occurred_at|date:"d/m/Y" }}
+                                    <small>{{ event.occurred_at|date:"H:i:s" }}</small>
+                                </time>
+                            </td>
+                            <td>
+                                {% if event.consent_id %}
+                                    <a href="{% url 'patients:consent_detail' event.consent_id %}">
+                                        #C-{{ event.consent_id|stringformat:"04d" }}
+                                    </a>
+                                    <small>{{ event.consent.professional_name }}</small>
+                                {% else %}
+                                    Consentement indisponible
+                                {% endif %}
+                            </td>
+                            <td>{{ event.get_action_display }}</td>
+                            <td>{{ event.get_status_display }}</td>
+                            <td><code>{{ event.digest }}</code></td>
+                            <td>
+                                {% if event.transaction_id %}
+                                    <code>{{ event.transaction_id }}</code>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="patient-consents-footer">
+            <p>
+                {{ transactions_page.start_index }}–{{ transactions_page.end_index }}
+                sur {{ transactions_page.paginator.count }} preuve(s)
+            </p>
+            {% if transactions_page.has_other_pages %}
+                <nav class="patient-consents-pagination" aria-label="Pages des transactions Blockchain">
+                    {% if transactions_page.has_previous %}
+                        <a href="?page={{ transactions_page.previous_page_number }}"
+                           aria-label="Page précédente">‹</a>
+                    {% endif %}
+                    {% for number in page_numbers %}
+                        {% if number == transactions_page.paginator.ELLIPSIS %}
+                            <span>{{ number }}</span>
+                        {% elif number == transactions_page.number %}
+                            <span aria-current="page">{{ number }}</span>
+                        {% else %}
+                            <a href="?page={{ number }}" aria-label="Page {{ number }}">{{ number }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if transactions_page.has_next %}
+                        <a href="?page={{ transactions_page.next_page_number }}"
+                           aria-label="Page suivante">›</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="patient-consents-empty">
+            <p>Aucune preuve Blockchain n’est encore associée à vos consentements.</p>
+        </div>
+    {% endif %}
+{% endblock %}
