@@ -1,11 +1,12 @@
 import io
 import json
+import re
 from http.client import RemoteDisconnected
 from unittest.mock import patch
 from urllib.error import URLError
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from .fhir_server import FhirServerError, fhir_server_state, publish_collection
@@ -78,6 +79,68 @@ class FhirApiTests(TestCase):
         bundle = json.loads(publish.call_args.args[0])
         self.assertEqual(bundle["type"], "collection")
         self.assertEqual(bundle["entry"][0]["resource"]["resourceType"], "Patient")
+
+    @patch(
+        "patients.fhir_views.publish_collection",
+        return_value=1,
+    )
+    def test_local_null_origin_publish_still_requires_a_valid_csrf_token(self, publish):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.patient)
+        host = "127.0.0.1:8000"
+        url = reverse("patients:fhir_publish")
+        page = client.get(reverse("patients:fhir_export"), HTTP_HOST=host)
+        token = re.search(
+            rb'name="csrfmiddlewaretoken" value="([^"]+)"',
+            page.content,
+        )
+        self.assertEqual(page.status_code, 200)
+        self.assertIsNotNone(token)
+
+        rejected = client.post(
+            url,
+            {"ressources": ["Patient"]},
+            HTTP_HOST=host,
+            HTTP_ORIGIN="null",
+        )
+        self.assertEqual(rejected.status_code, 403)
+
+        response = client.post(
+            url,
+            {
+                "ressources": ["Patient"],
+                "csrfmiddlewaretoken": token.group(1).decode(),
+            },
+            HTTP_HOST=host,
+            HTTP_ORIGIN="null",
+        )
+
+        self.assertEqual(response.status_code, 302)
+        publish.assert_called_once()
+
+    def test_null_origin_publish_is_still_rejected_for_nonlocal_hosts(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.patient)
+        host = "testserver"
+        page = client.get(reverse("patients:fhir_export"), HTTP_HOST=host)
+        token = re.search(
+            rb'name="csrfmiddlewaretoken" value="([^"]+)"',
+            page.content,
+        )
+        self.assertEqual(page.status_code, 200)
+        self.assertIsNotNone(token)
+
+        response = client.post(
+            reverse("patients:fhir_publish"),
+            {
+                "ressources": ["Patient"],
+                "csrfmiddlewaretoken": token.group(1).decode(),
+            },
+            HTTP_HOST=host,
+            HTTP_ORIGIN="null",
+        )
+
+        self.assertEqual(response.status_code, 403)
 
 
 class HapiFhirClientTests(TestCase):
